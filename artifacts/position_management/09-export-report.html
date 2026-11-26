@@ -50,15 +50,15 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 
 <section role="tabpanel" id="panel-functional" aria-labelledby="tab-functional">
 <h2 id="functional">1. Đặc tả chức năng</h2>
-<p><a href="#f-layout">Overview</a> · <a href="#f-filter">Bộ lọc</a> · <a href="#f-time">Cơ sở tính kỳ</a> · <a href="#f-report-metrics">Bảy nhóm số liệu</a> · <a href="#f-metrics">Chỉ số hồ sơ chi tiết</a> · <a href="#f-table">Bảng recruiter và đối chiếu</a> · <a href="#f-export">Luồng export</a> · <a href="#f-pdf">PDF</a> · <a href="#f-excel">Excel</a></p>
+<p><a href="#f-layout">Overview</a> · <a href="#f-filter">Bộ lọc</a> · <a href="#f-time">Cách tính theo thời gian</a> · <a href="#f-report-metrics">Bảy nhóm số liệu</a> · <a href="#f-metrics">Chỉ số hồ sơ chi tiết</a> · <a href="#f-table">Bảng recruiter và đối chiếu</a> · <a href="#f-export">Luồng export</a> · <a href="#f-pdf">PDF</a> · <a href="#f-excel">Excel</a></p>
 <h3 id="f-purpose">1.1. Báo cáo dùng để làm gì?</h3>
 <p>HR Manager dùng báo cáo để xem đã nhận bao nhiêu CV, tuyển được bao nhiêu người, ứng viên qua vòng nào và mỗi bước mất bao lâu. Có thể mở danh sách hồ sơ đứng sau mỗi số và tải PDF hoặc Excel.</p>
-<div class="note"><p>Mục 1.7 có bảy nhóm số liệu. Các cột nhận việc, nghỉ việc và nhóm vị trí cần được đối chiếu với mẫu báo cáo của Zen8labs.</p></div>
+<div class="note"><p>Mục 1.7 có bảy nhóm số liệu về tuyển dụng, từ lúc nhận CV đến khi ứng viên xác nhận đã nhận việc. Số nhận việc và nhóm vị trí cần được đối chiếu với mẫu báo cáo của Zen8labs.</p></div>
 
 <h3 id="f-uc">1.2. Người dùng làm được gì?</h3>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Use case</th><th scope="col">Nội dung</th><th scope="col">Đặc tả liên quan</th></tr></thead><tbody>
-<tr><td>UC-01</td><td>Chọn recruiter, kỳ báo cáo, chapter và một hoặc nhiều vị trí.</td><td><a href="#f-filter">Bộ lọc</a>, <a href="#f-time">cơ sở tính</a></td></tr>
+<tr><td>UC-01</td><td>Chọn recruiter, kỳ báo cáo, chapter và một hoặc nhiều vị trí.</td><td><a href="#f-filter">Bộ lọc</a>, <a href="#f-time">cách tính theo thời gian</a></td></tr>
 <tr><td>UC-02</td><td>Xem số CV đã nhận, đủ thông tin, bị trùng và đến từ nguồn giới thiệu.</td><td><a href="#f-intake">Đầu vào CV</a></td></tr>
 <tr><td>UC-03</td><td>Xem số người cần tuyển, hồ sơ theo vòng, người đã tuyển, nguồn ứng viên và kết quả offer.</td><td><a href="#f-report-metrics">Danh mục số liệu</a>, <a href="#f-result">kết quả từng hồ sơ</a></td></tr>
 <tr><td>UC-04</td><td>Xem điểm AI so với mô tả công việc, kết quả lọc CV và kết luận từng vòng phỏng vấn. Phần offer có lý do ứng viên từ chối riêng.</td><td><a href="#f-quality">Chất lượng</a></td></tr>
@@ -86,9 +86,9 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <tr><td>Xem số liệu trong các job được phân quyền</td><td><span aria-label="Được phép">✓</span></td><td><span aria-label="Được phép">✓</span></td><td><span aria-label="Không cấp quyền trong phạm vi này">—</span></td><td><span aria-label="Không cấp quyền trong phạm vi này">—</span></td><td><span aria-label="Không cấp quyền trong phạm vi này">—</span></td></tr>
 <tr><td>Lọc chapter, position và chọn nhiều position trong phạm vi được xem</td><td><span aria-label="Được phép">✓</span></td><td><span aria-label="Được phép">✓</span></td><td><span aria-label="Không cấp quyền trong phạm vi này">—</span></td><td><span aria-label="Không cấp quyền trong phạm vi này">—</span></td><td><span aria-label="Không cấp quyền trong phạm vi này">—</span></td></tr>
 <tr><td>Lọc job type và nguồn trong phạm vi được xem</td><td><span aria-label="Được phép">✓</span></td><td><span aria-label="Được phép">✓</span></td><td>—</td><td>—</td><td>—</td></tr>
-<tr><td>Xem tổng onboard/offboard của các position có dữ liệu được phép</td><td><span aria-label="Được phép">✓</span></td><td><span aria-label="Được phép trong job được cấp quyền">✓</span></td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Xem tổng số ứng viên đã nhận việc ở các vị trí được cấp quyền</td><td><span aria-label="Được phép">✓</span></td><td><span aria-label="Được phép trong job được cấp quyền">✓</span></td><td>—</td><td>—</td><td>—</td></tr>
 <tr><td>Lọc recruiter trong phạm vi dữ liệu được xem</td><td><span aria-label="Được phép">✓</span></td><td><span aria-label="Được phép">✓</span></td><td><span aria-label="Không cấp quyền trong phạm vi này">—</span></td><td><span aria-label="Không cấp quyền trong phạm vi này">—</span></td><td><span aria-label="Không cấp quyền trong phạm vi này">—</span></td></tr>
-<tr><td>Chọn kỳ, cơ sở tính và ngày chốt báo cáo</td><td><span aria-label="Được phép">✓</span></td><td><span aria-label="Được phép">✓</span></td><td><span aria-label="Không cấp quyền trong phạm vi này">—</span></td><td><span aria-label="Không cấp quyền trong phạm vi này">—</span></td><td><span aria-label="Không cấp quyền trong phạm vi này">—</span></td></tr>
+<tr><td>Chọn kỳ báo cáo</td><td><span aria-label="Được phép">✓</span></td><td><span aria-label="Được phép">✓</span></td><td><span aria-label="Không cấp quyền trong phạm vi này">—</span></td><td><span aria-label="Không cấp quyền trong phạm vi này">—</span></td><td><span aria-label="Không cấp quyền trong phạm vi này">—</span></td></tr>
 <tr><td>Xem CV, kết quả tuyển, chất lượng và thời gian xử lý</td><td><span aria-label="Được phép">✓</span></td><td><span aria-label="Được phép">✓</span></td><td><span aria-label="Không cấp quyền trong phạm vi này">—</span></td><td><span aria-label="Không cấp quyền trong phạm vi này">—</span></td><td><span aria-label="Không cấp quyền trong phạm vi này">—</span></td></tr>
 <tr><td>Xem danh sách hồ sơ đối chiếu từng chỉ số</td><td><span aria-label="Được phép">✓</span></td><td><span aria-label="Được phép">✓</span></td><td><span aria-label="Không cấp quyền trong phạm vi này">—</span></td><td><span aria-label="Không cấp quyền trong phạm vi này">—</span></td><td><span aria-label="Không cấp quyền trong phạm vi này">—</span></td></tr>
 <tr><td>Cấu hình nội dung và xem trước báo cáo</td><td><span aria-label="Được phép">✓</span></td><td><span aria-label="Được phép">✓</span></td><td><span aria-label="Không cấp quyền trong phạm vi này">—</span></td><td><span aria-label="Không cấp quyền trong phạm vi này">—</span></td><td><span aria-label="Không cấp quyền trong phạm vi này">—</span></td></tr>
@@ -102,64 +102,76 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 </ul>
 <p>HR cần duyệt việc recruiter xem số liệu của đồng nghiệp trên cùng vị trí.</p>
 <p>Hệ thống dùng cùng quyền cho bộ lọc, số tổng, danh sách và file tải. Báo cáo mặc định ẩn lương, email, số điện thoại, file CV gốc và ghi chú phỏng vấn đầy đủ.</p>
-<p>Số nhận việc và nghỉ việc tính theo vị trí được phép xem. HR Manager có thể xem tổng toàn công ty nếu đã được cấp quyền đọc nguồn nhân sự. Bảng hiện số theo tháng và nhóm vị trí. Muốn xem từng người cần quyền riêng.</p>
+<p>Số ứng viên đã nhận việc tính theo các vị trí được phép xem. Bảng hiện số theo tháng và nhóm vị trí. Muốn xem từng người cần quyền riêng.</p>
 <h3 id="f-layout">1.4. Overview tổng hợp tại Position Management 2</h3>
 <ul>
 <li>Trong <span class="ui">Position Management</span>, bấm <span class="ui">Report overview</span> ở đầu trang danh sách. Để xuất riêng một vị trí, chọn vị trí đó, mở tab <span class="ui">Overview</span> rồi bấm <span class="ui">Export report</span>. Báo cáo chọn sẵn vị trí đang xem.</li>
-<li>Mặc định chọn các vị trí được phép xem, mọi recruiter tại đó, tất cả loại tuyển và nguồn. Kỳ mặc định là tháng hiện tại, cách xem mặc định là Hoạt động trong kỳ. Chọn kỳ ngay trên báo cáo.</li>
+<li>Mặc định chọn các vị trí được phép xem, mọi recruiter tại đó, tất cả loại tuyển và nguồn. Kỳ mặc định là từ đầu tháng đến hôm nay. Có thể đổi kỳ ngay trên báo cáo.</li>
 <li>Phần đầu hiển thị số người cần tuyển, vị trí mở và đóng, tổng ứng viên, người đã tuyển, hồ sơ đang xử lý và người chấp nhận offer. Mỗi số có ngày chốt hoặc kỳ đã dùng để đếm.</li>
 <li>Bên dưới có bảy nhóm số liệu ở mục 1.7. Bấm <span class="ui">CV intake</span> để tới bảng CV, <span class="ui">Hiring results</span> để tới kết quả tuyển, <span class="ui">Candidate quality</span> để tới điểm AI và kết luận từng vòng, <span class="ui">Processing time</span> để tới thời gian xử lý hoặc <span class="ui">Recruiter activity</span> để tới bảng recruiter. Ở <span class="ui">Hiring results</span>, hai bảng <span class="ui">Pipeline</span> và <span class="ui">Offers</span> có danh sách theo từng số.</li>
-<li>Bấm một số trên Overview để kiểm tra danh sách hồ sơ đã dùng để đếm. Bấm tỷ lệ để xem hai số đã dùng để chia. Số nhận việc và nghỉ việc mặc định chỉ hiện tổng theo tháng và nhóm vị trí. Để kiểm tra nội dung và cách trình bày của file, dùng <span class="ui" lang="en">Preview</span> trong <span class="ui" lang="en">Export report</span>.</li>
+<li>Bấm một số trên Overview để kiểm tra danh sách hồ sơ đã dùng để đếm. Bấm tỷ lệ để xem hai số đã dùng để chia. Số ứng viên đã nhận việc mặc định chỉ hiện tổng theo tháng và nhóm vị trí. Để kiểm tra nội dung và cách trình bày của file, dùng <span class="ui" lang="en">Preview</span> trong <span class="ui" lang="en">Export report</span>.</li>
 <li>Sau khi chọn bộ lọc, bấm <span class="ui" lang="en">Apply</span> để cập nhật Overview. Bấm <span class="ui" lang="en">Export report</span>, chọn <span class="ui" lang="en">PDF</span> hoặc <span class="ui" lang="en">Excel</span> rồi bấm <span class="ui" lang="en">Preview</span>. Kiểm tra bộ lọc, ngày chốt và nội dung trên các trang PDF hoặc trang tính Excel trước khi tải. Nếu bấm <span class="ui" lang="en">Refresh</span> để lấy số mới theo bộ lọc đang dùng, cần xem trước lại. Overview và bản xem trước đều hiển thị ngày chốt theo giờ Việt Nam.</li>
 </ul>
 <h3 id="f-filter">1.5. Chọn bộ lọc báo cáo — UC-01</h3>
 <div class="table-wrap"><table>
-<thead><tr><th scope="col">Trường</th><th scope="col">Mặc định và lựa chọn</th><th scope="col">Số liệu sẽ thay đổi thế nào?</th></tr></thead><tbody>
+<thead><tr><th scope="col">Trường</th><th scope="col">Mặc định và lựa chọn</th><th scope="col">Ảnh hưởng đến số liệu</th></tr></thead><tbody>
 <tr><td>Chapter</td><td>Mặc định chọn tất cả chapter được phép xem. Có thể chọn nhiều.</td><td>Lấy vị trí thuộc ít nhất một chapter đã chọn. Mỗi vị trí chỉ tính một lần.</td></tr>
 <tr><td>Position</td><td>Mặc định chọn tất cả vị trí được phép. Có thể tìm bằng tên hoặc mã, chọn cả vị trí mở, tạm dừng, đã đóng và bản nháp.</td><td>Vị trí đã đóng vẫn có thể có kết quả tuyển trong kỳ. Nếu không có vị trí khớp, hiện danh sách rỗng.</td></tr>
 <tr><td>Job type</td><td>Tất cả. Hỗ trợ Full-time, Intern và các loại có trong danh mục; giá trị thiếu vào Chưa xác định.</td><td>Dùng loại tuyển đã ghi trên vị trí. Bộ lọc áp dụng cho chỉ tiêu tuyển, hồ sơ, lịch phỏng vấn, offer và kết quả của vị trí.</td></tr>
 <tr><td>Nguồn tuyển</td><td>Tất cả. Chọn một hoặc nhiều nguồn như TopCV, Facebook, LinkedIn, Referral, Khác và Chưa xác định.</td><td>Lọc hồ sơ từ nguồn đã chọn và các kết quả của hồ sơ đó. Số người cần tuyển vẫn lấy theo toàn bộ các vị trí đã chọn.</td></tr>
 <tr><td>Recruiter</td><td>Tất cả trong phạm vi job; có “Chưa xác định recruiter”.</td><td>Lượt CV lọc theo người cung cấp. Hồ sơ và kết quả lọc theo recruiter giới thiệu. Việc đã làm lọc theo người xử lý. Xem BR-05.</td></tr>
-<tr><td>Thời gian</td><td>Tháng hiện tại; chọn tháng/quý/năm theo lịch hoặc từ ngày–đến ngày.</td><td>Ngày đầu không sau ngày cuối; ngày cuối không ở tương lai. Mỗi kỳ ghi rõ ngày thực tế theo UTC+7.</td></tr>
-<tr><td>Nhóm thời gian</td><td>Ứng viên mới nhóm theo tuần, tháng hoặc quý. Bảng onboard/offboard nhóm theo tháng.</td><td>Tuần bắt đầu thứ Hai. Dùng ngày theo giờ Việt Nam. Nếu kỳ bắt đầu hoặc kết thúc giữa tuần, chỉ đếm các ngày đã chọn. Dòng tháng và quý tính tương tự.</td></tr>
-<tr><td><span class="ui" lang="en">Report basis</span></td><td>Chọn <span class="ui" lang="en">Activity in period</span> để xem việc xảy ra trong kỳ hoặc <span class="ui" lang="en">Applications added in period</span> để xem kết quả của hồ sơ đưa vào vị trí trong kỳ.</td><td>Cách thứ nhất lấy theo ngày của từng việc, như ngày gửi offer. Cách thứ hai theo dõi đúng các hồ sơ đã chọn đến ngày chốt. Xem <a href="#f-time">mục 1.6</a>.</td></tr>
-<tr><td>Ngày chốt kết quả</td><td>Hoạt động trong kỳ chốt vào cuối ngày kết thúc. Nếu kỳ kết thúc hôm nay, chốt vào lúc xem báo cáo. Với nhóm hồ sơ, mặc định chốt lúc xem báo cáo hoặc chọn một ngày từ cuối kỳ đến hôm nay.</td><td>Kết quả xảy ra sau lúc chốt sẽ xuất hiện khi bạn xem báo cáo với ngày chốt muộn hơn.</td></tr>
+<tr><td>Thời gian</td><td>Mặc định từ đầu tháng đến hôm nay. Có thể chọn tháng, quý, năm hoặc nhập ngày bắt đầu và ngày kết thúc.</td><td>Ngày bắt đầu phải bằng hoặc trước ngày kết thúc. Ngày kết thúc muộn nhất là hôm nay. Báo cáo tự xác định mốc dữ liệu theo <a href="#f-time">mục 1.6</a>.</td></tr>
+<tr><td>Nhóm thời gian</td><td>Ứng viên mới nhóm theo tuần, tháng hoặc quý. Số ứng viên đã nhận việc nhóm theo tháng.</td><td>Tuần bắt đầu thứ Hai. Dùng ngày theo giờ Việt Nam. Nếu kỳ bắt đầu hoặc kết thúc giữa tuần, chỉ đếm các ngày đã chọn. Dòng tháng và quý tính tương tự.</td></tr>
 <tr><td>Nút <span class="ui">Apply</span></td><td>Áp dụng đồng thời mọi lựa chọn.</td><td>Nếu chọn sai, hiện lỗi ngay ở mục đó. Giữ số đang xem và khóa <span class="ui">Export report</span> cho đến khi áp dụng được bộ lọc.</td></tr>
 <tr><td>Nguồn hoặc nhóm điểm AI trong danh sách chi tiết</td><td>Chỉ lọc các dòng trong danh sách đang mở.</td><td>Để đổi số tổng hoặc nội dung file, quay lại bộ lọc chính và bấm <span class="ui">Apply</span>.</td></tr>
 </tbody></table></div>
 <p>Nếu đổi chapter, hệ thống báo vị trí nào bị bỏ khỏi bộ lọc rồi yêu cầu bấm <span class="ui">Apply</span> lại. Nếu bỏ chọn hết vị trí hoặc recruiter, hãy chọn lại hoặc chọn “Tất cả” để bật <span class="ui">Apply</span>. Hồ sơ ở Talent Pool bắt đầu được tính khi được đưa vào một vị trí. Xem BR-07.</p>
-<h3 id="f-time">1.6. Báo cáo lấy những hồ sơ và kết quả nào?</h3>
-<p><b>Kỳ báo cáo</b> là khoảng từ ngày bắt đầu đến ngày kết thúc bạn chọn. <b>Ngày chốt</b> là ngày cuối cùng báo cáo dùng để xem hồ sơ đang ở đâu hoặc đã có kết quả gì. Nếu chốt hôm nay, báo cáo lấy dữ liệu đến lúc tạo bản xem.</p>
+<h3 id="f-time">1.6. Cách tính theo thời gian</h3>
+<p>Bộ lọc <b>Thời gian</b> xác định khoảng từ đầu ngày bắt đầu đến hết ngày kết thúc theo giờ Việt Nam. Nếu ngày kết thúc là hôm nay, báo cáo lấy đến lúc tải hoặc làm mới số liệu. Thời điểm kết thúc được ghi trên báo cáo là <b>ngày chốt</b>.</p>
+<h4>Ngày dùng để tính từng chỉ số</h4>
+<p>Với các chỉ số trong bảng, báo cáo chỉ tính CV, hồ sơ, buổi phỏng vấn hoặc offer có ngày tương ứng nằm trong kỳ đã chọn.</p>
 <div class="table-wrap"><table>
-<thead><tr><th scope="col">Cách xem</th><th scope="col">Hệ thống lấy dữ liệu nào?</th><th scope="col">Ví dụ khi chọn tháng 11</th></tr></thead><tbody>
-<tr><td><span class="ui" lang="en">Activity in period</span><br>Hoạt động trong kỳ</td><td>Lấy CV ghi nhận trong kỳ, hồ sơ được đưa vào vị trí trong kỳ và kết quả có ngày phát sinh trong kỳ. Hồ sơ từ trước kỳ vẫn có thể tạo kết quả trong kỳ.</td><td>Hồ sơ vào vị trí tháng 10 và chấp nhận offer tháng 11 được tính vào số chấp nhận offer tháng 11.</td></tr>
-<tr><td><span class="ui" lang="en">Applications added in period</span><br>Nhóm hồ sơ tiếp nhận trong kỳ</td><td>Lấy các hồ sơ được đưa vào vị trí trong kỳ. Theo dõi riêng những hồ sơ này đến ngày chốt. “Tiếp nhận” ở đây là ngày đưa hồ sơ vào vị trí đã chọn.</td><td>Hồ sơ vào vị trí tháng 11 và chấp nhận offer ngày 5/12 được tính nếu báo cáo chốt ngày 10/12.</td></tr>
+<thead><tr><th scope="col">Chỉ số</th><th scope="col">Ngày dùng để xác định kỳ</th></tr></thead><tbody>
+<tr><td><a href="#IN-01">Lượt CV đã nhận</a></td><td>Ngày SmartHire nhận được file CV.</td></tr>
+<tr><td><a href="#IN-03">Hồ sơ mới đưa vào vị trí</a></td><td>Ngày hồ sơ được đưa vào vị trí lần đầu.</td></tr>
+<tr><td><a href="#OUT-01">Hồ sơ qua vòng lọc CV</a></td><td>Ngày có quyết định Đạt vòng lọc CV đầu tiên còn hiệu lực.</td></tr>
+<tr><td><a href="#RC-01">Buổi phỏng vấn đã tổ chức</a></td><td>Ngày buổi phỏng vấn thực sự diễn ra.</td></tr>
+<tr><td><a href="#OUT-02">Hồ sơ qua các vòng phỏng vấn bắt buộc</a></td><td>Ngày hồ sơ đạt vòng bắt buộc cuối cùng.</td></tr>
+<tr><td><a href="#RC-04">Đánh giá phỏng vấn đã nộp</a></td><td>Ngày người đánh giá nộp lần đầu cho buổi phỏng vấn.</td></tr>
+<tr><td><a href="#ST-04">Hồ sơ bị loại</a></td><td>Ngày có quyết định loại đầu tiên. Quyết định phải còn hiệu lực tại ngày chốt.</td></tr>
+<tr><td><a href="#OF-01">Offer đã tạo</a></td><td>Ngày offer được tạo.</td></tr>
+<tr><td><a href="#OF-02">Offer đã gửi</a></td><td>Ngày có xác nhận gửi offer lần đầu.</td></tr>
+<tr><td><a href="#OUT-04">Hồ sơ chấp nhận hoặc từ chối offer</a></td><td>Ngày ứng viên chấp nhận lần đầu hoặc từ chối lần đầu, tính riêng cho mỗi loại phản hồi.</td></tr>
+<tr><td><a href="#PL-04">Số người đã tuyển</a></td><td>Ngày SmartHire ghi nhận đã tuyển.</td></tr>
+<tr><td><a href="#ZL-02">Ứng viên đã nhận việc</a></td><td>Ngày thực tế bắt đầu làm việc đã được xác nhận.</td></tr>
 </tbody></table></div>
-<aside class="note"><b>Số tổng và số đang xử lý tại ngày chốt.</b> Đây là số đếm đến một thời điểm. Nếu chọn Hoạt động trong kỳ, báo cáo dùng cả hồ sơ vào vị trí trước kỳ. Nếu chọn Nhóm hồ sơ tiếp nhận trong kỳ, báo cáo chỉ dùng hồ sơ vào vị trí trong kỳ. Danh sách đang xử lý tách hồ sơ từ trước kỳ và hồ sơ mới trong kỳ khi có cả hai loại.</aside>
-<p>Khi tính tỷ lệ, dùng cùng một nhóm hồ sơ cho cả hai số. Ví dụ, để biết bao nhiêu hồ sơ tháng 11 được gửi offer, chia số hồ sơ tháng 11 đã được gửi offer cho tổng hồ sơ tháng 11. Với phần CV, <a href="#IN-01">IN-01</a> vẫn đếm lượt ghi nhận trong kỳ. <a href="#IN-04">IN-04</a> và <a href="#IN-05">IN-05</a> chỉ dùng các lượt CV gắn với hồ sơ được đưa vào vị trí trong kỳ khi chọn cách xem theo nhóm.</p>
+<h4>Tổng số và trạng thái tại ngày chốt</h4>
+<p>Tổng ứng viên tính cả những người có hồ sơ ở vị trí đã chọn từ trước kỳ. Số hồ sơ đang xử lý và số vị trí đang mở dựa vào trạng thái tại ngày chốt. Ví dụ, hồ sơ vào vòng phỏng vấn từ tháng 9 và vẫn chờ phỏng vấn vào ngày 31/10 được tính vào số đang xử lý cuối tháng 10.</p>
+<h4>Danh sách dùng để tính tỷ lệ</h4>
+<p>Hai số trong phép chia dùng cùng một danh sách. Với <a href="#OF-06">tỷ lệ chấp nhận offer</a>, danh sách gồm các offer được gửi lần đầu trong kỳ. Tỷ lệ bằng số offer trong danh sách có trạng thái Chấp nhận tại ngày chốt chia cho tổng số offer trong danh sách, gồm cả offer đang chờ phản hồi.</p>
+<p><b>Ví dụ gửi offer và phản hồi ở hai kỳ.</b> Hồ sơ được đưa vào vị trí ngày 25/9, offer còn hiệu lực được gửi lần đầu ngày 28/9 và ứng viên chấp nhận ngày 8/10. Báo cáo tháng 9 tính hồ sơ mới và offer đã gửi. Tại ngày chốt 30/9, offer thuộc nhóm Chờ phản hồi và vẫn nằm trong tổng số dùng để tính tỷ lệ tháng 9. Báo cáo tháng 10 tính hồ sơ vào số chấp nhận offer theo ngày phản hồi 8/10.</p>
 <h3 id="f-report-metrics">1.7. Danh mục báo cáo theo bảy nhóm</h3>
-<p>Một hồ sơ ứng tuyển (<i>application</i>) gắn một người với một vị trí. Một người ứng tuyển hai vị trí có hai hồ sơ. <b>Offer</b> là thư mời nhận việc. <b>Hire</b> là lần SmartHire ghi nhận đã tuyển. Báo cáo ghi ngày người đó bắt đầu làm việc ở mục Nhận việc. Xem hai cách chọn hồ sơ tại <a href="#f-time">mục 1.6</a>.</p>
+<p>Một hồ sơ ứng tuyển (<i>application</i>) gắn một người với một vị trí. Một người ứng tuyển hai vị trí có hai hồ sơ. <b>Offer</b> là thư mời nhận việc. <b>Hire</b> là lần SmartHire ghi nhận đã tuyển. Báo cáo ghi ngày người đó bắt đầu làm việc ở mục Nhận việc.</p>
 <p>Ghi “Chưa đủ dữ liệu” khi thiếu ngày hoặc kết quả cần để tính. Với tỷ lệ, nếu số dùng để chia bằng 0 thì ghi “Không áp dụng”.</p>
 
 <h4 id="f-plan">1.7.1. Kế hoạch và kết quả tuyển dụng</h4>
 <div class="table-wrap"><table>
-<thead><tr><th scope="col">Mã / chỉ số</th><th scope="col">Cách tính</th><th scope="col">Xem chi tiết</th></tr></thead><tbody>
+<thead><tr><th scope="col">Mã / chỉ số</th><th scope="col">Cách tính</th><th scope="col">Thông tin chi tiết</th></tr></thead><tbody>
 <tr id="PL-01"><td class="id">PL-01 · Số người cần tuyển (headcount)</td><td>Cộng headcount đã duyệt của từng vị trí tại ngày chốt. Mỗi vị trí tính một lần. Lọc theo nguồn hoặc recruiter vẫn dùng headcount chung của vị trí.</td><td>Vị trí, nhóm, job type, headcount, ngày hiệu lực và số vị trí chưa có headcount.</td></tr>
 <tr id="PL-02"><td class="id">PL-02 · Vị trí mở và đóng</td><td>Đếm vị trí theo trạng thái tại ngày chốt, kể cả vị trí từng mở lại. Tách Mở, Đóng, Bản nháp và Tạm dừng.</td><td>Vị trí, trạng thái và ngày trạng thái có hiệu lực.</td></tr>
-<tr id="PL-03"><td class="id">PL-03 · Tổng ứng viên</td><td><b>Hoạt động trong kỳ</b> — Đếm người có hồ sơ ở vị trí đã chọn đến ngày chốt, kể cả hồ sơ có từ trước kỳ.<br><b>Nhóm hồ sơ tiếp nhận trong kỳ</b> — Chỉ đếm người có hồ sơ được đưa vào vị trí đã chọn trong kỳ.<br>Mỗi người tính một lần dù có nhiều hồ sơ.</td><td>Danh sách ứng viên, vị trí và số hồ sơ đã dùng để tính.</td></tr>
-<tr id="PL-04"><td class="id">PL-04 · Số người đã tuyển</td><td><b>Hoạt động trong kỳ</b> — Đếm người được ghi nhận đã tuyển trong kỳ, kể cả hồ sơ vào vị trí từ trước kỳ.<br><b>Nhóm hồ sơ tiếp nhận trong kỳ</b> — Đếm người có hồ sơ được đưa vào vị trí trong kỳ và đã được ghi nhận tuyển đến ngày chốt.<br>Mỗi người tính một lần.</td><td>Ứng viên, vị trí, hồ sơ và ngày ghi nhận đã tuyển. Xem ngày bắt đầu làm việc tại <a href="#ZL-02">ZL-02</a>.</td></tr>
+<tr id="PL-03"><td class="id">PL-03 · Tổng ứng viên</td><td>Đếm người có hồ sơ ở các vị trí đã chọn đến cuối kỳ, kể cả hồ sơ có từ trước kỳ. Mỗi người tính một lần dù có nhiều hồ sơ.</td><td>Danh sách ứng viên, vị trí và số hồ sơ đã dùng để tính.</td></tr>
+<tr id="PL-04"><td class="id">PL-04 · Số người đã tuyển</td><td>Đếm người được ghi nhận đã tuyển trong kỳ, kể cả hồ sơ vào vị trí từ trước kỳ. Mỗi người tính một lần.</td><td>Ứng viên, vị trí, hồ sơ và ngày ghi nhận đã tuyển. Xem ngày bắt đầu làm việc tại <a href="#ZL-02">ZL-02</a>.</td></tr>
 <tr id="PL-05"><td class="id">PL-05 · Ứng viên mới theo tuần/tháng/quý</td><td>Mỗi người tính vào tuần, tháng hoặc quý chứa ngày giới thiệu sớm nhất trong các vị trí đã chọn, nếu ngày đó nằm trong kỳ báo cáo.</td><td>Khoảng ngày, số người và danh sách hồ sơ. Có thể hiện thêm số hồ sơ mới.</td></tr>
 </tbody></table></div>
 
 <h4 id="f-pipeline-metrics">1.7.2. Hồ sơ theo vòng tuyển dụng</h4>
-<p>Trong bảng <span class="ui" lang="en">Pipeline</span>, mỗi hồ sơ gắn một ứng viên với một vị trí. <b>Kỳ báo cáo</b> là khoảng ngày bạn chọn. <b>Ngày chốt</b> là mốc cuối để xem hồ sơ đang ở vòng nào hoặc đã có kết quả gì.</p>
-<p>Với số hồ sơ theo vòng và số hồ sơ đang xử lý, <span class="ui" lang="en">Activity in period</span> tính cả hồ sơ vào vị trí từ trước kỳ. <span class="ui" lang="en">Applications added in period</span> chỉ tính hồ sơ được đưa vào vị trí trong kỳ.</p>
+<p>Bảng <span class="ui" lang="en">Pipeline</span> cho biết hồ sơ đang ở vòng nào tại cuối kỳ. Số hồ sơ đang xử lý tính cả hồ sơ có từ trước kỳ.</p>
 <div class="table-wrap"><table>
-<thead><tr><th scope="col">Mã / chỉ số</th><th scope="col">Báo cáo đếm thế nào?</th><th scope="col">Khi bấm vào số</th></tr></thead><tbody>
+<thead><tr><th scope="col">Mã / chỉ số</th><th scope="col">Cách tính</th><th scope="col">Thông tin chi tiết</th></tr></thead><tbody>
 <tr id="ST-01"><td class="id">ST-01 · Hồ sơ ở từng vòng</td><td>Đếm số hồ sơ đang ở mỗi vòng tại ngày chốt. Hồ sơ đã kết thúc hoặc chưa rõ vòng hiện riêng. Có thể chọn một hoặc nhiều vị trí. Chỉ cộng các vòng dùng để đánh giá cùng một việc, ví dụ vòng lọc CV của hai vị trí.</td><td>Xem mã hồ sơ, vị trí, vòng và trạng thái tại ngày chốt.</td></tr>
 <tr id="ST-02"><td class="id">ST-02 · Ứng viên theo loại tuyển</td><td>Chọn loại tuyển ở <span class="ui" lang="en">Job type</span>, ví dụ <span class="ui" lang="en">Full-time</span> hoặc <span class="ui" lang="en">Intern</span>. Báo cáo hiện riêng số người và số hồ sơ. Một người có nhiều hồ sơ vẫn chỉ tính một lần trong tổng số người.</td><td>Xem loại tuyển, vị trí, mã ứng viên và hồ sơ. Vị trí thiếu loại tuyển hiện “Chưa xác định”.</td></tr>
-<tr id="ST-03"><td class="id">ST-03 · Tỷ lệ sang vòng kế tiếp</td><td><b>Số hồ sơ đã sang vòng kế tiếp ÷ tổng số hồ sơ đã vào vòng đang xem.</b><br><span class="ui" lang="en">Activity in period</span> lấy hồ sơ vào vòng đang xem trong kỳ. <span class="ui" lang="en">Applications added in period</span> lấy hồ sơ vào vị trí trong kỳ và đã vào vòng đang xem đến ngày chốt.<br>Mỗi hồ sơ tính một lần. Hồ sơ còn chờ vẫn nằm trong tổng. Trong nhóm này, đếm hồ sơ chuyển từ vòng đang xem sang đúng vòng kế tiếp. Hồ sơ bỏ qua vòng kế tiếp hiện riêng.</td><td>Xem hai số đã dùng để chia, danh sách hồ sơ của mỗi số, ngày vào vòng và ngày sang vòng kế tiếp.</td></tr>
-<tr id="ST-04"><td class="id">ST-04 · Hồ sơ bị loại và lý do</td><td>Mỗi hồ sơ bị công ty loại tính một lần.<br><span class="ui" lang="en">Activity in period</span> đếm hồ sơ có quyết định loại đầu tiên trong kỳ, kể cả hồ sơ vào vị trí trước kỳ.<br><span class="ui" lang="en">Applications added in period</span> đếm hồ sơ vào vị trí trong kỳ còn mang kết quả “Bị loại” tại ngày chốt.</td><td>Xem vòng, ngày và lý do bị loại. Thiếu lý do ghi “Chưa ghi nhận lý do”. Hồ sơ tự rút, từ chối offer hoặc đã hủy kết quả loại hiện riêng.</td></tr>
+<tr id="ST-03"><td class="id">ST-03 · Tỷ lệ sang vòng kế tiếp</td><td>Lấy hồ sơ đã vào vòng đang xem trong kỳ. <b>Chia số hồ sơ đã sang vòng kế tiếp cho tổng số hồ sơ trong danh sách.</b> Chỉ tính lượt chuyển sau lần vào vòng trong kỳ và đến mốc chốt. Mỗi hồ sơ tính một lần. Hồ sơ còn chờ vẫn nằm trong tổng. Hồ sơ bỏ qua vòng kế tiếp hiện riêng.</td><td>Xem hai số đã dùng để chia, danh sách hồ sơ của mỗi số, ngày vào vòng và ngày sang vòng kế tiếp.</td></tr>
+<tr id="ST-04"><td class="id">ST-04 · Hồ sơ bị loại và lý do</td><td>Đếm hồ sơ có quyết định loại đầu tiên rơi vào kỳ và còn hiệu lực tại mốc chốt. Tính cả hồ sơ vào vị trí trước kỳ. Mỗi hồ sơ tính một lần.</td><td>Xem vòng, ngày và lý do bị loại. Thiếu lý do ghi “Chưa ghi nhận lý do”. Hồ sơ tự rút, từ chối offer hoặc đã hủy kết quả loại hiện riêng.</td></tr>
 <tr id="ST-05"><td class="id">ST-05 · Hồ sơ đang xử lý</td><td>Đếm tất cả hồ sơ còn trong quy trình tuyển dụng tại ngày chốt. Ví dụ gồm hồ sơ chờ lọc CV, ở vòng phỏng vấn hoặc chờ phản hồi offer. Hồ sơ đã kết thúc hoặc chưa rõ trạng thái hiện riêng.</td><td>Xem hồ sơ còn ở vòng nào, vào vòng ngày nào và ai xử lý. CV chưa tạo hồ sơ xem ở <a href="#TM-03">TM-03</a>.</td></tr>
 <tr id="ST-06"><td class="id">ST-06 · Tỷ lệ hồ sơ bị loại</td><td><b>Khi xem cả quy trình</b>, lấy các hồ sơ được đưa vào vị trí trong kỳ. Chia số hồ sơ trong nhóm này đã bị công ty loại tại ngày chốt cho tổng số hồ sơ trong nhóm.<br><b>Khi xem một vòng</b>, chia số hồ sơ bị loại ở vòng đó cho số hồ sơ đã vào vòng đó theo <a href="#ST-03">ST-03</a>. Cả hai cách đều tính hồ sơ còn chờ trong tổng.</td><td>Xem số bị loại, tổng số hồ sơ dùng để chia, danh sách của từng số, kỳ báo cáo và ngày chốt.</td></tr>
 </tbody></table></div>
@@ -170,7 +182,7 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 
 <h4 id="f-sources">1.7.3. Nguồn tuyển dụng</h4>
 <div class="table-wrap"><table>
-<thead><tr><th scope="col">Mã / chỉ số</th><th scope="col">Cách tính</th><th scope="col">Xem chi tiết</th></tr></thead><tbody>
+<thead><tr><th scope="col">Mã / chỉ số</th><th scope="col">Cách tính</th><th scope="col">Thông tin chi tiết</th></tr></thead><tbody>
 <tr id="SRC-01"><td class="id">SRC-01 · Ứng viên theo nguồn</td><td>Đếm người và hồ sơ được đưa vào vị trí trong kỳ theo nguồn đã ghi, như TopCV, Facebook, LinkedIn hoặc Referral. Mỗi người tính một lần trong từng nguồn và một lần ở dòng tổng.</td><td>Nguồn, ứng viên, hồ sơ và ngày đưa vào vị trí. Lượt CV theo nguồn xem ở <a href="#IN-06">IN-06</a>.</td></tr>
 <tr id="SRC-02"><td class="id">SRC-02 · Số người đã tuyển theo nguồn</td><td>Áp dụng <a href="#PL-04">PL-04</a> theo nguồn của hồ sơ đã Hire. Mỗi người tính một lần trong từng nguồn và một lần ở tổng.</td><td>Nguồn, vị trí, hồ sơ và ngày Hire. Thiếu nguồn thì ghi “Chưa xác định”.</td></tr>
 <tr id="SRC-03"><td class="id">SRC-03 · Ứng viên từ Referral</td><td>Đếm mỗi người một lần trong <a href="#SRC-01">SRC-01</a> nếu có hồ sơ đã xác nhận nguồn Referral. Có thể hiện thêm số hồ sơ Referral.</td><td>Ứng viên, hồ sơ, vị trí và ngày giới thiệu.</td></tr>
@@ -180,20 +192,20 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <h4 id="f-hiring-time">1.7.4. Thời gian tuyển dụng</h4>
 <p>Đo theo giờ hoặc ngày lịch. Một ngày bằng 24 giờ. Khi tính trung bình, chỉ dùng trường hợp đủ hai mốc hợp lệ và ghi số mẫu. Tách thời lượng âm hoặc thiếu mốc.</p>
 <div class="table-wrap"><table>
-<thead><tr><th scope="col">Mã / chỉ số</th><th scope="col">Cách tính</th><th scope="col">Xem chi tiết</th></tr></thead><tbody>
-<tr id="HT-01"><td class="id">HT-01 · Thời gian tuyển</td><td>Đo từ lúc đưa hồ sơ vào vị trí đến lúc ghi nhận đã tuyển. Lấy trung bình số ngày của các hồ sơ có đủ hai ngày này. Nếu xem theo hoạt động, lấy hồ sơ ghi nhận đã tuyển trong kỳ. Nếu xem theo nhóm, lấy hồ sơ vào vị trí trong kỳ và đã tuyển đến ngày chốt.</td><td>Ngày vào vị trí, ngày ghi nhận đã tuyển và số ngày giữa hai mốc.</td></tr>
-<tr id="HT-02"><td class="id">HT-02 · Thời gian trung bình ở từng vòng</td><td>Đo từ lúc vào vòng đến lúc rời vòng hoặc đóng hồ sơ ở vòng đó. Nếu xem theo hoạt động, lấy lượt rời vòng trong kỳ. Nếu xem theo nhóm, chỉ lấy hồ sơ vào vị trí trong kỳ và các lượt đã rời vòng đến ngày chốt. Cộng các lượt quay lại của cùng hồ sơ trước khi lấy trung bình theo hồ sơ.</td><td>Từng lần vào và rời vòng. Thời gian của hồ sơ còn đang chờ nằm ở <a href="#TM-04">TM-04</a>.</td></tr>
+<thead><tr><th scope="col">Mã / chỉ số</th><th scope="col">Cách tính</th><th scope="col">Thông tin chi tiết</th></tr></thead><tbody>
+<tr id="HT-01"><td class="id">HT-01 · Thời gian tuyển</td><td>Lấy hồ sơ được ghi nhận đã tuyển trong kỳ. Đo từ lúc đưa hồ sơ vào vị trí đến lúc ghi nhận đã tuyển rồi lấy trung bình các hồ sơ có đủ hai mốc.</td><td>Ngày vào vị trí, ngày ghi nhận đã tuyển và số ngày giữa hai mốc.</td></tr>
+<tr id="HT-02"><td class="id">HT-02 · Thời gian trung bình ở từng vòng</td><td>Lấy các lượt rời vòng hoặc đóng hồ sơ tại vòng đó trong kỳ. Đo từ lúc vào vòng đến lúc rời vòng hoặc đóng hồ sơ. Cộng các lượt quay lại của cùng hồ sơ trước khi lấy trung bình theo hồ sơ.</td><td>Từng lần vào và rời vòng. Thời gian của hồ sơ còn đang chờ nằm ở <a href="#TM-04">TM-04</a>.</td></tr>
 <tr id="HT-03"><td class="id">HT-03 · Thời gian vị trí mở tuyển</td><td>Chỉ cộng các khoảng vị trí ở trạng thái Mở đến ngày chốt, kể cả sau khi mở lại.</td><td>Các mốc mở, tạm dừng, đóng, mở lại và tổng ngày mở.</td></tr>
-<tr id="HT-04"><td class="id">HT-04 · Thời gian gửi đánh giá phỏng vấn</td><td>Với mỗi người đánh giá, đo từ lúc buổi phỏng vấn thực sự kết thúc đến lần đầu họ nộp đánh giá. Nếu xem theo hoạt động, lấy lần nộp trong kỳ. Nếu xem theo nhóm, lấy hồ sơ vào vị trí trong kỳ và đánh giá đã nộp đến ngày chốt.</td><td>Buổi phỏng vấn, người đánh giá, giờ kết thúc và giờ nộp. Danh sách chờ ghi riêng người chưa nộp.</td></tr>
-<tr id="HT-05"><td class="id">HT-05 · Thời gian đặt lịch phỏng vấn</td><td>Đo từ lúc hồ sơ được ghi nhận sẵn sàng đặt lịch đến lúc có lịch đầu tiên của vòng. Nếu xem theo hoạt động, lấy lịch đặt trong kỳ. Nếu xem theo nhóm, lấy hồ sơ vào vị trí trong kỳ đã có lịch đến ngày chốt. Khi đổi lịch, vẫn dùng giờ đặt lịch lần đầu.</td><td>Giờ sẵn sàng, giờ đặt lịch, ngày hẹn và người đặt.</td></tr>
+<tr id="HT-04"><td class="id">HT-04 · Thời gian gửi đánh giá phỏng vấn</td><td>Lấy các đánh giá được nộp lần đầu trong kỳ. Với mỗi người đánh giá, đo từ lúc buổi phỏng vấn thực sự kết thúc đến lúc họ nộp đánh giá lần đầu.</td><td>Buổi phỏng vấn, người đánh giá, giờ kết thúc và giờ nộp. Danh sách chờ ghi riêng người chưa nộp.</td></tr>
+<tr id="HT-05"><td class="id">HT-05 · Thời gian đặt lịch phỏng vấn</td><td>Lấy các hồ sơ được đặt lịch lần đầu của vòng trong kỳ. Đo từ lúc hồ sơ sẵn sàng đặt lịch đến lúc lịch đầu tiên được đặt. Khi đổi lịch, vẫn dùng giờ đặt lịch lần đầu.</td><td>Giờ sẵn sàng, giờ đặt lịch, ngày hẹn và người đặt.</td></tr>
 </tbody></table></div>
 
 <h4 id="f-offers">1.7.5. Offer</h4>
 <p>Đếm theo mã offer. Một hồ sơ có thể có nhiều offer. Sửa, gửi lại hoặc ghi lại cùng phản hồi giữ nguyên số offer. Số hồ sơ có offer xem tại <a href="#OUT-03">OUT-03</a> và <a href="#OUT-04">OUT-04</a>.</p>
 <div class="table-wrap"><table>
-<thead><tr><th scope="col">Mã / chỉ số</th><th scope="col">Cách tính</th><th scope="col">Xem chi tiết</th></tr></thead><tbody>
-<tr id="OF-01"><td class="id">OF-01 · Offer đã tạo</td><td>Đếm mỗi offer đã tạo một lần, kể cả chưa gửi. Nếu xem theo hoạt động, lấy offer được tạo trong kỳ. Nếu xem theo nhóm, lấy offer tạo đến ngày chốt cho hồ sơ được đưa vào vị trí trong kỳ.</td><td>Mã offer, hồ sơ, vị trí, ngày tạo và trạng thái.</td></tr>
-<tr id="OF-02"><td class="id">OF-02 · Offer đã gửi</td><td>Đếm mỗi offer có xác nhận đã gửi. Nếu xem theo hoạt động, lấy offer được gửi lần đầu trong kỳ. Nếu xem theo nhóm, lấy offer đã gửi đến ngày chốt cho hồ sơ được đưa vào vị trí trong kỳ.</td><td>Ngày gửi đầu tiên, các lần gửi lại và trạng thái.</td></tr>
+<thead><tr><th scope="col">Mã / chỉ số</th><th scope="col">Cách tính</th><th scope="col">Thông tin chi tiết</th></tr></thead><tbody>
+<tr id="OF-01"><td class="id">OF-01 · Offer đã tạo</td><td>Đếm mỗi offer được tạo trong kỳ một lần, kể cả offer chưa gửi.</td><td>Mã offer, hồ sơ, vị trí, ngày tạo và trạng thái.</td></tr>
+<tr id="OF-02"><td class="id">OF-02 · Offer đã gửi</td><td>Đếm offer theo ngày có xác nhận gửi lần đầu trong kỳ. Mỗi offer tính một lần.</td><td>Ngày gửi đầu tiên, các lần gửi lại và trạng thái.</td></tr>
 <tr id="OF-03"><td class="id">OF-03 · Offer được chấp nhận hoặc từ chối</td><td>Trong nhóm <a href="#OF-02">OF-02</a>, đếm Chấp nhận và Từ chối theo trạng thái cuối tại ngày chốt. Chờ, Hết hạn, Rút lại, Đã thay thế và Chưa rõ có nhóm riêng.</td><td>Mã offer, ngày phản hồi, trạng thái cuối và lý do.</td></tr>
 <tr id="OF-04"><td class="id">OF-04 · Offer đã được phản hồi</td><td>Đếm mỗi offer trong <a href="#OF-02">OF-02</a> có phản hồi chính thức của ứng viên đến ngày chốt. Ứng viên đổi quyết định vẫn tính một offer đã phản hồi.</td><td>Ngày phản hồi lần đầu, lần cuối và trạng thái.</td></tr>
 <tr id="OF-05"><td class="id">OF-05 · Lý do từ chối offer</td><td>Nhóm offer Từ chối ở <a href="#OF-03">OF-03</a> theo lý do chính. Tách nhóm chưa ghi nhận lý do.</td><td>Mã offer, ngày từ chối, lý do và số offer theo lý do.</td></tr>
@@ -203,156 +215,156 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <h4 id="f-team">1.7.6. Hiệu suất đội recruiter</h4>
 <p>Ghi riêng người tổ chức phỏng vấn, người xử lý hồ sơ, người giới thiệu và người nộp đánh giá. Thiếu người phụ trách thì ghi “Chưa xác định”.</p>
 <div class="table-wrap"><table>
-<thead><tr><th scope="col">Mã / chỉ số</th><th scope="col">Cách tính</th><th scope="col">Xem chi tiết</th></tr></thead><tbody>
-<tr id="RC-01"><td class="id">RC-01 · Buổi phỏng vấn đã tổ chức</td><td>Đếm buổi đã diễn ra và ghi cho recruiter tổ chức. Nếu xem theo hoạt động, lấy buổi diễn ra trong kỳ. Nếu xem theo nhóm, lấy buổi đã diễn ra đến ngày chốt của hồ sơ vào vị trí trong kỳ. Tách lịch tương lai, lịch hủy và buổi ứng viên vắng mặt.</td><td>Mã buổi, vòng, giờ thực tế, người tổ chức và trạng thái.</td></tr>
-<tr id="RC-02"><td class="id">RC-02 · Ứng viên đã xử lý theo recruiter</td><td>Đếm một người cho mỗi recruiter đã ghi quyết định vòng, xác nhận lịch, xác nhận offer hoặc ghi kết quả. Nếu xem theo hoạt động, lấy các việc làm trong kỳ. Nếu xem theo nhóm, lấy các việc làm đến ngày chốt trên hồ sơ vào vị trí trong kỳ.</td><td>Recruiter, hồ sơ, việc đã làm và ngày xử lý. Chỉ mở hồ sơ thì chưa tính. Tổng đội đếm mỗi người một lần.</td></tr>
+<thead><tr><th scope="col">Mã / chỉ số</th><th scope="col">Cách tính</th><th scope="col">Thông tin chi tiết</th></tr></thead><tbody>
+<tr id="RC-01"><td class="id">RC-01 · Buổi phỏng vấn đã tổ chức</td><td>Đếm buổi đã diễn ra trong kỳ và ghi cho recruiter tổ chức. Tách lịch tương lai, lịch hủy và buổi ứng viên vắng mặt.</td><td>Mã buổi, vòng, giờ thực tế, người tổ chức và trạng thái.</td></tr>
+<tr id="RC-02"><td class="id">RC-02 · Ứng viên đã xử lý theo recruiter</td><td>Đếm một ứng viên cho mỗi recruiter đã ghi quyết định vòng, xác nhận lịch, xác nhận offer hoặc ghi kết quả trong kỳ.</td><td>Recruiter, hồ sơ, việc đã làm và ngày xử lý. Chỉ mở hồ sơ thì chưa tính. Tổng đội đếm mỗi người một lần.</td></tr>
 <tr id="RC-03"><td class="id">RC-03 · Số người đã tuyển theo recruiter</td><td>Đếm người đã Hire theo <a href="#PL-04">PL-04</a> cho recruiter giới thiệu. Bàn giao người xử lý giữ nguyên ghi nhận lịch sử.</td><td>Recruiter giới thiệu, hồ sơ, vị trí, ứng viên và ngày Hire. Tổng đội loại trùng người.</td></tr>
-<tr id="RC-04"><td class="id">RC-04 · Đánh giá phỏng vấn đã nộp</td><td>Mỗi người đánh giá tính một lần nộp cho mỗi buổi. Nếu xem theo hoạt động, lấy ngày nộp trong kỳ. Nếu xem theo nhóm, lấy đánh giá đã nộp đến ngày chốt cho hồ sơ vào vị trí trong kỳ.</td><td>Buổi, người nộp, ngày nộp và recruiter phụ trách nếu có. Bản nháp và lần sửa sau khi nộp để xem riêng.</td></tr>
+<tr id="RC-04"><td class="id">RC-04 · Đánh giá phỏng vấn đã nộp</td><td>Đếm đánh giá nộp lần đầu trong kỳ. Mỗi người đánh giá tính một lần nộp cho mỗi buổi.</td><td>Buổi, người nộp, ngày nộp và recruiter phụ trách nếu có. Bản nháp và lần sửa sau khi nộp để xem riêng.</td></tr>
 </tbody></table></div>
 
 <h4 id="f-zen8labs">1.7.7. Số liệu theo nhu cầu báo cáo Zen8labs</h4>
 <div class="table-wrap"><table>
-<thead><tr><th scope="col">Mã / chỉ số</th><th scope="col">Cách tính</th><th scope="col">Xem chi tiết</th></tr></thead><tbody>
+<thead><tr><th scope="col">Mã / chỉ số</th><th scope="col">Cách tính</th><th scope="col">Thông tin chi tiết</th></tr></thead><tbody>
 <tr id="ZL-01"><td class="id">ZL-01 · Headcount theo nhóm vị trí</td><td>Cộng <a href="#PL-01">PL-01</a> theo nhóm đã xác nhận như Mobile, Web. Mỗi vị trí có một nhóm chính để cộng tổng.</td><td>Nhóm, vị trí, chapter, job type và headcount. Vị trí chưa phân nhóm ghi “Chưa xác định”.</td></tr>
-<tr id="ZL-02"><td class="id">ZL-02 · Nhận việc và nghỉ việc theo tháng</td><td>Đếm người theo tháng của ngày bắt đầu hoặc kết thúc làm việc thực tế đã xác nhận. Mỗi người tính một lần cho mỗi loại trong tháng. Nếu vào và rời cùng tháng, người đó xuất hiện ở cả hai cột.</td><td>Tháng, nhóm vị trí và hai tổng onboard/offboard. Dùng nguồn nhân sự hoặc tuyển dụng được phép. Thiếu mốc nào thì báo thiếu ở cột đó.</td></tr>
-<tr id="ZL-03"><td class="id">ZL-03 · Số người chấp nhận offer</td><td>Nếu xem theo hoạt động, đếm người chấp nhận offer trong kỳ, kể cả hồ sơ vào vị trí trước kỳ. Nếu xem theo nhóm, đếm người có hồ sơ vào vị trí trong kỳ và còn kết quả chấp nhận tại ngày chốt. Mỗi người tính một lần.</td><td>Ứng viên, hồ sơ, vị trí và ngày chấp nhận. Xem cách đếm hồ sơ tại <a href="#OUT-04">OUT-04</a> và cách đếm offer tại <a href="#OF-03">OF-03</a>.</td></tr>
+<tr id="ZL-02"><td class="id">ZL-02 · Ứng viên đã nhận việc theo tháng</td><td>Đếm ứng viên có ngày bắt đầu làm việc thực tế đã được xác nhận trong kỳ. Xếp theo tháng của ngày bắt đầu đó. Mỗi người tính một lần trong tháng.</td><td>Tháng, nhóm vị trí và số người đã nhận việc. Hồ sơ chỉ có ngày dự kiến hoặc thiếu xác nhận thực tế được ghi riêng.</td></tr>
+<tr id="ZL-03"><td class="id">ZL-03 · Số người chấp nhận offer</td><td>Đếm người chấp nhận offer trong kỳ, kể cả hồ sơ vào vị trí trước kỳ. Mỗi người tính một lần.</td><td>Ứng viên, hồ sơ, vị trí và ngày chấp nhận. Xem cách đếm hồ sơ tại <a href="#OUT-04">OUT-04</a> và cách đếm offer tại <a href="#OF-03">OF-03</a>.</td></tr>
 <tr id="ZL-04"><td class="id">ZL-04 · Số người đang xử lý</td><td>Đếm mỗi người có ít nhất một hồ sơ đang xử lý theo <a href="#ST-05">ST-05</a> tại ngày chốt. Xem thêm số hồ sơ theo từng vị trí và vòng.</td><td>Ứng viên, hồ sơ, vị trí, vòng và ngày chốt.</td></tr>
 </tbody></table></div>
-<p class="note">SmartHire đã có dữ liệu nền về vị trí, hồ sơ, lịch phỏng vấn và thời điểm nộp đánh giá. Báo cáo cần ghi rõ phần thiếu lịch sử, thiếu mốc thực tế hoặc thiếu nguồn. Các nhóm vị trí và quy ước onboard/offboard còn cần đối chiếu với mẫu Zen8labs.</p>
+<p class="note">SmartHire đã có dữ liệu nền về vị trí, hồ sơ, lịch phỏng vấn và thời điểm nộp đánh giá. Báo cáo cần ghi rõ phần thiếu lịch sử, thiếu mốc thực tế hoặc thiếu nguồn. Các nhóm vị trí và cách ghi nhận ứng viên đã nhận việc còn cần đối chiếu với mẫu Zen8labs.</p>
 
 <h4 id="f-metrics">Định nghĩa chỉ số hồ sơ dùng chung</h4>
 <p>Chỉ dùng kết quả đã ghi nhận và còn hiệu lực tại ngày chốt. Ví dụ, quyết định đã hủy do nhập sai sẽ được bỏ khỏi số đếm. HR duyệt cách tính và cách ghi nhận recruiter trước khi dùng để đánh giá.</p>
 <h4 id="f-intake">A. Đầu vào CV — UC-02</h4>
 <article class="metric" id="IN-01"><h4>IN-01 — Lượt CV đã nhận</h4><dl>
-<dt>Đếm gì?</dt><dd>Đếm số lượt SmartHire đã nhận được file CV.</dd>
+<dt>Ý nghĩa</dt><dd>Tổng số lần SmartHire nhận được file CV.</dd>
 <dt>Cách tính</dt><dd>Một lượt nhận file tính một lần, kể cả file trùng hoặc đọc lỗi. File tải chưa xong chưa được tính. Chạy lại trên cùng lượt giữ nguyên số đếm.</dd>
-<dt>Lấy dữ liệu nào?</dt><dd>Dùng ngày SmartHire nhận file trong kỳ và recruiter cung cấp CV. Khi xem theo nhóm hồ sơ, vẫn hiện số lượt nhận trong kỳ ở dòng riêng.</dd>
-<dt>Xem chi tiết</dt><dd>File, ngày nhận, vị trí, nguồn, recruiter cung cấp, người tải và kết quả.</dd>
+<dt>Dữ liệu sử dụng</dt><dd>Ngày SmartHire nhận file CV và recruiter cung cấp CV.</dd>
+<dt>Thông tin chi tiết</dt><dd>File, ngày nhận, vị trí, nguồn, recruiter cung cấp, người tải và kết quả.</dd>
 </dl></article>
-<article class="metric" id="IN-02"><h4>IN-02 — Số người có CV hoặc hồ sơ</h4><dl>
-<dt>Đếm gì?</dt><dd>Đếm số người sau khi gộp các CV và hồ sơ trùng người.</dd>
+<article class="metric" id="IN-02"><h4>IN-02 — Số ứng viên có CV trong kỳ</h4><dl>
+<dt>Ý nghĩa</dt><dd>Số ứng viên xác định được từ các CV nhận trong kỳ.</dd>
 <dt>Cách tính</dt><dd>Mỗi người tính một lần ở dòng tổng. Cùng một người có thể xuất hiện ở nhiều vị trí hoặc nhiều dòng recruiter.</dd>
-<dt>Lấy dữ liệu nào?</dt><dd>Nếu xem theo hoạt động, lấy người đã xác định từ các CV nhận trong kỳ. Nếu xem theo nhóm, lấy người có hồ sơ đưa vào vị trí trong kỳ. CV chưa rõ người ghi ở nhóm riêng.</dd>
-<dt>Xem chi tiết</dt><dd>Mã ứng viên, tên, CV và hồ sơ ở các vị trí được phép xem.</dd>
+<dt>Dữ liệu sử dụng</dt><dd>Mã ứng viên gắn với lượt CV. Các lượt CV chưa rõ người hiển thị riêng.</dd>
+<dt>Thông tin chi tiết</dt><dd>Mã ứng viên, tên, CV và hồ sơ ở các vị trí được phép xem.</dd>
 </dl></article>
 <article class="metric" id="IN-03"><h4>IN-03 — Hồ sơ mới đưa vào vị trí</h4><dl>
-<dt>Đếm gì?</dt><dd>Đếm số hồ sơ được đưa vào các vị trí đã chọn.</dd>
+<dt>Ý nghĩa</dt><dd>Đếm số hồ sơ được đưa vào các vị trí đã chọn.</dd>
 <dt>Cách tính</dt><dd>Mỗi hồ sơ tính một lần ở ngày đầu tiên được đưa vào vị trí. Gửi thêm CV cho cùng hồ sơ giữ nguyên số đếm. Cùng một người vào hai vị trí tính hai hồ sơ.</dd>
-<dt>Lấy dữ liệu nào?</dt><dd>Chọn hồ sơ theo ngày đưa vào vị trí trong kỳ. Ghi recruiter đã giới thiệu theo <a href="#BR-05">BR-05</a>. Khi xem kết quả theo nhóm, dùng đúng danh sách hồ sơ này đến ngày chốt.</dd>
-<dt>Xem chi tiết</dt><dd>Mã hồ sơ, ứng viên, vị trí, ngày đưa vào, recruiter giới thiệu và nguồn ban đầu.</dd>
+<dt>Dữ liệu sử dụng</dt><dd>Chọn hồ sơ theo ngày đưa vào vị trí trong kỳ. Ghi recruiter đã giới thiệu theo <a href="#BR-05">BR-05</a>.</dd>
+<dt>Thông tin chi tiết</dt><dd>Mã hồ sơ, ứng viên, vị trí, ngày đưa vào, recruiter giới thiệu và nguồn ban đầu.</dd>
 </dl></article>
-<article class="metric" id="IN-04"><h4>IN-04 — CV đủ thông tin để lọc</h4><dl>
-<dt>Đếm gì?</dt><dd>Cho biết số CV có thể chuyển sang bước sàng lọc.</dd>
+<article class="metric" id="IN-04"><h4>IN-04 — CV đủ thông tin để sàng lọc</h4><dl>
+<dt>Ý nghĩa</dt><dd>Cho biết số CV có thể chuyển sang bước sàng lọc.</dd>
 <dt>Cách tính</dt><dd>Theo đề xuất, CV phải đọc được, có tên và có ít nhất thông tin học vấn, kinh nghiệm hoặc kỹ năng. CV trùng cùng vị trí, CV đọc lỗi và CV cần xác minh được đếm riêng. Kết quả qua CV xem tại OUT-01.</dd>
-<dt>Lấy dữ liệu nào?</dt><dd>Dùng tình trạng CV tại ngày chốt. Nếu xem theo hoạt động, lấy lượt CV đã nhận trong kỳ. Nếu xem theo nhóm, chỉ lấy lượt CV gắn với hồ sơ đưa vào vị trí trong kỳ. HR duyệt điều kiện trước khi dùng.</dd>
-<dt>Xem chi tiết</dt><dd>File, hồ sơ, ngày kiểm tra và lý do cần xác minh hoặc xử lý lại.</dd>
+<dt>Dữ liệu sử dụng</dt><dd>Lấy các lượt CV đã nhận trong kỳ và xem tình trạng của chúng tại ngày chốt. HR duyệt điều kiện trước khi dùng.</dd>
+<dt>Thông tin chi tiết</dt><dd>File, hồ sơ, ngày kiểm tra và lý do cần xác minh hoặc xử lý lại.</dd>
 </dl></article>
 <article class="metric" id="IN-05"><h4>IN-05 — CV và hồ sơ trùng</h4><dl>
-<dt>Đếm gì?</dt><dd>Cho biết lượt nhận CV bị trùng ở điểm nào.</dd>
+<dt>Ý nghĩa</dt><dd>Cho biết lượt nhận CV bị trùng ở điểm nào.</dd>
 <dt>Cách tính</dt><dd>Mỗi lượt vào nhóm đầu tiên phù hợp theo thứ tự này. File trùng cùng vị trí, hồ sơ trùng cùng vị trí, người đã có nhưng mới vào vị trí, người mới, chưa xác định.</dd>
-<dt>Lấy dữ liệu nào?</dt><dd>Dùng cùng danh sách CV như IN-04 và phân loại tại ngày chốt. Chạy lại trên cùng lượt giữ nguyên số đếm. Nếu đã gộp người trùng, dùng mã người sau khi gộp.</dd>
-<dt>Xem chi tiết</dt><dd>Lượt CV, nhóm trùng, ứng viên và hồ sơ. Cộng các nhóm phải ra tổng số lượt đã chọn.</dd>
+<dt>Dữ liệu sử dụng</dt><dd>Dùng cùng danh sách CV như IN-04 và phân loại tại ngày chốt. Chạy lại trên cùng lượt giữ nguyên số đếm. Nếu đã gộp người trùng, dùng mã người sau khi gộp.</dd>
+<dt>Thông tin chi tiết</dt><dd>Lượt CV, nhóm trùng, ứng viên và hồ sơ. Cộng các nhóm phải ra tổng số lượt đã chọn.</dd>
 </dl></article>
 <article class="metric" id="IN-06"><h4>IN-06 — CV và hồ sơ theo nguồn</h4><dl>
-<dt>Đếm gì?</dt><dd>Cho biết CV hoặc hồ sơ đến từ nguồn nào.</dd>
-<dt>Cách tính</dt><dd>Nếu xem theo hoạt động, chia số lượt CV của từng nguồn cho tổng lượt CV nhận trong kỳ. Nếu xem theo nhóm, chia số hồ sơ của từng nguồn cho tổng hồ sơ đưa vào vị trí trong kỳ.</dd>
-<dt>Lấy dữ liệu nào?</dt><dd>Dùng nguồn ghi lúc nhận CV hoặc đưa hồ sơ vào vị trí. Referral là nguồn giới thiệu đã xác nhận. Nguồn trống ghi “Chưa xác định”.</dd>
-<dt>Xem chi tiết</dt><dd>Nguồn, số lượng, tỷ lệ, recruiter và danh sách CV hoặc hồ sơ dùng để tính.</dd>
+<dt>Ý nghĩa</dt><dd>Cho biết CV hoặc hồ sơ đến từ nguồn nào.</dd>
+<dt>Cách tính</dt><dd>Hiện riêng tỷ lệ theo lượt CV và tỷ lệ theo hồ sơ. Chia lượt CV của nguồn cho tổng lượt CV nhận trong kỳ. Chia số hồ sơ của nguồn cho tổng hồ sơ được đưa vào vị trí trong kỳ.</dd>
+<dt>Dữ liệu sử dụng</dt><dd>Dùng nguồn ghi lúc nhận CV hoặc đưa hồ sơ vào vị trí. Referral là nguồn giới thiệu đã xác nhận. Nguồn trống ghi “Chưa xác định”.</dd>
+<dt>Thông tin chi tiết</dt><dd>Nguồn, số lượng, tỷ lệ, recruiter và danh sách CV hoặc hồ sơ dùng để tính.</dd>
 </dl></article>
 <h4 id="f-result">B. Kết quả tuyển và tình trạng pipeline — UC-03</h4>
-<article class="metric" id="OUT-01"><h4>OUT-01 — Qua vòng lọc CV</h4><dl>
-<dt>Đếm gì?</dt><dd>Đếm hồ sơ có quyết định qua vòng lọc CV.</dd>
+<article class="metric" id="OUT-01"><h4>OUT-01 — Hồ sơ qua vòng lọc CV</h4><dl>
+<dt>Ý nghĩa</dt><dd>Đếm hồ sơ có quyết định qua vòng lọc CV.</dd>
 <dt>Cách tính</dt><dd>Đếm mỗi hồ sơ ở lần đầu có quyết định đạt từ người có quyền. Điểm AI hoặc chuyển hồ sơ sang vòng khác chưa đủ để xác nhận đạt.</dd>
-<dt>Lấy dữ liệu nào?</dt><dd>Nếu xem theo hoạt động, lấy lần đạt đầu tiên xảy ra trong kỳ. Nếu xem theo nhóm, lấy hồ sơ vào vị trí trong kỳ đã đạt đến ngày chốt.</dd>
-<dt>Xem chi tiết</dt><dd>Hồ sơ, vị trí, vòng, người quyết định, ngày và kết quả.</dd>
+<dt>Dữ liệu sử dụng</dt><dd>Lấy hồ sơ có lần đạt đầu tiên còn hiệu lực trong kỳ.</dd>
+<dt>Thông tin chi tiết</dt><dd>Hồ sơ, vị trí, vòng, người quyết định, ngày và kết quả.</dd>
 </dl></article>
-<article class="metric" id="OUT-02"><h4>OUT-02 — Qua các vòng phỏng vấn bắt buộc</h4><dl>
-<dt>Đếm gì?</dt><dd>Đếm hồ sơ đã qua tất cả các vòng phỏng vấn bắt buộc của vị trí.</dd>
+<article class="metric" id="OUT-02"><h4>OUT-02 — Hồ sơ qua các vòng phỏng vấn bắt buộc</h4><dl>
+<dt>Ý nghĩa</dt><dd>Đếm hồ sơ đã qua tất cả các vòng phỏng vấn bắt buộc của vị trí.</dd>
 <dt>Cách tính</dt><dd>Mỗi hồ sơ tính một lần theo ngày đạt vòng bắt buộc cuối cùng. Xem số đạt từng vòng ở bảng chi tiết. Vị trí không yêu cầu phỏng vấn ghi “Không áp dụng”.</dd>
-<dt>Lấy dữ liệu nào?</dt><dd>Nếu xem theo hoạt động, lấy hồ sơ hoàn tất các vòng trong kỳ. Nếu xem theo nhóm, lấy hồ sơ vào vị trí trong kỳ và đã qua đủ vòng đến ngày chốt.</dd>
-<dt>Xem chi tiết</dt><dd>Hồ sơ, vòng bắt buộc, kết quả và ngày xác nhận. Tách hồ sơ thiếu kết quả hoặc chưa rõ vòng bắt buộc.</dd>
+<dt>Dữ liệu sử dụng</dt><dd>Lấy hồ sơ qua đủ các vòng phỏng vấn bắt buộc trong kỳ.</dd>
+<dt>Thông tin chi tiết</dt><dd>Hồ sơ, vòng bắt buộc, kết quả và ngày xác nhận. Tách hồ sơ thiếu kết quả hoặc chưa rõ vòng bắt buộc.</dd>
 </dl></article>
 <article class="metric" id="OUT-03"><h4>OUT-03 — Hồ sơ được gửi offer</h4><dl>
-<dt>Đếm gì?</dt><dd>Đếm hồ sơ đã có thư mời nhận việc được gửi cho ứng viên.</dd>
+<dt>Ý nghĩa</dt><dd>Đếm hồ sơ đã có thư mời nhận việc được gửi cho ứng viên.</dd>
 <dt>Cách tính</dt><dd>Mỗi hồ sơ tính một lần theo lần đầu xác nhận đã gửi offer. Gửi lại hoặc sửa cùng offer giữ nguyên số hồ sơ. Chỉ chuyển sang bước Offer chưa đủ căn cứ.</dd>
-<dt>Lấy dữ liệu nào?</dt><dd>Nếu xem theo hoạt động, lấy hồ sơ gửi offer lần đầu trong kỳ. Nếu xem theo nhóm, lấy hồ sơ vào vị trí trong kỳ đã được gửi offer đến ngày chốt.</dd>
-<dt>Xem chi tiết</dt><dd>Hồ sơ, ngày gửi đầu tiên, recruiter và trạng thái offer tại ngày chốt.</dd>
+<dt>Dữ liệu sử dụng</dt><dd>Lấy hồ sơ được gửi offer lần đầu trong kỳ.</dd>
+<dt>Thông tin chi tiết</dt><dd>Hồ sơ, ngày gửi đầu tiên, recruiter và trạng thái offer tại ngày chốt.</dd>
 </dl></article>
 <article class="metric" id="OUT-04"><h4>OUT-04 — Hồ sơ chấp nhận hoặc từ chối offer</h4><dl>
-<dt>Đếm gì?</dt><dd>Đếm hồ sơ có phản hồi chấp nhận hoặc từ chối đã được ghi nhận.</dd>
-<dt>Cách tính</dt><dd>Nếu xem theo hoạt động, lấy lần chấp nhận đầu tiên và lần từ chối đầu tiên trong kỳ. Một hồ sơ đổi ý trong kỳ có thể xuất hiện ở cả hai dòng. Nếu xem theo nhóm, lấy hồ sơ vào vị trí trong kỳ và chỉ ghi trạng thái cuối của offer đang có hiệu lực tại ngày chốt.</dd>
-<dt>Lấy dữ liệu nào?</dt><dd>Offer hết hạn, công ty rút lại và hồ sơ chưa phản hồi hiển thị riêng.</dd>
-<dt>Xem chi tiết</dt><dd>Hồ sơ, offer, loại phản hồi, ngày, lý do và lần đổi ý nếu có.</dd>
+<dt>Ý nghĩa</dt><dd>Đếm hồ sơ có phản hồi chấp nhận hoặc từ chối đã được ghi nhận.</dd>
+<dt>Cách tính</dt><dd>Tính lần chấp nhận đầu tiên và lần từ chối đầu tiên của mỗi hồ sơ trong kỳ. Một hồ sơ đổi ý trong kỳ có thể xuất hiện ở cả hai dòng. Xem trạng thái cuối ở <a href="#OUT-05">OUT-05</a>.</dd>
+<dt>Dữ liệu sử dụng</dt><dd>Dùng ngày phản hồi chính thức của ứng viên trong kỳ.</dd>
+<dt>Thông tin chi tiết</dt><dd>Hồ sơ, offer, loại phản hồi, ngày, lý do và lần đổi ý nếu có. Offer hết hạn, công ty rút lại và hồ sơ chưa phản hồi hiện riêng.</dd>
 </dl></article>
 <article class="metric" id="OUT-05"><h4>OUT-05 — Kết quả của hồ sơ đã gửi offer</h4><dl>
-<dt>Đếm gì?</dt><dd>Cho biết mỗi hồ sơ đã gửi offer đang có kết quả gì tại ngày chốt.</dd>
+<dt>Ý nghĩa</dt><dd>Cho biết mỗi hồ sơ đã gửi offer đang có kết quả gì tại ngày chốt.</dd>
 <dt>Cách tính</dt><dd>Dùng danh sách hồ sơ ở OUT-03. Mỗi hồ sơ có một trạng thái từ offer cuối cùng có hiệu lực. Các trạng thái gồm Chấp nhận, Từ chối, Chờ phản hồi, Hết hạn, Công ty rút lại và Chưa rõ.</dd>
-<dt>Lấy dữ liệu nào?</dt><dd>Nếu xem theo hoạt động, lấy hồ sơ gửi offer lần đầu trong kỳ. Nếu xem theo nhóm, lấy hồ sơ vào vị trí trong kỳ đã được gửi offer đến ngày chốt. Cả hai cách đều xem kết quả tại ngày chốt.</dd>
-<dt>Xem chi tiết</dt><dd>Danh sách theo trạng thái, lý do từ chối, ngày gửi và hạn phản hồi nếu có.</dd>
+<dt>Dữ liệu sử dụng</dt><dd>Lấy hồ sơ được gửi offer lần đầu trong kỳ và xem kết quả tại ngày chốt.</dd>
+<dt>Thông tin chi tiết</dt><dd>Danh sách theo trạng thái, lý do từ chối, ngày gửi và hạn phản hồi nếu có.</dd>
 </dl></article>
 <article class="metric" id="OUT-06"><h4>OUT-06 — Lý do không đạt hoặc từ chối offer</h4><dl>
-<dt>Đếm gì?</dt><dd>Cho biết công ty loại vì lý do gì hoặc ứng viên từ chối offer vì lý do gì.</dd>
+<dt>Ý nghĩa</dt><dd>Cho biết công ty loại vì lý do gì hoặc ứng viên từ chối offer vì lý do gì.</dd>
 <dt>Cách tính</dt><dd>Dùng một lý do chính đã xác nhận cho mỗi hồ sơ ở mỗi kết quả. Hồ sơ thiếu lý do vẫn được tính và ghi “Chưa ghi nhận lý do”.</dd>
-<dt>Lấy dữ liệu nào?</dt><dd>Lấy hồ sơ có kết quả tương ứng với số đang xem. Ví dụ, khi mở hồ sơ từ chối trong nhóm đã gửi offer, chỉ hiện lý do của nhóm đó.</dd>
-<dt>Xem chi tiết</dt><dd>Hồ sơ, vòng, kết quả, lý do chính và ngày. Chỉ hiện thông tin được phép xem.</dd>
+<dt>Dữ liệu sử dụng</dt><dd>Lấy hồ sơ có kết quả tương ứng với số đang xem. Ví dụ, khi mở hồ sơ từ chối trong nhóm đã gửi offer, chỉ hiện lý do của nhóm đó.</dd>
+<dt>Thông tin chi tiết</dt><dd>Hồ sơ, vòng, kết quả, lý do chính và ngày. Chỉ hiện thông tin được phép xem.</dd>
 </dl></article>
-<article class="metric" id="OUT-07"><h4>OUT-07 — Hồ sơ đang ở vòng nào tại ngày chốt</h4><dl>
-<dt>Đếm gì?</dt><dd>Cho biết hồ sơ đang ở vòng nào hoặc đã kết thúc.</dd>
+<article class="metric" id="OUT-07"><h4>OUT-07 — Vòng và trạng thái hồ sơ tại mốc chốt</h4><dl>
+<dt>Ý nghĩa</dt><dd>Cho biết hồ sơ đang ở vòng nào hoặc đã kết thúc.</dd>
 <dt>Cách tính</dt><dd>Mỗi hồ sơ vào một nhóm. Các nhóm gồm đang ở một vòng, đã dừng, đã tuyển hoặc chưa rõ. Mở chi tiết để xem bước nhỏ trong vòng. Số hồ sơ đang ở vòng có thể gồm người chưa qua vòng.</dd>
-<dt>Lấy dữ liệu nào?</dt><dd>Nếu xem theo hoạt động, lấy hồ sơ đến ngày chốt, kể cả hồ sơ trước kỳ. Nếu xem theo nhóm, chỉ lấy hồ sơ đưa vào vị trí trong kỳ. Thiếu lịch sử tại ngày chốt thì ghi “Chưa đủ dữ liệu”.</dd>
-<dt>Xem chi tiết</dt><dd>Hồ sơ, vòng tại ngày chốt, kết quả, ngày vào vòng và người xử lý.</dd>
+<dt>Dữ liệu sử dụng</dt><dd>Lấy hồ sơ đến ngày chốt, kể cả hồ sơ có từ trước kỳ. Thiếu lịch sử tại ngày chốt thì ghi “Chưa đủ dữ liệu”.</dd>
+<dt>Thông tin chi tiết</dt><dd>Hồ sơ, vòng tại ngày chốt, kết quả, ngày vào vòng và người xử lý.</dd>
 </dl></article>
-<article class="metric" id="OUT-08"><h4>OUT-08 — Ghi nhận đã tuyển và nhận việc</h4><dl>
-<dt>Đếm gì?</dt><dd>Hiển thị riêng hồ sơ đã được ghi nhận tuyển và người thực sự bắt đầu làm việc.</dd>
+<article class="metric" id="OUT-08"><h4>OUT-08 — Số hồ sơ đã tuyển và đã nhận việc</h4><dl>
+<dt>Ý nghĩa</dt><dd>Hai số riêng cho hồ sơ được ghi nhận đã tuyển và hồ sơ có xác nhận ứng viên đã bắt đầu làm việc.</dd>
 <dt>Cách tính</dt><dd>Đếm hồ sơ có quyết định đã tuyển. Đếm riêng hồ sơ có xác nhận ngày bắt đầu làm việc thực tế. Chỉ có ngày dự kiến hoặc trạng thái thử việc thì ô nhận việc ghi “Chưa đủ dữ liệu”.</dd>
-<dt>Lấy dữ liệu nào?</dt><dd>Nếu xem theo hoạt động, lấy ngày ghi nhận đã tuyển hoặc ngày nhận việc thực tế nằm trong kỳ. Nếu xem theo nhóm, lấy hồ sơ vào vị trí trong kỳ và xem kết quả đến ngày chốt.</dd>
-<dt>Xem chi tiết</dt><dd>Hồ sơ, ngày đã tuyển, ngày nhận việc được xác nhận và ngày dự kiến nếu có.</dd>
+<dt>Dữ liệu sử dụng</dt><dd>Số đã tuyển tính theo ngày ghi nhận tuyển trong kỳ. Số đã nhận việc tính theo ngày thực tế bắt đầu làm việc trong kỳ.</dd>
+<dt>Thông tin chi tiết</dt><dd>Hồ sơ, ngày đã tuyển, ngày nhận việc được xác nhận và ngày dự kiến nếu có.</dd>
 </dl></article>
 <h4 id="f-quality">C. Chất lượng ứng viên — UC-04</h4>
 <p>Xem điểm AI so với mô tả công việc, quyết định của người phỏng vấn và việc công ty đã gửi offer. Mỗi loại kết quả có một dòng riêng.</p>
 <div class="table-wrap"><table>
-<thead><tr><th scope="col">Nội dung</th><th scope="col">Lấy từ đâu?</th><th scope="col">Hiện gì?</th><th scope="col">Cách đọc</th></tr></thead><tbody>
+<thead><tr><th scope="col">Nội dung</th><th scope="col">Dữ liệu sử dụng</th><th scope="col">Chỉ số hiển thị</th><th scope="col">Cách đọc</th></tr></thead><tbody>
 <tr><td>Phù hợp đầu vào</td><td>CV đối chiếu JD/tiêu chí bắt buộc và quyết định scan CV của người có quyền.</td><td>Điểm và phân bố nhóm matching đã có (QL-01); số hồ sơ qua scan CV và kết quả từng hồ sơ (OUT-01).</td><td>Matching là tín hiệu hỗ trợ; report không tự đặt ngưỡng đạt/không đạt từ điểm matching. Quyết định pass CV do người có quyền ghi nhận.</td></tr>
 <tr><td>Năng lực được xác nhận</td><td>Kết luận chuyên môn/phỏng vấn theo tiêu chí của position: đạt, không đạt, chưa kết luận; kèm lý do không đạt.</td><td>Số application đạt/không đạt/chưa kết luận theo từng vòng, lý do không đạt và số qua đủ vòng bắt buộc (OUT-02, OUT-06).</td><td>Hiện riêng từng vòng và vị trí. Chỉ ghi Đạt hoặc Không đạt khi đã có quyết định cuối.</td></tr>
-<tr><td>Đáp ứng yêu cầu để tuyển</td><td>Ứng viên được công ty quyết định gửi offer sau quy trình đánh giá.</td><td>Số application được gửi offer (OUT-03); tỷ lệ đầu vào chuyển thành gửi offer trên cùng nhóm (QL-04).</td><td>Đọc cùng nhu cầu tuyển và quyết định của người tuyển.</td></tr>
+<tr><td>Đáp ứng yêu cầu để tuyển</td><td>Ứng viên được công ty quyết định gửi offer sau quy trình đánh giá.</td><td>Số hồ sơ được gửi offer (OUT-03) và tỷ lệ hồ sơ mới trong kỳ được gửi offer (QL-04).</td><td>Đọc cùng nhu cầu tuyển và quyết định của người tuyển.</td></tr>
 </tbody></table></div>
 <p>Phần offer hiển thị số chấp nhận, từ chối và lý do đã ghi nhận. Lý do có thể là lương, điều kiện làm việc hoặc ngày bắt đầu. Báo cáo dùng kết luận của từng vòng để xem năng lực ứng viên.</p>
 <article class="metric" id="QL-01"><h4>QL-01 — Điểm và nhóm AI matching</h4><dl>
-<dt>Đếm gì?</dt><dd>Hiện điểm và nhóm phù hợp với mô tả công việc mà SmartHire đã ghi nhận.</dd>
+<dt>Ý nghĩa</dt><dd>Hiện điểm và nhóm phù hợp với mô tả công việc mà SmartHire đã ghi nhận.</dd>
 <dt>Cách tính</dt><dd>Mỗi hồ sơ lấy kết quả chấm thành công gần nhất đến ngày chốt cho đúng CV và mô tả công việc. Đếm số hồ sơ trong từng nhóm có sẵn. Điểm cũ ghi “Cần chấm lại”. Tách chưa chấm, đang chấm, lỗi và thiếu dữ liệu.</dd>
-<dt>Lấy dữ liệu nào?</dt><dd>Dùng hồ sơ được đưa vào vị trí trong kỳ theo IN-03. Đọc kết quả chấm đến ngày chốt.</dd>
-<dt>Xem chi tiết</dt><dd>Hồ sơ, điểm, nhóm, ngày chấm, CV và mô tả công việc đã dùng nếu xác định được.</dd>
+<dt>Dữ liệu sử dụng</dt><dd>Dùng hồ sơ được đưa vào vị trí trong kỳ theo IN-03. Đọc kết quả chấm đến ngày chốt.</dd>
+<dt>Thông tin chi tiết</dt><dd>Hồ sơ, điểm, nhóm, ngày chấm, CV và mô tả công việc đã dùng nếu xác định được.</dd>
 </dl></article>
 <article class="metric" id="QL-04"><h4>QL-04 — Tỷ lệ hồ sơ được gửi offer và chấp nhận offer</h4><dl>
-<dt>Hồ sơ được gửi offer</dt><dd>Chỉ hiện khi chọn Nhóm hồ sơ tiếp nhận trong kỳ. Lấy số hồ sơ được đưa vào vị trí trong kỳ và đã được gửi offer đến ngày chốt, chia cho tổng hồ sơ được đưa vào vị trí trong kỳ. Gửi lại offer vẫn tính một hồ sơ.</dd>
+<dt>Hồ sơ được gửi offer</dt><dd>Lấy danh sách hồ sơ được đưa vào vị trí trong kỳ. Chia số hồ sơ trong danh sách đã được gửi offer đến cuối kỳ cho tổng số hồ sơ trong danh sách. Gửi lại offer vẫn tính một hồ sơ.</dd>
 <dt>Hồ sơ chấp nhận offer</dt><dd>Lấy số hồ sơ có trạng thái Chấp nhận tại ngày chốt, chia cho tổng hồ sơ đã được gửi offer trong danh sách OUT-05. Hồ sơ còn chờ vẫn nằm trong số dùng để chia.</dd>
-<dt>Ví dụ</dt><dd>Trong 20 hồ sơ đưa vào vị trí tháng 11, có 5 hồ sơ được gửi offer và 3 hồ sơ chấp nhận đến ngày chốt. Tỷ lệ hồ sơ được gửi offer là 5/20. Tỷ lệ hồ sơ chấp nhận offer là 3/5.</dd>
-<dt>Xem chi tiết</dt><dd>Ghi hai số dùng để tính, ngày chốt và danh sách hồ sơ. Hiện riêng số chấp nhận, từ chối và chờ. Nếu danh sách dùng để chia rỗng thì ghi “Không áp dụng”. Tỷ lệ theo từng thư mời xem ở OF-06.</dd>
+<dt>Ví dụ</dt><dd>Trong 20 hồ sơ đưa vào vị trí trong tháng, có 5 hồ sơ được gửi offer trước khi hết tháng. Tỷ lệ hồ sơ được gửi offer là 5/20. Cũng trong tháng đó, có 8 hồ sơ được gửi offer, gồm cả hồ sơ từ trước tháng. Nếu 3 trong 8 hồ sơ đã chấp nhận vào cuối tháng, tỷ lệ hồ sơ chấp nhận offer là 3/8.</dd>
+<dt>Thông tin chi tiết</dt><dd>Ghi hai số dùng để tính, ngày chốt và danh sách hồ sơ. Hiện riêng số chấp nhận, từ chối và chờ. Nếu danh sách dùng để chia rỗng thì ghi “Không áp dụng”. Tỷ lệ theo từng thư mời xem ở OF-06.</dd>
 </dl></article>
 <h4 id="f-time-metrics">D. Hiệu quả xử lý và tồn — UC-05</h4>
 <article class="metric" id="TM-01"><h4>TM-01 — Thời gian từ lúc nhận CV đến lúc nhập vào SmartHire</h4><dl>
-<dt>Đếm gì?</dt><dd>Cho biết CV mất bao lâu để được ghi nhận kể từ lúc recruiter nhận.</dd>
+<dt>Ý nghĩa</dt><dd>Cho biết CV mất bao lâu để được ghi nhận kể từ lúc recruiter nhận.</dd>
 <dt>Cách tính</dt><dd>Lấy giờ SmartHire ghi nhận trừ giờ nhận thực tế. Tính cả ngoài giờ và ngày nghỉ theo UTC+7. Hiện trung vị, số lượt tính được, số thiếu và thời gian ngắn nhất/dài nhất. Thiếu giờ nhận thì chỉ hiện giờ ghi nhận.</dd>
-<dt>Lấy dữ liệu nào?</dt><dd>Lấy các lượt CV SmartHire ghi nhận trong kỳ và ghi theo recruiter cung cấp. Việc đưa ứng viên từ Talent Pool vào vị trí được đếm ở IN-03.</dd>
-<dt>Xem chi tiết</dt><dd>File, giờ nhận, giờ ghi nhận, số giờ chênh lệch, người cung cấp và người nhập.</dd>
+<dt>Dữ liệu sử dụng</dt><dd>Lấy các lượt CV SmartHire ghi nhận trong kỳ và ghi theo recruiter cung cấp. Việc đưa ứng viên từ Talent Pool vào vị trí được đếm ở IN-03.</dd>
+<dt>Thông tin chi tiết</dt><dd>File, giờ nhận, giờ ghi nhận, số giờ chênh lệch, người cung cấp và người nhập.</dd>
 </dl></article>
 <article class="metric" id="TM-02"><h4>TM-02 — Thời gian lọc CV</h4><dl>
-<dt>Đếm gì?</dt><dd>Đo từ lúc đưa hồ sơ vào vị trí đến quyết định Đạt hoặc Không đạt CV lần đầu.</dd>
+<dt>Ý nghĩa</dt><dd>Đo từ lúc đưa hồ sơ vào vị trí đến quyết định Đạt hoặc Không đạt CV lần đầu.</dd>
 <dt>Cách tính</dt><dd>Tính theo giờ đã trôi. Hiện trung vị, số hồ sơ đủ hai mốc, số thiếu và thời gian ngắn nhất/dài nhất. Hồ sơ chưa quyết định hiển thị ở danh sách chờ.</dd>
-<dt>Lấy dữ liệu nào?</dt><dd>Nếu xem theo hoạt động, lấy quyết định lọc CV lần đầu trong kỳ. Nếu xem theo nhóm, lấy hồ sơ vào vị trí trong kỳ có quyết định đến ngày chốt. Ghi recruiter giới thiệu và tách theo người xử lý nếu biết.</dd>
-<dt>Xem chi tiết</dt><dd>Hồ sơ, giờ đưa vào vị trí, giờ quyết định, số giờ và người quyết định.</dd>
+<dt>Dữ liệu sử dụng</dt><dd>Lấy hồ sơ có quyết định lọc CV lần đầu trong kỳ. Ghi recruiter giới thiệu và tách theo người xử lý nếu biết.</dd>
+<dt>Thông tin chi tiết</dt><dd>Hồ sơ, giờ đưa vào vị trí, giờ quyết định, số giờ và người quyết định.</dd>
 </dl></article>
 <article class="metric" id="TM-03"><h4>TM-03 — CV và hồ sơ chờ xử lý</h4><dl>
-<dt>Đếm gì?</dt><dd>Hiện riêng số file CV cần xử lý và số hồ sơ chờ quyết định lọc CV.</dd>
+<dt>Ý nghĩa</dt><dd>Hiện riêng số file CV cần xử lý và số hồ sơ chờ quyết định lọc CV.</dd>
 <dt>Cách tính</dt><dd>Danh sách 1 gồm file chưa tạo được hồ sơ vì đang chờ, đang xử lý, cần xác minh hoặc có lỗi. Danh sách 2 gồm hồ sơ còn mở và chưa có quyết định lọc CV lần đầu. Hai danh sách đếm theo đơn vị riêng.</dd>
-<dt>Lấy dữ liệu nào?</dt><dd>Nếu xem theo hoạt động, lấy cả hồ sơ chờ từ trước kỳ và hồ sơ chờ mới đến ngày chốt, tách hai dòng. Nếu xem theo nhóm, chỉ lấy hồ sơ vào vị trí trong kỳ. Danh sách file vẫn hiển thị riêng cho lượt nhận trong kỳ.</dd>
-<dt>Xem chi tiết</dt><dd>File hoặc hồ sơ, lý do chờ, ngày bắt đầu chờ và người xử lý nếu biết.</dd>
+<dt>Dữ liệu sử dụng</dt><dd>Đếm hồ sơ còn chờ tại ngày chốt. Hiện riêng hồ sơ có từ trước kỳ và hồ sơ vào vị trí trong kỳ. Danh sách file chờ chỉ lấy các lượt CV nhận trong kỳ.</dd>
+<dt>Thông tin chi tiết</dt><dd>File hoặc hồ sơ, lý do chờ, ngày bắt đầu chờ và người xử lý nếu biết.</dd>
 </dl></article>
 <article class="metric" id="TM-04"><h4>TM-04 — Thời gian chờ và quá hạn</h4><dl>
-<dt>Đếm gì?</dt><dd>Cho biết hồ sơ đã chờ ở bước hiện tại bao lâu.</dd>
+<dt>Ý nghĩa</dt><dd>Cho biết hồ sơ đã chờ ở bước hiện tại bao lâu.</dd>
 <dt>Cách tính</dt><dd>Lấy giờ chốt trừ giờ vào bước hiện tại. Chỉ đánh dấu quá hạn khi thời gian chờ lớn hơn hạn xử lý của bước (SLA). Nếu chưa có hạn thì hiện thời gian chờ và “Chưa đặt SLA”.</dd>
-<dt>Lấy dữ liệu nào?</dt><dd>Dùng danh sách chờ ở TM-03 hoặc hồ sơ đang xử lý ở OUT-07. Tách trường hợp chờ người phỏng vấn, chờ ứng viên và chờ recruiter.</dd>
-<dt>Xem chi tiết</dt><dd>Hồ sơ, bước, giờ vào bước, số giờ chờ, hạn xử lý, số giờ quá hạn và người cần xử lý tiếp.</dd>
+<dt>Dữ liệu sử dụng</dt><dd>Dùng danh sách chờ ở TM-03 hoặc hồ sơ đang xử lý ở OUT-07. Tách trường hợp chờ người phỏng vấn, chờ ứng viên và chờ recruiter.</dd>
+<dt>Thông tin chi tiết</dt><dd>Hồ sơ, bước, giờ vào bước, số giờ chờ, hạn xử lý, số giờ quá hạn và người cần xử lý tiếp.</dd>
 </dl></article>
 <p>Để biết recruiter có xử lý trễ hạn hay không, cần biết ai được giao việc, giờ bắt đầu tính hạn và ai đang giữ bước tiếp theo. Nếu chưa rõ người xử lý thì chỉ hiện thời gian hồ sơ đã chờ.</p>
 <h3 id="f-table">1.8. Bảng tổng hợp recruiter và dữ liệu đối chiếu</h3>
@@ -361,7 +373,7 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <h4 id="f-performance">1.8.1. Đọc số liệu của từng recruiter</h4>
 <p>HR Manager xem riêng số CV, kết quả hồ sơ, số người đã tuyển và việc đã làm của từng recruiter.</p>
 <div class="table-wrap"><table>
-<thead><tr><th scope="col">Phần báo cáo</th><th scope="col">Số cần xem</th><th scope="col">Trả lời câu hỏi nào?</th><th scope="col">Thông tin cần xem cùng</th></tr></thead><tbody>
+<thead><tr><th scope="col">Phần báo cáo</th><th scope="col">Số cần xem</th><th scope="col">Mục đích</th><th scope="col">Thông tin cần xem cùng</th></tr></thead><tbody>
 <tr><td>CV và hồ sơ đã giới thiệu</td><td>Lượt CV (IN-01), CV hợp lệ tiếp nhận (IN-04), application được giới thiệu (IN-03); số người duy nhất (IN-02) để đối chiếu.</td><td>Recruiter cung cấp bao nhiêu CV đủ thông tin và giới thiệu bao nhiêu hồ sơ?</td><td>Xem riêng người cung cấp CV, người đưa hồ sơ vào vị trí và số lượt trùng.</td></tr>
 <tr><td>Kết quả lọc CV và phỏng vấn</td><td>Số qua scan CV (OUT-01), số qua phỏng vấn (OUT-02), kết quả từng hồ sơ và lý do không đạt (OUT-06); điểm/nhóm matching QL-01 là tín hiệu bổ sung.</td><td>Hồ sơ recruiter giới thiệu đi được đến vòng nào?</td><td>Xem cùng số hồ sơ đã giới thiệu và số còn chờ. Điểm AI chỉ cho biết mức phù hợp với mô tả công việc.</td></tr>
 <tr><td>Kết quả tuyển</td><td>Số gửi offer, chấp nhận offer, Hire và nhận việc có xác nhận (OUT-03/04/08); tỷ lệ chấp nhận trên cùng nhóm offer (QL-04).</td><td>Bao nhiêu hồ sơ recruiter giới thiệu đã được gửi offer, chấp nhận, được tuyển hoặc nhận việc?</td><td>Đọc kết quả cùng lý do ứng viên từ chối và số người cần tuyển.</td></tr>
@@ -393,7 +405,7 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <p>Có thể tải khi đã áp dụng bộ lọc, đã xem trước theo định dạng cần tải và vẫn có quyền xem. Các phần trong file dùng cùng ngày chốt. Có thể tải báo cáo rỗng. Chỉ số thiếu ngày hoặc kết quả có ghi lý do.</p>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Mục cần chọn</th><th scope="col">Mặc định</th><th scope="col">Hành vi</th></tr></thead><tbody>
-<tr><td>Phạm vi</td><td>Dùng recruiter, chapter, vị trí, loại tuyển, nguồn, kỳ, cách chia tuần/tháng/quý, cách chọn hồ sơ và ngày chốt đang thấy trên Overview.</td><td>Kiểm tra bộ lọc trên bản xem trước. Muốn đổi thì bấm <span class="ui" lang="en">Edit filters</span>, bấm <span class="ui" lang="en">Apply</span> trên Overview rồi mở lại <span class="ui" lang="en">Export report</span> để xem trước.</td></tr>
+<tr><td>Phạm vi</td><td>Dùng recruiter, chapter, vị trí, loại tuyển, nguồn, kỳ và cách chia tuần, tháng hoặc quý trên Overview. Báo cáo dùng cùng mốc dữ liệu với Overview.</td><td>Kiểm tra bộ lọc trên bản xem trước. Muốn đổi thì bấm <span class="ui" lang="en">Edit filters</span>, bấm <span class="ui" lang="en">Apply</span> trên Overview rồi mở lại <span class="ui" lang="en">Export report</span> để xem trước.</td></tr>
 <tr><td>Định dạng</td><td><span class="ui" lang="en">PDF</span></td><td>Chọn <span class="ui" lang="en">PDF</span> để xem theo trang hoặc <span class="ui" lang="en">Excel</span> để xem theo trang tính. Khi chỉ đổi định dạng, giữ bộ lọc, số liệu và ngày chốt đã áp dụng, rồi bấm <span class="ui" lang="en">Preview</span> để kiểm tra định dạng mới.</td></tr>
 <tr><td>Phần tổng quan</td><td>Luôn chọn, không bỏ</td><td>Ghi bộ lọc, ngày chốt, các số chính, cách đọc và mục còn thiếu dữ liệu.</td></tr>
 <tr><td>Các phần chi tiết</td><td>Mặc định chọn cả bảy nhóm ở mục 1.7 trong phạm vi được cấp quyền.</td><td>Bỏ chọn phần không cần. Các phần còn lại dùng cùng hồ sơ và cách tính như trên bản xem trước.</td></tr>
@@ -411,7 +423,7 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <li>Khi file sẵn sàng, bấm <span class="ui" lang="en">Download file</span> để tải. Bấm <span class="ui" lang="en">Close</span> để về lại <span class="ui" lang="en">Report overview</span> với bộ lọc đang dùng.</li>
 </ol>
 <div class="table-wrap"><table>
-<thead><tr><th scope="col">Bản xem trước</th><th scope="col">Người dùng kiểm tra được gì?</th></tr></thead><tbody>
+<thead><tr><th scope="col">Bản xem trước</th><th scope="col">Nội dung kiểm tra</th></tr></thead><tbody>
 <tr><td>PDF</td><td>Xem được tất cả các trang theo bố cục file PDF. Có thể cuộn qua từng trang để kiểm tra tiêu đề, thứ tự các phần, nội dung bảng, vị trí ngắt trang và số trang.</td></tr>
 <tr><td>Excel</td><td>Chọn từng trang tính để xem tên trang, tên và thứ tự cột, các dòng dữ liệu và tổng số dòng. Nếu danh sách chia trang, hiện số dòng đang xem trên tổng số dòng của trang tính. File tải có đủ các dòng theo bộ lọc và phần đã chọn.</td></tr>
 </tbody></table></div>
@@ -419,7 +431,7 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <h4 id="f-pdf">1.10.3. Nội dung PDF theo thứ tự</h4>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Phần</th><th scope="col">Nội dung bắt buộc</th></tr></thead><tbody>
-<tr><td>1. Thông tin báo cáo</td><td>Tiêu đề, người xuất, ngày giờ xuất, kỳ, ngày chốt, cơ sở tính, recruiter/chapter/position, phạm vi quyền và cách ghi nhận đóng góp. Nếu danh sách position dài, liệt kê đầy đủ ở phụ lục phạm vi.</td></tr>
+<tr><td>1. Thông tin báo cáo</td><td>Tiêu đề, người xuất, ngày giờ xuất, kỳ, ngày chốt, recruiter, chapter, vị trí, phạm vi quyền và cách ghi nhận đóng góp. Nếu danh sách vị trí dài, liệt kê đầy đủ ở phụ lục phạm vi.</td></tr>
 <tr><td>2. Tổng quan</td><td>Các số chính, đơn vị, kỳ và ngày chốt. Xem riêng số file CV, số người, số hồ sơ và số offer.</td></tr>
 <tr><td>3. Kế hoạch và kết quả</td><td>Số người cần tuyển, vị trí mở và đóng, tổng ứng viên, số người đã tuyển và ứng viên mới theo tuần, tháng hoặc quý. Xem PL-01 đến PL-05.</td></tr>
 <tr><td>4. Hồ sơ theo vòng và kết quả đánh giá</td><td>Số hồ sơ theo vị trí, loại tuyển và vòng. Hiện số đang xử lý, số bị loại, lý do và tỷ lệ chuyển vòng. Hiện riêng điểm AI và kết luận phỏng vấn.</td></tr>
@@ -427,7 +439,7 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <tr><td>6. Thời gian tuyển</td><td>Thời gian tuyển, đặt lịch, chờ đánh giá và chờ ở từng vòng. Ghi ngày bắt đầu, ngày kết thúc, số hồ sơ đã tính và số hồ sơ thiếu.</td></tr>
 <tr><td>7. Offer</td><td>Đếm riêng offer tạo, gửi, có phản hồi và từng trạng thái. Hiện lý do từ chối. Tỷ lệ chấp nhận kèm số chấp nhận, tổng số gửi và ngày chốt.</td></tr>
 <tr><td>8. Công việc theo recruiter</td><td>Số buổi đã tổ chức, người đã xử lý, người đã tuyển và đánh giá đã nộp. Ghi rõ ai được tính cho mỗi việc và có dòng tổng đội.</td></tr>
-<tr><td>9. Số liệu Zen8labs</td><td>Số người cần tuyển theo nhóm vị trí, người nhận việc và nghỉ việc theo tháng, người chấp nhận offer và người đang xử lý.</td></tr>
+<tr><td>9. Số liệu Zen8labs</td><td>Số người cần tuyển theo nhóm vị trí, ứng viên đã nhận việc theo tháng, ứng viên chấp nhận offer và ứng viên đang được xử lý.</td></tr>
 <tr><td>10. Danh sách hồ sơ và cách đọc</td><td>Nếu được chọn và có quyền, file kèm danh sách đứng sau các số. Bảng dài lặp hàng tiêu đề và có số trang.</td></tr>
 </tbody></table></div>
 <p>Không có phần dữ liệu tương ứng thì hiển thị “Không có dữ liệu trong phạm vi” trong phần đã chọn. Phần không chọn không xuất. Không cắt mất dòng của phụ lục; nếu một bảng dài thì tiếp tục qua trang, ghi đơn vị và tổng số dòng.</p>
@@ -443,7 +455,7 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <tr><td>Thoi_gian_tuyen</td><td>Một phép đo cho một nhóm vị trí hoặc vòng</td><td>Tên chỉ số HT-01 đến HT-05, giờ bắt đầu và kết thúc, trung bình, đơn vị, số hồ sơ đã tính, số hồ sơ thiếu và ngày chốt.</td></tr>
 <tr><td>Offer</td><td>Một chỉ số, một trạng thái hoặc một lý do</td><td>Số offer tạo, gửi, có phản hồi, chấp nhận, từ chối hoặc chờ. Tỷ lệ chấp nhận kèm số offer chấp nhận và tổng số offer đã gửi.</td></tr>
 <tr><td>Doi_recruiter</td><td>Một recruiter và một dòng tổng đội</td><td>Số buổi đã tổ chức, số người và hồ sơ đã xử lý, số người đã tuyển, số đánh giá. Ghi rõ ai được tính cho từng việc.</td></tr>
-<tr><td>Zen8labs</td><td>Một tháng và nhóm vị trí cho bảng nhận việc và nghỉ việc</td><td>Số người thực sự nhận việc, nghỉ việc và nguồn ghi ngày. Bảng riêng có số người cần tuyển, chấp nhận offer và đang xử lý.</td></tr>
+<tr><td>Zen8labs</td><td>Một tháng và nhóm vị trí cho bảng ứng viên đã nhận việc</td><td>Số ứng viên đã nhận việc theo ngày bắt đầu thực tế. Bảng riêng có số người cần tuyển, số ứng viên chấp nhận offer và số ứng viên đang được xử lý.</td></tr>
 <tr><td>CV_tiep_nhan</td><td>Một lượt nhận CV</td><td>Mã lượt, tên file, vị trí, nguồn, recruiter, ngày nhận, kết quả xử lý và loại trùng. Có khi chọn phần CV kèm chi tiết.</td></tr>
 <tr><td>Application</td><td>Một hồ sơ ứng tuyển</td><td>Mã hồ sơ, mã ứng viên, tên, vị trí, chapter, recruiter giới thiệu, nguồn, ngày vào vị trí và vòng tại ngày chốt. Ghi riêng ngày qua lọc CV, qua phỏng vấn, gửi hoặc phản hồi offer, đã tuyển và nhận việc. Có khi chọn chi tiết.</td></tr>
 <tr><td>Danh_gia</td><td>Một hồ sơ và một vòng hoặc loại đánh giá</td><td>Loại đánh giá, điểm và thang điểm nếu có, kết luận, ngày và lý do được phép xem.</td></tr>
@@ -472,9 +484,9 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Mã</th><th scope="col">Nội dung</th><th scope="col">Quy tắc</th><th scope="col">Tham chiếu</th></tr></thead><tbody>
 <tr id="BR-01"><td>BR-01</td><td>Phạm vi dữ liệu</td><td>Chỉ lấy các vị trí người dùng được phép xem và đã chọn. Mỗi vị trí chỉ tính một lần dù nằm ở nhiều chapter.</td><td><a href="#f-filter">Xem chi tiết</a></td></tr>
-<tr id="BR-02"><td>BR-02</td><td>Kỳ báo cáo</td><td>Dùng giờ Việt Nam. Lấy dữ liệu từ đầu ngày đầu kỳ đến hết ngày cuối kỳ. Nếu ngày cuối là hôm nay, lấy đến lúc chốt. Mỗi số dùng ngày của việc cần đếm, như ngày gửi offer.</td><td><a href="#f-time">Xem chi tiết</a></td></tr>
+<tr id="BR-02"><td>BR-02</td><td>Kỳ báo cáo</td><td>Tính từ đầu ngày bắt đầu kỳ đến mốc chốt theo giờ Việt Nam. Chọn dữ liệu theo ngày quy định cho từng chỉ số, như ngày nhận CV, ngày gửi offer lần đầu hoặc ngày ghi nhận đã tuyển.</td><td><a href="#f-time">Xem chi tiết</a></td></tr>
 <tr id="BR-03"><td>BR-03</td><td>Nhóm hồ sơ và đơn vị đếm</td><td>Đếm riêng lượt CV, số người và số hồ sơ. Khi tính tỷ lệ, cả hai số trong phép chia đều phải lấy từ cùng danh sách. Từng chỉ số ghi danh sách đó gồm những hồ sơ nào.</td><td><a href="#f-time">Xem chi tiết</a></td></tr>
-<tr id="BR-04"><td>BR-04</td><td>Ngày chốt dữ liệu</td><td>Lấy kết quả và trạng thái đã có đến ngày chốt. Thiếu lịch sử để biết hồ sơ lúc đó ở đâu thì ghi “Chưa đủ dữ liệu”.</td><td><a href="#f-time">Xem chi tiết</a></td></tr>
+<tr id="BR-04"><td>BR-04</td><td>Mốc chốt tự động</td><td>Hệ thống chốt vào cuối ngày kết thúc kỳ. Nếu kỳ kết thúc hôm nay, chốt lúc nạp hoặc làm mới số liệu. Khi thiếu lịch sử để xác định trạng thái lúc chốt, ghi “Chưa đủ dữ liệu”.</td><td><a href="#f-time">Xem chi tiết</a></td></tr>
 </tbody></table></div>
 <h3 id="br-credit">2.2. Recruiter, CV và hồ sơ trùng</h3>
 <div class="table-wrap"><table>
@@ -498,7 +510,7 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Mã</th><th scope="col">Nội dung</th><th scope="col">Quy tắc</th><th scope="col">Tham chiếu</th></tr></thead><tbody>
 <tr id="BR-15"><td>BR-15</td><td>AI matching</td><td>Hiện điểm và nhóm AI SmartHire đã chấm cho CV và mô tả công việc đang dùng tại ngày chốt. Có nhóm riêng cho chưa chấm, lỗi và cần chấm lại.</td><td><a href="#f-quality">Xem chi tiết</a></td></tr>
-<tr id="BR-16"><td>BR-16</td><td>Mẫu số tỷ lệ offer</td><td>Tỷ lệ hồ sơ được gửi offer chia cho số hồ sơ đưa vào vị trí trong kỳ. Tỷ lệ hồ sơ chấp nhận chia cho số hồ sơ trong danh sách đã gửi.</td><td><a href="#QL-04">Xem chi tiết</a></td></tr>
+<tr id="BR-16"><td>BR-16</td><td>Mẫu số tỷ lệ offer</td><td>Tỷ lệ gửi offer dùng danh sách hồ sơ vào vị trí trong kỳ. Tỷ lệ chấp nhận offer theo hồ sơ dùng danh sách hồ sơ được gửi offer trong kỳ. Cả hai xem kết quả tại mốc chốt.</td><td><a href="#QL-04">Xem chi tiết</a></td></tr>
 <tr id="BR-17"><td>BR-17</td><td>Thời gian xử lý</td><td>Tính theo giờ đã trôi, kể cả ngoài giờ làm. HT-01 đến HT-05 lấy trung bình, riêng HT-03 cộng các khoảng vị trí mở. TM-01/02 lấy giá trị ở giữa sau khi xếp từ ngắn đến dài. Nếu có hai giá trị ở giữa thì lấy trung bình của hai giá trị đó. Ghi số lượt CV hoặc số hồ sơ đủ dữ liệu để tính.</td><td><a href="#f-hiring-time">Thời gian tuyển</a> · <a href="#f-time-metrics">Thời gian xử lý</a></td></tr>
 <tr id="BR-18"><td>BR-18</td><td>Tồn và quá hạn</td><td>Đếm file đang chờ và hồ sơ đang chờ ở hai dòng. Chỉ ghi quá hạn khi đã qua hạn của bước. Ghi rõ ai cần xử lý tiếp nếu biết.</td><td><a href="#TM-04">Xem chi tiết</a></td></tr>
 <tr id="BR-19"><td>BR-19</td><td>Dòng tổng</td><td>Tính lại dòng tổng từ các dòng chi tiết. Đếm mỗi người một lần và tính lại tỷ lệ từ hai số dùng để chia. Tính thời gian cho toàn bộ hồ sơ đủ mốc.</td><td><a href="#f-table">Xem chi tiết</a></td></tr>
@@ -529,7 +541,7 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <tr id="BR-33"><td class="id">BR-33</td><td>Mốc thời lượng</td><td>Chỉ tính thời gian khi biết lúc bắt đầu và kết thúc. Thời gian mở vị trí cộng các khoảng Mở. Khi đổi lịch, lấy lần đầu đã đặt lịch.</td><td><a href="#f-hiring-time">HT-01 đến HT-05</a></td></tr>
 <tr id="BR-34"><td class="id">BR-34</td><td>Đơn vị offer</td><td>Mỗi offer tính theo một mã. Sửa hoặc gửi lại cùng mã giữ nguyên số đếm. Tỷ lệ chấp nhận chia cho tổng offer đã gửi, kể cả offer chưa phản hồi.</td><td><a href="#f-offers">OF-01 đến OF-06</a></td></tr>
 <tr id="BR-35"><td class="id">BR-35</td><td>Ghi nhận đội tuyển dụng</td><td>Ghi riêng người tổ chức, xử lý, giới thiệu và nộp đánh giá. Dòng tổng của đội đếm mỗi người một lần.</td><td><a href="#f-team">RC-01 đến RC-04</a></td></tr>
-<tr id="BR-36"><td class="id">BR-36</td><td>Onboard/offboard</td><td>Đếm nhận việc và nghỉ việc theo tháng của ngày thực tế đã xác nhận. Chỉ lấy từ nơi người dùng được phép xem. Nếu không có nguồn thì ghi “Chưa đủ dữ liệu”.</td><td><a href="#ZL-02">ZL-02</a></td></tr>
+<tr id="BR-36"><td class="id">BR-36</td><td>Ứng viên đã nhận việc</td><td>Đếm ứng viên theo tháng của ngày bắt đầu làm việc thực tế đã xác nhận, trong phạm vi vị trí được phép xem. Hồ sơ thiếu xác nhận ghi “Chưa đủ dữ liệu”.</td><td><a href="#ZL-02">ZL-02</a></td></tr>
 <tr id="BR-37"><td class="id">BR-37</td><td>Tổng người theo Zen8labs</td><td>Đếm mỗi người một lần ở số chấp nhận offer và ở số đang xử lý. Nếu chia theo từng vị trí hay vòng, cho biết đó là số người hay số hồ sơ.</td><td><a href="#ZL-03">ZL-03</a> · <a href="#ZL-04">ZL-04</a></td></tr>
 </tbody></table></div>
 </section>
@@ -538,13 +550,13 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <h3 id="ac-overview">3.1. Overview, phạm vi và kỳ báo cáo — UC-01</h3>
 <div class="table-wrap"><table class="acceptance-table">
 <thead><tr><th scope="col">Mã / Tình huống</th><th scope="col">Dữ liệu ban đầu</th><th scope="col">Hành động</th><th scope="col">Kết quả mong đợi</th><th scope="col">Tham chiếu</th></tr></thead><tbody>
-<tr id="AC-01"><td><b>AC-01</b><br>Mở Overview</td><td>Người dùng đã đăng nhập và có vị trí được phân quyền.</td><td>Trong <span class="ui" lang="en">Position Management</span>, bấm <span class="ui" lang="en">Report overview</span>.</td><td>Hiện tháng hiện tại, các vị trí được phép, chế độ hoạt động, ngày chốt và các thẻ tại mục 1.4.</td><td class="small"><a href="#BR-01">BR-01</a>, <a href="#BR-02">BR-02</a>; mục 1.4.</td></tr>
+<tr id="AC-01"><td><b>AC-01</b><br>Mở Overview</td><td>Người dùng đã đăng nhập và có vị trí được phân quyền.</td><td>Trong <span class="ui" lang="en">Position Management</span>, bấm <span class="ui" lang="en">Report overview</span>.</td><td>Hiện kỳ từ đầu tháng đến hôm nay, mốc dữ liệu lúc nạp, các vị trí được phép và các thẻ tại mục 1.4.</td><td class="small"><a href="#BR-01">BR-01</a>, <a href="#BR-02">BR-02</a>; mục 1.4.</td></tr>
 <tr id="AC-02"><td><b>AC-02</b><br>Lọc chapter và vị trí</td><td>Có vị trí thuộc hai chapter. Người dùng chọn cả hai chapter và một recruiter.</td><td>Bấm <span class="ui" lang="en">Apply</span>.</td><td>Mỗi vị trí chỉ xuất hiện một lần. Số CV, số hồ sơ và số việc lấy theo vai trò của recruiter đã chọn.</td><td class="small"><a href="#BR-01">BR-01</a>, <a href="#BR-05">BR-05</a>.</td></tr>
 <tr id="AC-03"><td><b>AC-03</b><br>Bộ lọc chưa hợp lệ</td><td>Ngày bắt đầu sau ngày kết thúc hoặc người dùng vừa bỏ hết vị trí đã chọn.</td><td>Bấm <span class="ui" lang="en">Apply</span> với bộ lọc đang sai, rồi kiểm tra nút <span class="ui" lang="en">Export report</span>.</td><td>Hiện lỗi ngay ở mục sai. Giữ bản số liệu đang xem và khóa Export cho đến khi áp dụng được bộ lọc.</td><td class="small"><a href="#BR-01">BR-01</a>, <a href="#BR-02">BR-02</a>; mục 1.5.</td></tr>
-<tr id="AC-04"><td><b>AC-04</b><br>Hoạt động phát sinh trong kỳ</td><td>Hồ sơ được đưa vào vị trí tháng 10 và chấp nhận offer tháng 11.</td><td>Chọn <span class="ui" lang="en">Activity in period</span>, chọn tháng 11 rồi bấm <span class="ui" lang="en">Apply</span>.</td><td>Hồ sơ được tính vào số chấp nhận offer tháng 11. Chỉ số hồ sơ mới tháng 11 dùng ngày đưa vào vị trí nên hồ sơ này không nằm trong số mới.</td><td class="small"><a href="#BR-02">BR-02</a>, <a href="#BR-03">BR-03</a>, <a href="#BR-16">BR-16</a>.</td></tr>
-<tr id="AC-05"><td><b>AC-05</b><br>Kết quả của nhóm đầu vào</td><td>Có một hồ sơ vào vị trí tháng 11 và chấp nhận offer ngày 5/12. Một hồ sơ khác vào vị trí tháng 10.</td><td>Chọn <span class="ui" lang="en">Applications added in period</span>, kỳ tháng 11 và ngày chốt 10/12. Bấm <span class="ui" lang="en">Apply</span>.</td><td>Chỉ hồ sơ vào vị trí tháng 11 nằm trong danh sách. Phản hồi ngày 5/12 được tính vì có trước ngày chốt.</td><td class="small"><a href="#BR-03">BR-03</a>, <a href="#BR-04">BR-04</a>.</td></tr>
+<tr id="AC-04"><td><b>AC-04</b><br>Kỳ của hồ sơ mới và phản hồi offer</td><td>Hồ sơ được đưa vào vị trí và gửi offer lần đầu trong một kỳ. Ứng viên chấp nhận offer ở kỳ sau.</td><td>Lần lượt chọn hai kỳ và bấm <span class="ui" lang="en">Apply</span> sau mỗi lần chọn. Đối chiếu số hồ sơ mới, số offer đã gửi và số hồ sơ chấp nhận offer.</td><td>Kỳ trước tính hồ sơ mới và offer đã gửi. Kỳ sau tính hồ sơ chấp nhận offer theo ngày ứng viên phản hồi.</td><td class="small"><a href="#BR-02">BR-02</a> · <a href="#IN-03">IN-03</a> · <a href="#OF-02">OF-02</a> · <a href="#OUT-04">OUT-04</a>.</td></tr>
+<tr id="AC-05"><td><b>AC-05</b><br>Mốc chốt của kỳ đã qua</td><td>Offer đã gửi và còn hiệu lực tại cuối kỳ. Ứng viên chấp nhận ở lần phản hồi đầu tiên sau ngày cuối kỳ.</td><td>Chọn kỳ có ngày gửi offer, bấm <span class="ui" lang="en">Apply</span> rồi xem số đã chấp nhận và số đang chờ trong <span class="ui" lang="en">Offers</span>.</td><td>Hệ thống chốt vào cuối ngày kết thúc kỳ. Offer được tính vào số đã gửi và hiện trạng thái Chờ phản hồi tại mốc chốt.</td><td class="small"><a href="#BR-04">BR-04</a> · <a href="#OF-03">OF-03</a>.</td></tr>
 <tr id="AC-06"><td><b>AC-06</b><br>Trạng thái tại ngày chốt</td><td>Một hồ sơ ở vòng lọc CV tại ngày chốt và sang phỏng vấn ngày hôm sau.</td><td>Trong <span class="ui" lang="en">Pipeline</span>, bấm số hồ sơ của vòng cần xem.</td><td>Hồ sơ nằm ở vòng lọc CV. Nếu thiếu lịch sử của ngày đó, ghi “Chưa đủ dữ liệu”. Ngày chốt và ngày xuất được ghi riêng.</td><td class="small"><a href="#BR-04">BR-04</a>; <a href="#OUT-07">OUT-07</a>.</td></tr>
-<tr id="AC-07"><td><b>AC-07</b><br>Làm mới dữ liệu</td><td>Overview đã có số liệu và người dùng đã xem trước file. Sau đó có dữ liệu tuyển dụng mới.</td><td>Bấm <span class="ui" lang="en">Refresh</span>, rồi mở lại <span class="ui" lang="en">Export report</span>.</td><td>Overview cập nhật số tổng, chi tiết và ngày chốt theo bộ lọc đang dùng. Nút tải chỉ bật sau khi bấm <span class="ui" lang="en">Preview</span> và có bản xem trước dùng số liệu vừa cập nhật.</td><td class="small"><a href="#BR-04">BR-04</a>, <a href="#BR-25">BR-25</a>.</td></tr>
+<tr id="AC-07"><td><b>AC-07</b><br>Làm mới dữ liệu</td><td>Kỳ báo cáo kết thúc hôm nay. Sau khi xem trước file, có dữ liệu tuyển dụng mới thuộc kỳ.</td><td>Bấm <span class="ui" lang="en">Refresh</span>, rồi mở lại <span class="ui" lang="en">Export report</span>.</td><td>Overview chốt vào lúc làm mới và hiện số tổng, chi tiết theo mốc đó. Nút tải chỉ bật sau khi bấm <span class="ui" lang="en">Preview</span> và có bản xem trước dùng số liệu vừa cập nhật.</td><td class="small"><a href="#BR-04">BR-04</a>, <a href="#BR-25">BR-25</a>.</td></tr>
 </tbody></table></div>
 <h3 id="ac-intake">3.2. CV và ghi nhận recruiter — UC-02</h3>
 <div class="table-wrap"><table class="acceptance-table">
@@ -560,10 +572,10 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <div class="table-wrap"><table class="acceptance-table">
 <thead><tr><th scope="col">Mã / Tình huống</th><th scope="col">Dữ liệu ban đầu</th><th scope="col">Hành động</th><th scope="col">Kết quả mong đợi</th><th scope="col">Tham chiếu</th></tr></thead><tbody>
 <tr id="AC-14"><td><b>AC-14</b><br>Đang ở vòng và đã qua vòng</td><td>Một hồ sơ được đưa vào vòng phỏng vấn và một hồ sơ chuyển thẳng sang Offer. Cả hai chưa có quyết định qua đủ vòng.</td><td>Trong <span class="ui" lang="en">Hiring results</span>, bấm số hồ sơ ở <span class="ui" lang="en">Pipeline</span> hoặc số đã qua phỏng vấn.</td><td>Mỗi hồ sơ hiện ở vòng của mình. Số qua phỏng vấn chỉ tăng khi đã có quyết định Đạt ở tất cả vòng bắt buộc.</td><td class="small"><a href="#BR-10">BR-10</a>, <a href="#BR-11">BR-11</a>; <a href="#OUT-02">OUT-02</a>.</td></tr>
-<tr id="AC-15"><td><b>AC-15</b><br>Lặp vòng</td><td>Hồ sơ từng có kết quả Đạt, quay lại vòng cũ và được đánh giá đạt lại.</td><td>Mở <span class="ui" lang="en">Hiring results</span> và xem số hồ sơ qua vòng ở cả hai cách chọn hồ sơ.</td><td>Không đếm thêm hồ sơ cho cùng mốc. Chế độ hoạt động dùng ngày đạt đầu tiên còn hợp lệ.</td><td class="small"><a href="#BR-10">BR-10</a>, <a href="#BR-12">BR-12</a>.</td></tr>
+<tr id="AC-15"><td><b>AC-15</b><br>Lặp vòng</td><td>Hồ sơ từng có kết quả Đạt, quay lại vòng cũ và được đánh giá đạt lại.</td><td>Mở <span class="ui" lang="en">Hiring results</span> và bấm số hồ sơ qua vòng.</td><td>Mỗi hồ sơ tính một lần cho cùng mốc, theo ngày đạt đầu tiên còn hiệu lực.</td><td class="small"><a href="#BR-10">BR-10</a>, <a href="#BR-12">BR-12</a>.</td></tr>
 <tr id="AC-16"><td><b>AC-16</b><br>Pipeline khác ý nghĩa</td><td>Các vị trí có vòng trùng tên nhưng khác nội dung. Chưa có đối chiếu mốc.</td><td>Chọn nhiều vị trí rồi bấm <span class="ui" lang="en">Apply</span>. Xem bảng <span class="ui" lang="en">Pipeline</span>.</td><td>Tách theo vị trí/vòng. Phần chưa xác định vòng tương đương ghi thiếu dữ liệu, không cộng thành kết quả chung.</td><td class="small"><a href="#BR-11">BR-11</a>.</td></tr>
 <tr id="AC-17"><td><b>AC-17</b><br>Offer đã gửi</td><td>Có hồ sơ ở vòng Offer, có hồ sơ đã gửi và hồ sơ chưa gửi. Có offer gửi lại.</td><td>Trong <span class="ui" lang="en">Offers</span>, bấm số hồ sơ được gửi offer.</td><td>Chỉ tính hồ sơ có bằng chứng gửi. Gửi lại không tăng số hồ sơ. Hồ sơ chưa gửi được phân biệt.</td><td class="small"><a href="#BR-10">BR-10</a>, <a href="#BR-13">BR-13</a>; <a href="#OUT-03">OUT-03</a>.</td></tr>
-<tr id="AC-18"><td><b>AC-18</b><br>Đổi phản hồi offer</td><td>Ứng viên từ chối rồi đổi ý chấp nhận trong cùng kỳ.</td><td>Chọn <span class="ui" lang="en">Activity in period</span>, bấm <span class="ui" lang="en">Apply</span> rồi mở bảng <span class="ui" lang="en">Offers</span>.</td><td>Hoạt động có một lần từ chối và một lần chấp nhận. Bảng kết quả tại ngày chốt chỉ hiện một trạng thái cuối là Chấp nhận.</td><td class="small"><a href="#BR-13">BR-13</a>.</td></tr>
+<tr id="AC-18"><td><b>AC-18</b><br>Đổi phản hồi offer</td><td>Ứng viên được gửi offer, từ chối rồi đổi ý chấp nhận trong cùng kỳ.</td><td>Chọn kỳ, bấm <span class="ui" lang="en">Apply</span> rồi mở bảng <span class="ui" lang="en">Offers</span>.</td><td>Số phản hồi trong kỳ ghi một lần từ chối và một lần chấp nhận. Kết quả ở mốc chốt hiện trạng thái cuối là Chấp nhận.</td><td class="small"><a href="#BR-13">BR-13</a>.</td></tr>
 <tr id="AC-19"><td><b>AC-19</b><br>Các trạng thái offer</td><td>Có offer từ chối, chờ, hết hạn, công ty rút lại. Có phản hồi thiếu lý do.</td><td>Trong <span class="ui" lang="en">Offers</span>, bấm số ở mỗi trạng thái hoặc lý do từ chối.</td><td>Tách các trạng thái. Thiếu lý do vào nhóm chưa ghi nhận, không làm mất kết quả hoặc coi mọi trạng thái là từ chối.</td><td class="small"><a href="#BR-13">BR-13</a>, <a href="#BR-14">BR-14</a>.</td></tr>
 <tr id="AC-20"><td><b>AC-20</b><br>Nhận việc thực tế</td><td>Hồ sơ đã được tuyển và có ngày dự kiến, nhưng chưa xác nhận người đó đã bắt đầu làm việc.</td><td>Trong <span class="ui" lang="en">Hiring results</span>, xem số đã tuyển và số đã nhận việc.</td><td>Hai mốc hiển thị riêng. Chỉ tăng nhận việc khi có xác nhận thực tế. Không có nghiệp vụ ghi nhận thì báo chưa đủ dữ liệu.</td><td class="small"><a href="#BR-14">BR-14</a>; <a href="#OUT-08">OUT-08</a>.</td></tr>
 <tr id="AC-21"><td><b>AC-21</b><br>vị trí đóng hoặc hồ sơ dừng</td><td>vị trí đã đóng hoặc hồ sơ đã dừng nhưng có lịch sử đã ghi nhận.</td><td>Chọn vị trí đã đóng và kỳ cần xem rồi bấm <span class="ui" lang="en">Apply</span>.</td><td>Giữ kết quả lịch sử và hồ sơ trong nhóm đầu vào. Hồ sơ đã dừng không thuộc hàng đợi lọc CV đang hoạt động.</td><td class="small"><a href="#BR-18">BR-18</a>, <a href="#BR-24">BR-24</a>.</td></tr>
@@ -573,7 +585,7 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <thead><tr><th scope="col">Mã / Tình huống</th><th scope="col">Dữ liệu ban đầu</th><th scope="col">Hành động</th><th scope="col">Kết quả mong đợi</th><th scope="col">Tham chiếu</th></tr></thead><tbody>
 <tr id="AC-22"><td><b>AC-22</b><br>Điểm và nhóm so khớp CV</td><td>hồ sơ có điểm/nhóm so khớp CV đã ghi nhận. Có hồ sơ chưa chấm hoặc lỗi.</td><td>Bấm <span class="ui" lang="en">Candidate quality</span> rồi bấm nhóm điểm AI cần xem.</td><td>Hiện đúng điểm/nhóm đã có và số hồ sơ từng nhóm. Chưa chấm/lỗi tách riêng. Không tạo tỷ lệ đạt theo ngưỡng so khớp CV.</td><td class="small"><a href="#BR-15">BR-15</a>, <a href="#BR-20">BR-20</a>; <a href="#QL-01">QL-01</a>.</td></tr>
 <tr id="AC-23"><td><b>AC-23</b><br>Điểm không còn hiệu lực</td><td>Một điểm AI có ngày chấm sau ngày chốt hoặc dùng CV cũ.</td><td>Bấm <span class="ui" lang="en">Candidate quality</span> rồi xem kết quả AI tại ngày chốt.</td><td>Điểm sau ngày chốt chưa xuất hiện. Nếu điểm dùng CV cũ thì ghi “Cần chấm lại”. Nếu thiếu thông tin để kiểm tra điểm thì ghi “Chưa đủ dữ liệu”.</td><td class="small"><a href="#BR-04">BR-04</a>, <a href="#BR-15">BR-15</a>.</td></tr>
-<tr id="AC-24"><td><b>AC-24</b><br>Tỷ lệ hồ sơ được gửi offer</td><td>Có hồ sơ đưa vào vị trí trong kỳ, gồm hồ sơ đã và chưa được gửi offer.</td><td>Chọn <span class="ui" lang="en">Applications added in period</span> rồi bấm <span class="ui" lang="en">Apply</span>. Mở <span class="ui" lang="en">Offers</span> và bấm tỷ lệ hồ sơ được gửi offer.</td><td>Chia số hồ sơ trong danh sách đã được gửi offer đến ngày chốt cho tổng hồ sơ của danh sách. Hiện hai số và ngày chốt.</td><td class="small"><a href="#BR-16">BR-16</a>, <a href="#QL-04">QL-04</a>.</td></tr>
+<tr id="AC-24"><td><b>AC-24</b><br>Tỷ lệ hồ sơ được gửi offer</td><td>Có hồ sơ được đưa vào vị trí trong kỳ và có hồ sơ từ trước kỳ. Cả hai nhóm đều có hồ sơ được gửi offer trong kỳ.</td><td>Chọn kỳ, bấm <span class="ui" lang="en">Apply</span>, mở <span class="ui" lang="en">Offers</span> và bấm tỷ lệ hồ sơ được gửi offer.</td><td>Hiện số hồ sơ mới đã được gửi offer đến cuối kỳ, tổng số hồ sơ mới trong kỳ và tỷ lệ giữa hai số.</td><td class="small"><a href="#BR-16">BR-16</a>, <a href="#QL-04">QL-04</a>.</td></tr>
 <tr id="AC-25"><td><b>AC-25</b><br>Tỷ lệ chấp nhận offer</td><td>Cùng nhóm hồ sơ đã gửi offer có các kết quả phản hồi.</td><td>Trong <span class="ui" lang="en">Offers</span>, bấm tỷ lệ chấp nhận offer.</td><td>Mẫu số là nhóm đã gửi offer. Tách từ chối/chờ/trạng thái khác. Không chia cho tổng CV hoặc xem từ chối là năng lực thấp.</td><td class="small"><a href="#BR-13">BR-13</a>, <a href="#BR-16">BR-16</a>.</td></tr>
 <tr id="AC-26"><td><b>AC-26</b><br>Kết quả vòng đánh giá</td><td>Vòng có hồ sơ đạt, không đạt, chưa quyết định hoặc người đánh giá bất đồng.</td><td>Trong <span class="ui" lang="en">Candidate quality</span>, bấm số kết quả của vòng. Sau đó bấm <span class="ui" lang="en">Export report</span> để kiểm tra bảng trong file.</td><td>Hiện số lượng và danh sách từng nhóm, lý do không đạt nếu có. Chưa quyết định ghi chưa kết luận. Không tính tỷ lệ đạt vòng hoặc tự quy ghi chú thành điểm.</td><td class="small"><a href="#BR-12">BR-12</a>, <a href="#f-quality">Chất lượng</a>.</td></tr>
 <tr id="AC-27"><td><b>AC-27</b><br>Sửa sai khác đánh giá lại</td><td>Có kết quả bị hủy vì nhập sai và có hồ sơ được đánh giá lại thực tế.</td><td>Trong <span class="ui" lang="en">Candidate quality</span>, bấm số để xem hồ sơ có đánh giá lại.</td><td>Loại kết quả hủy sai. Giữ mốc lịch sử còn hợp lệ. Chất lượng dùng kết luận cuối và giải thích khi khác mốc từng đạt.</td><td class="small"><a href="#BR-10">BR-10</a>, <a href="#BR-12">BR-12</a>.</td></tr>
@@ -596,9 +608,9 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <h3 id="ac-export">3.7. Export báo cáo — UC-07</h3>
 <div class="table-wrap"><table class="acceptance-table">
 <thead><tr><th scope="col">Mã / Tình huống</th><th scope="col">Dữ liệu ban đầu</th><th scope="col">Hành động</th><th scope="col">Kết quả mong đợi</th><th scope="col">Tham chiếu</th></tr></thead><tbody>
-<tr id="AC-38"><td><b>AC-38</b><br>Giữ bộ lọc khi mở màn hình xuất</td><td>Đã bấm <span class="ui" lang="en">Apply</span> với vị trí, recruiter, nguồn, loại tuyển, kỳ và ngày chốt đã chọn.</td><td>Bấm <span class="ui" lang="en">Export report</span> trong <span class="ui" lang="en">Report overview</span>.</td><td>Màn hình xuất giữ đúng bộ lọc từ Overview, có lựa chọn <span class="ui" lang="en">PDF</span> hoặc <span class="ui" lang="en">Excel</span> và các phần chi tiết. Phần Tổng quan luôn có. Chưa bật nút tải khi chưa có bản xem trước.</td><td class="small"><a href="#BR-25">BR-25</a>, <a href="#BR-26">BR-26</a>.</td></tr>
+<tr id="AC-38"><td><b>AC-38</b><br>Giữ bộ lọc khi mở màn hình xuất</td><td>Đã bấm <span class="ui" lang="en">Apply</span> với vị trí, recruiter, nguồn, loại tuyển và kỳ đã chọn.</td><td>Bấm <span class="ui" lang="en">Export report</span> trong <span class="ui" lang="en">Report overview</span>.</td><td>Màn hình xuất dùng bộ lọc và mốc dữ liệu từ Overview, có lựa chọn <span class="ui" lang="en">PDF</span> hoặc <span class="ui" lang="en">Excel</span> và các phần chi tiết. Phần Tổng quan luôn có. Chưa bật nút tải khi chưa có bản xem trước.</td><td class="small"><a href="#BR-25">BR-25</a>, <a href="#BR-26">BR-26</a>.</td></tr>
 <tr id="AC-39"><td><b>AC-39</b><br>Đổi bộ lọc, nội dung hoặc định dạng</td><td>Đã có bản xem trước.</td><td>Thử từng thay đổi: sửa bộ lọc bằng <span class="ui" lang="en">Edit filters</span> rồi bấm <span class="ui" lang="en">Apply</span> và mở lại <span class="ui" lang="en">Export report</span>, bỏ một phần chi tiết, hoặc đổi từ <span class="ui" lang="en">PDF</span> sang <span class="ui" lang="en">Excel</span>. Sau mỗi thay đổi, kiểm tra nút tải rồi bấm <span class="ui" lang="en">Preview</span>.</td><td>Nút tải bị khóa cho đến khi có bản xem trước mới. Bản mới hiện đúng bộ lọc, nội dung và định dạng đã chọn. Khi chỉ đổi định dạng, số liệu và ngày chốt giữ nguyên.</td><td class="small"><a href="#BR-25">BR-25</a>, <a href="#BR-26">BR-26</a>.</td></tr>
-<tr id="AC-40"><td><b>AC-40</b><br>File khớp bản xem trước</td><td>Có bản xem trước PDF hoặc Excel. Dữ liệu tuyển dụng mới phát sinh sau đó.</td><td>Bấm <span class="ui" lang="en">Download PDF</span> hoặc <span class="ui" lang="en">Download Excel</span> theo bản đang xem, khi chưa bấm <span class="ui" lang="en">Refresh</span>. Mở file đã tải để đối chiếu.</td><td>File đúng định dạng, bộ lọc, số liệu, nội dung và ngày chốt đã xem. Dữ liệu phát sinh sau đó chỉ xuất hiện nếu làm mới và xem trước lại với ngày chốt phù hợp.</td><td class="small"><a href="#BR-25">BR-25</a>.</td></tr>
+<tr id="AC-40"><td><b>AC-40</b><br>File khớp bản xem trước</td><td>Có bản xem trước PDF hoặc Excel. Dữ liệu tuyển dụng mới phát sinh sau đó.</td><td>Bấm <span class="ui" lang="en">Download PDF</span> hoặc <span class="ui" lang="en">Download Excel</span> theo bản đang xem, khi chưa bấm <span class="ui" lang="en">Refresh</span>. Mở file đã tải để đối chiếu.</td><td>File đúng định dạng, bộ lọc, số liệu, nội dung và mốc chốt đã xem. Dữ liệu mới thuộc kỳ được đưa vào bản mới sau khi làm mới và xem trước lại.</td><td class="small"><a href="#BR-25">BR-25</a>.</td></tr>
 <tr id="AC-41"><td><b>AC-41</b><br>Xuất đủ các dòng đã chọn</td><td>Trang tính chi tiết có nhiều dòng. Bản xem trước đang hiện các dòng đầu tiên.</td><td>Chọn <span class="ui" lang="en">Excel</span> và xuất kèm chi tiết. Bấm <span class="ui" lang="en">Preview</span>, kiểm tra số dòng của trang tính rồi bấm <span class="ui" lang="en">Download Excel</span>.</td><td>Bản xem trước ghi tổng số dòng. File chứa đủ các dòng theo bộ lọc và phần đã chọn. Mỗi trang tính ghi rõ mỗi dòng là một hồ sơ, một lượt CV hay một offer.</td><td class="small"><a href="#BR-26">BR-26</a>.</td></tr>
 <tr id="AC-42"><td><b>AC-42</b><br>Xem trước và tải PDF</td><td>Đã chọn <span class="ui" lang="en">PDF</span>. Báo cáo có phụ lục, tên tiếng Việt và bảng trải qua nhiều trang.</td><td>Bấm <span class="ui" lang="en">Preview</span>, cuộn qua các trang, rồi bấm <span class="ui" lang="en">Download PDF</span> và mở file đã tải.</td><td>Xem được từng trang trước khi tải. PDF khớp bản xem trước về thứ tự các phần, nội dung bảng, ngắt trang và số trang. Chữ tiếng Việt đúng dấu và bảng dài lặp hàng tiêu đề.</td><td class="small"><a href="#BR-25">BR-25</a>, <a href="#BR-28">BR-28</a>.</td></tr>
 <tr id="AC-43"><td><b>AC-43</b><br>Xem trước và tải Excel</td><td>Đã chọn <span class="ui" lang="en">Excel</span> và các phần có dữ liệu chi tiết.</td><td>Bấm <span class="ui" lang="en">Preview</span>, mở từng trang tính để kiểm tra cột và dòng, rồi bấm <span class="ui" lang="en">Download Excel</span> và mở file đã tải.</td><td>File có đúng tên trang tính, thứ tự cột và dữ liệu đã xem. Số và ngày lọc hoặc tính tiếp được. Thấy mã và hai số dùng để chia. Ô số thiếu dữ liệu để trống. Nội dung văn bản được lưu dưới dạng văn bản.</td><td class="small"><a href="#BR-25">BR-25</a>, <a href="#BR-28">BR-28</a>.</td></tr>
@@ -626,7 +638,7 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <div class="table-wrap"><table class="acceptance-table">
 <thead><tr><th scope="col">Mã / Tình huống</th><th scope="col">Dữ liệu ban đầu</th><th scope="col">Hành động</th><th scope="col">Kết quả mong đợi</th><th scope="col">Tham chiếu</th></tr></thead><tbody>
 <tr id="AC-56"><td class="id">AC-56 · Kế hoạch</td><td>Một vị trí có chỉ tiêu tuyển, thuộc nhóm Mobile và nằm ở hai chapter đã chọn.</td><td>Chọn nhiều chapter rồi bấm <span class="ui" lang="en">Apply</span>. Mở bảng kế hoạch ở <span class="ui" lang="en">Hiring results</span>.</td><td>Vị trí và số người cần tuyển của vị trí đó chỉ tính một lần. Số này xuất hiện dưới nhóm Mobile. Vị trí thiếu chỉ tiêu hiện nhãn riêng.</td><td><a href="#PL-01">PL-01</a> · <a href="#PL-02">PL-02</a> · <a href="#ZL-01">ZL-01</a></td></tr>
-<tr id="AC-57"><td class="id">AC-57 · Tổng người và ứng viên mới</td><td>Một người có nhiều hồ sơ. Có hồ sơ từ trước kỳ, hồ sơ vào trong kỳ và hồ sơ đã tuyển.</td><td>Chọn lần lượt hai cách xem rồi bấm <span class="ui" lang="en">Apply</span>. Đổi cách chia tuần, tháng hoặc quý ở bảng ứng viên mới.</td><td>Hoạt động đếm người có hồ sơ đến ngày chốt. Nhóm hồ sơ chỉ đếm người vào vị trí trong kỳ. Số người đã tuyển dùng ngày ghi nhận tuyển. Ứng viên mới nằm ở tuần, tháng hoặc quý của ngày đầu vào vị trí thuộc phạm vi.</td><td><a href="#PL-03">PL-03</a> · <a href="#PL-04">PL-04</a> · <a href="#PL-05">PL-05</a></td></tr>
+<tr id="AC-57"><td class="id">AC-57 · Tổng ứng viên và ứng viên mới</td><td>Một người có nhiều hồ sơ. Có hồ sơ từ trước kỳ, hồ sơ vào trong kỳ và hồ sơ được tuyển trong kỳ.</td><td>Chọn kỳ rồi bấm <span class="ui" lang="en">Apply</span>. Đổi cách chia tuần, tháng hoặc quý ở bảng ứng viên mới.</td><td>Tổng ứng viên đếm mỗi người một lần đến mốc chốt, kể cả hồ sơ từ trước kỳ. Số người đã tuyển dùng ngày ghi nhận tuyển. Ứng viên mới được xếp vào tuần, tháng hoặc quý của ngày đầu vào vị trí thuộc phạm vi.</td><td><a href="#PL-03">PL-03</a> · <a href="#PL-04">PL-04</a> · <a href="#PL-05">PL-05</a></td></tr>
 <tr id="AC-58"><td class="id">AC-58 · Loại tuyển và hồ sơ theo vòng</td><td>Có vị trí Full-time và Intern. Các vị trí có vòng khác mục đích và có cả hồ sơ đang xử lý, hồ sơ đã kết thúc.</td><td>Ở <span class="ui" lang="en">Job type</span>, chọn một loại tuyển, chọn các vị trí rồi bấm <span class="ui" lang="en">Apply</span>. Xem <span class="ui" lang="en">Pipeline</span>.</td><td>Chỉ hiện số người và hồ sơ thuộc loại tuyển đã chọn. Mỗi hồ sơ đang xử lý hiện ở vòng của nó tại ngày chốt. Các vòng khác mục đích và hồ sơ đã kết thúc hiện riêng.</td><td><a href="#ST-01">ST-01</a> · <a href="#ST-02">ST-02</a> · <a href="#ST-05">ST-05</a></td></tr>
 <tr id="AC-59"><td class="id">AC-59 · Sang vòng kế tiếp</td><td>Trong các hồ sơ đã vào một vòng, có hồ sơ đã sang vòng kế tiếp, hồ sơ nhảy qua vòng kế tiếp và hồ sơ còn chờ.</td><td>Trong <span class="ui" lang="en">Pipeline</span>, bấm tỷ lệ sang vòng kế tiếp.</td><td>Hiện số đã sang vòng kế tiếp, số đã vào vòng đang xem và danh sách của mỗi số. Hồ sơ còn chờ nằm trong số đã vào vòng. Hồ sơ nhảy qua vòng kế tiếp hiện riêng.</td><td><a href="#ST-03">ST-03</a></td></tr>
 <tr id="AC-60"><td class="id">AC-60 · Bị loại và lý do</td><td>Có hồ sơ bị công ty loại, hồ sơ tự rút, hồ sơ từ chối offer và hồ sơ bị loại chưa ghi lý do.</td><td>Trong <span class="ui" lang="en">Pipeline</span>, bấm số bị loại. Sau đó xem tỷ lệ bị loại của cả quy trình và của một vòng.</td><td>Số bị loại đếm hồ sơ công ty đã loại. Hồ sơ thiếu lý do ghi “Chưa ghi nhận lý do”. Tỷ lệ của cả quy trình dùng tổng hồ sơ vào vị trí trong kỳ. Tỷ lệ của một vòng dùng tổng hồ sơ đã vào vòng đó theo ST-03.</td><td><a href="#ST-04">ST-04</a> · <a href="#ST-06">ST-06</a></td></tr>
@@ -636,9 +648,9 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <tr id="AC-64"><td class="id">AC-64 · Thời gian lịch và đánh giá</td><td>Có hồ sơ đã được đặt lịch rồi đổi lịch và có đánh giá nộp sau phỏng vấn.</td><td>Trong <span class="ui" lang="en">Processing time</span>, bấm thời gian đặt lịch hoặc thời gian gửi đánh giá.</td><td>Thời gian đặt lịch tính từ lúc sẵn sàng đến lần đầu đặt. Thời gian nộp đánh giá tính từ lúc buổi kết thúc đến lúc nộp. Ô thiếu một trong hai mốc ghi “Chưa đủ dữ liệu”.</td><td><a href="#HT-04">HT-04</a> · <a href="#HT-05">HT-05</a></td></tr>
 <tr id="AC-65"><td class="id">AC-65 · Các bước của offer</td><td>Có offer mới, chưa gửi, gửi lại, đã phản hồi, từ chối hoặc đang chờ.</td><td>Trong <span class="ui" lang="en">Hiring results</span>, mở <span class="ui" lang="en">Offers</span> rồi bấm số muốn xem.</td><td>Hiện số tạo, gửi, phản hồi, chấp nhận, từ chối và lý do. Không tăng đếm khi gửi lại. Tỷ lệ dùng đúng nhóm offer đã gửi.</td><td><a href="#f-offers">OF-01 đến OF-06</a></td></tr>
 <tr id="AC-66"><td class="id">AC-66 · Hiệu suất đội recruiter</td><td>Recruiter đặt lịch, recruiter xử lý, recruiter giới thiệu và người phỏng vấn là những người khác nhau.</td><td>Trong <span class="ui" lang="en">Report overview</span>, bấm <span class="ui" lang="en">Recruiter activity</span>.</td><td>Ghi buổi đã diễn ra cho người tổ chức, việc xử lý cho người làm, số đã tuyển cho người giới thiệu và đánh giá cho người nộp. Gộp người trùng ở dòng tổng.</td><td><a href="#f-team">RC-01 đến RC-04</a></td></tr>
-<tr id="AC-67"><td class="id">AC-67 · Onboard/offboard</td><td>Có ngày thực tế xác nhận, ngày dự kiến và vị trí ngoài quyền.</td><td>Mở bảng nhận việc và nghỉ việc theo tháng. Bấm <span class="ui" lang="en">Export report</span> để kiểm tra số trong file.</td><td>Onboard/offboard được đếm theo ngày thực tế và nguồn được phép. Không dùng ngày dự kiến. Thiếu nguồn có nhãn riêng, không ghi 0.</td><td><a href="#ZL-02">ZL-02</a> · <a href="#BR-36">BR-36</a></td></tr>
+<tr id="AC-67"><td class="id">AC-67 · Ứng viên đã nhận việc</td><td>Có hồ sơ xác nhận ngày bắt đầu làm việc, hồ sơ chỉ có ngày dự kiến và hồ sơ của vị trí ngoài quyền.</td><td>Mở bảng ứng viên đã nhận việc theo tháng. Bấm <span class="ui" lang="en">Export report</span>, chọn <span class="ui" lang="en">Excel</span>, bấm <span class="ui" lang="en">Preview</span> rồi <span class="ui" lang="en">Download Excel</span>.</td><td>Bảng, bản xem trước và file đếm ứng viên thuộc vị trí được phép xem, theo tháng của ngày bắt đầu làm việc thực tế đã xác nhận. Hồ sơ chỉ có ngày dự kiến hiện “Chưa đủ dữ liệu”.</td><td><a href="#ZL-02">ZL-02</a> · <a href="#BR-36">BR-36</a></td></tr>
 <tr id="AC-68"><td class="id">AC-68 · Tổng người theo Zen8labs</td><td>Một người có nhiều hồ sơ/offer, gồm hồ sơ chấp nhận hoặc đang xử lý.</td><td>Trong <span class="ui" lang="en">Report overview</span>, mở bảng Zen8labs rồi xem hai số người chấp nhận offer và người đang xử lý.</td><td>Đếm người duy nhất theo từng chỉ số. Số hồ sơ/offer có nhãn riêng và đối chiếu được.</td><td><a href="#ZL-03">ZL-03</a> · <a href="#ZL-04">ZL-04</a></td></tr>
-<tr id="AC-69"><td class="id">AC-69 · Export đủ nhóm</td><td>Chọn cả bảy nhóm, một loại tuyển, một nguồn và ngày chốt. Có vài hồ sơ thiếu ngày.</td><td>Chọn <span class="ui" lang="en">PDF</span>, bấm <span class="ui" lang="en">Preview</span> rồi <span class="ui" lang="en">Download PDF</span>. Đổi sang <span class="ui" lang="en">Excel</span>, bấm <span class="ui" lang="en">Preview</span> lại rồi <span class="ui" lang="en">Download Excel</span>.</td><td>Mỗi file khớp bản xem trước của định dạng đó. Cả hai dùng cùng bộ lọc và ngày chốt, có đủ bảy nhóm được phép, hai số dùng để tính tỷ lệ và nhãn “Chưa đủ dữ liệu” cho mục thiếu ngày.</td><td><a href="#f-export-flow">Xem trước</a> · <a href="#f-pdf">PDF</a> · <a href="#f-excel">Excel</a></td></tr>
+<tr id="AC-69"><td class="id">AC-69 · Export đủ nhóm</td><td>Đã áp dụng kỳ, một loại tuyển và một nguồn. Có vài hồ sơ thiếu ngày. Khi xuất, chọn cả bảy nhóm.</td><td>Chọn <span class="ui" lang="en">PDF</span>, bấm <span class="ui" lang="en">Preview</span> rồi <span class="ui" lang="en">Download PDF</span>. Đổi sang <span class="ui" lang="en">Excel</span>, bấm <span class="ui" lang="en">Preview</span> lại rồi <span class="ui" lang="en">Download Excel</span>.</td><td>Mỗi file khớp bản xem trước của định dạng đó. Cả hai dùng cùng bộ lọc và ngày chốt, có đủ bảy nhóm được phép, hai số dùng để tính tỷ lệ và nhãn “Chưa đủ dữ liệu” cho mục thiếu ngày.</td><td><a href="#f-export-flow">Xem trước</a> · <a href="#f-pdf">PDF</a> · <a href="#f-excel">Excel</a></td></tr>
 </tbody></table></div>
 <h3 id="ac-release">3.11. Kiểm tra trước khi đưa vào sử dụng</h3>
 <ul><li>Chốt ai được xem, kết quả nào được tính và tính cho recruiter nào. Mục thiếu dữ liệu phải có cách hiển thị rõ.</li><li>Kiểm tra từng dòng trong bảng bằng hồ sơ phù hợp.</li><li>So số liệu, bộ lọc và ngày chốt giữa Overview, bản xem trước, PDF và Excel. Thử mở và tải bằng tài khoản có quyền và tài khoản vừa mất quyền.</li></ul>
