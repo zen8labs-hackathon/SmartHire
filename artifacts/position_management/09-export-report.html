@@ -37,6 +37,29 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 .uc > dl { grid-template-columns: minmax(95px, 22%) minmax(0, 1fr); }
 .uc table thead th:first-child, .display-table thead th:first-child { width: 25%; }
 .uc th[scope="row"], .display-table th[scope="row"] { text-transform: none; letter-spacing: normal; font-size: inherit; }
+#panel-diagrams > h3 {
+  margin: 24px 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border, #DDE3E0);
+  color: var(--heading, #0B3D22);
+  font-size: 18px;
+}
+.report-diagram { margin: 0 0 22px; }
+.diagram-frame {
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--border, #DDE3E0);
+  border-radius: 8px;
+  background: var(--background, #fff);
+}
+.diagram-frame:focus-visible { outline: 2px solid var(--accent, #075F32); outline-offset: -2px; }
+.diagram-graphic { display: block; max-width: 100%; min-width: var(--diagram-min-width); height: auto; margin: 0 auto; }
+.report-diagram figcaption { margin-top: 8px; font-size: 12px; }
+.report-diagram figcaption a { white-space: nowrap; }
+@media print {
+  .diagram-frame { overflow: visible; }
+  .diagram-graphic { min-width: 0; max-height: 8in; }
+}
 @media screen {
   doc-page.report-page {
     --doc-page-w: min(60rem, 100%);
@@ -67,6 +90,7 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <button type="button" role="tab" id="tab-functional" aria-controls="panel-functional" aria-selected="true" tabindex="0" data-target="functional">1. Đặc tả chức năng</button>
 <button type="button" role="tab" id="tab-business-rules" aria-controls="panel-business-rules" aria-selected="false" tabindex="-1" data-target="business-rules">2. Quy tắc nghiệp vụ</button>
 <button type="button" role="tab" id="tab-acceptance" aria-controls="panel-acceptance" aria-selected="false" tabindex="-1" data-target="acceptance">3. Tiêu chí nghiệm thu</button>
+<button type="button" role="tab" id="tab-diagrams" aria-controls="panel-diagrams" aria-selected="false" tabindex="-1" data-target="diagrams">4. Sơ đồ</button>
 </nav>
 
 <section role="tabpanel" id="panel-functional" aria-labelledby="tab-functional">
@@ -100,7 +124,7 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <div class="table-wrap"><table class="display-table">
 <thead><tr><th scope="col">Mã / Phạm vi</th><th scope="col">Cách xác định</th><th scope="col">Dùng trong</th></tr></thead><tbody>
 <tr id="P-01"><th scope="row"><span class="row-code">P-01</span> · Quyền xem vị trí</th><td>Xác định người dùng được xem những vị trí nào. HR và Admin được xem mọi vị trí. Recruiter và Chapter Head chỉ xem các vị trí được phân quyền theo <a href="#f-permission">bảng quyền</a>.</td><td>Áp dụng khi mở Overview, lọc, xem trước và tải báo cáo.</td></tr>
-<tr id="P-02"><th scope="row"><span class="row-code">P-02</span> · Dữ liệu theo bộ lọc</th><td>Trong các vị trí được phép xem, <span class="ui" lang="en">Chapter</span>, <span class="ui" lang="en">Position</span>, <span class="ui" lang="en">Job type</span> và <span class="ui" lang="en">Recruiter</span> xác định các vị trí đưa vào số liệu. Khi chọn recruiter cụ thể, <span class="ui" lang="en">Total CV</span> và <span class="ui" lang="en">CV sources</span> chỉ tính CV do tài khoản đã chọn tải lên trong các vị trí đó. <span class="ui" lang="en">Source</span> lọc CV và hồ sơ theo nguồn ghi trên từng bản ghi. Khi mở trang, số liệu dùng filter mặc định. Khi đổi filter, bấm <span class="ui" lang="en">Apply</span> để áp dụng lựa chọn mới.</td><td>Thẻ số và biểu đồ trên Overview. Báo cáo dùng lại các filter đã áp dụng.</td></tr>
+<tr id="P-02"><th scope="row"><span class="row-code">P-02</span> · Dữ liệu theo filter</th><td>Trong các vị trí được phép xem, <span class="ui" lang="en">Chapter</span>, <span class="ui" lang="en">Position</span>, <span class="ui" lang="en">Job type</span> và <span class="ui" lang="en">Recruiter</span> xác định các vị trí đưa vào số liệu. Khi chọn recruiter cụ thể, <span class="ui" lang="en">Total CV</span> và <span class="ui" lang="en">CV sources</span> chỉ tính CV do tài khoản đã chọn tải lên trong các vị trí đó. <span class="ui" lang="en">Source</span> lọc CV và hồ sơ theo nguồn ghi trên từng bản ghi. Khi mở trang, số liệu dùng filter mặc định. Khi đổi filter, bấm <span class="ui" lang="en">Apply</span> để áp dụng lựa chọn mới.</td><td>Thẻ số và biểu đồ trên Overview. Báo cáo dùng lại các filter đã áp dụng.</td></tr>
 <tr id="P-03"><th scope="row"><span class="row-code">P-03</span> · Thời gian</th><td><span class="ui" lang="en">Date range</span> mặc định từ một tháng trước đến hôm nay (UTC +7). Tính cả <span class="ui" lang="en">Start date</span> và <span class="ui" lang="en">End date</span>. Bấm <span class="ui" lang="en">Apply</span> để dùng khoảng đã chọn. Nếu khoảng này kéo dài đến hôm nay, lấy dữ liệu đến lúc xem.</td><td>Overview, bản xem trước và file tải.</td></tr>
 <tr><td colspan="3">
 <table class="metric-table" aria-label="P-03 · Mốc thời gian theo chỉ số">
@@ -122,7 +146,7 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 </tbody></table></div>
 <h3 id="f-layout">1.4. Trang Overview cấp Position Management</h3>
 <p>Mở <span class="ui" lang="en">Overview</span> từ <span class="ui" lang="en">Position Management</span>, ở cùng cấp với danh sách vị trí. Đầu trang hiện <a href="#f-filter">các filter chung</a>. Mặc định lấy mọi vị trí trong quyền xem và mọi nguồn, với <span class="ui" lang="en">Date range</span> từ một tháng trước đến hôm nay. <a href="#uc-01">UC-01</a> ghi rõ dữ liệu dùng cho từng số.</p>
-<p>Bấm <span class="ui" lang="en">Apply</span> để xem số liệu theo filter đã chọn. Bấm <span class="ui" lang="en">Refresh</span> để <a href="#f-reset-filters">đưa filter về mặc định</a>. Bấm <span class="ui" lang="en">Export report</span> để <a href="#f-export-flow">tải PDF hoặc Excel</a> theo bộ lọc đã áp dụng. <span class="ui" lang="en">Preview</span> là tùy chọn.</p>
+<p>Bấm <span class="ui" lang="en">Apply</span> để xem số liệu theo filter đã chọn. Bấm <span class="ui" lang="en">Refresh</span> để <a href="#f-reset-filters">đưa filter về mặc định</a>. Bấm <span class="ui" lang="en">Export report</span> để <a href="#f-export-flow">tải PDF hoặc Excel</a> theo filter đã áp dụng. <span class="ui" lang="en">Preview</span> là tùy chọn.</p>
 <h4 id="f-overview-cards">1.4.1. Ba thẻ số ở đầu trang</h4>
 <p>Mỗi thẻ hiện tên chỉ số, một số tổng và đơn vị. Các thẻ dùng cùng phạm vi vị trí. <a href="#uc-01">UC-01</a> mô tả dữ liệu của từng thẻ theo <span class="ui" lang="en">Date range</span>.</p>
 <div class="table-wrap"><table>
@@ -153,7 +177,7 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <p>Bấm <span class="ui" lang="en">Apply</span> để cập nhật cùng lúc các thẻ số và biểu đồ theo filter đã chọn. Lịch chỉ cho chọn đến hôm nay. Nếu nhập <span class="ui" lang="en">Date range</span> không hợp lệ, báo lỗi tại <span class="ui" lang="en">Date range</span>, giữ số liệu đang xem và khóa <span class="ui" lang="en">Export report</span> đến khi filter hợp lệ. Nếu đổi Chapter, Job type hoặc Recruiter làm vị trí đã chọn nằm ngoài phạm vi lọc, hệ thống báo vị trí cần chọn lại.</p>
 <p id="f-reset-filters">Bấm <span class="ui" lang="en">Refresh</span> để xóa các lựa chọn hiện tại ở tất cả filter. <span class="ui" lang="en">Overview</span> trở lại trạng thái mặc định.</p>
 <h3 id="f-uc">1.6. Use case của Overview và Export report</h3>
-<p><a href="#uc-01">UC-01</a> · <a href="#uc-02">UC-02</a> · <a href="#uc-03">UC-03</a> · <a href="#uc-04">UC-04</a></p>
+<p><a href="#uc-01">UC-01</a> · <a href="#uc-02">UC-02</a> · <a href="#uc-03">UC-03</a> · <a href="#uc-04">UC-04</a> · <a href="#diagrams">Sơ đồ các use case</a></p>
 <p>Luồng dưới đây mô tả hành vi cần có của tính năng. Phần dữ liệu trong từng use case ghi bảng và trường đang có trong SmartHire, cùng các mốc còn cần xác nhận để hiển thị đúng chỉ số.</p>
 <div class="uc">
 <h4 id="uc-01">1.6.1. UC-01 · Xem Overview tuyển dụng</h4>
@@ -238,7 +262,7 @@ Khi <span class="ui" lang="en">Source</span> để <span class="ui" lang="en">Al
 </ol>
 <h5>Luồng thay thế</h5>
 <ul>
-<li><b>A1</b> Nếu <span class="ui" lang="en">Date range</span> không hợp lệ, hệ thống báo lỗi tại bộ lọc này, giữ số liệu trước đó và khóa <span class="ui" lang="en">Export report</span> đến khi áp dụng được <span class="ui" lang="en">Date range</span> hợp lệ.</li>
+<li><b>A1</b> Nếu <span class="ui" lang="en">Date range</span> không hợp lệ, hệ thống báo lỗi tại filter này, giữ số liệu trước đó và khóa <span class="ui" lang="en">Export report</span> đến khi áp dụng được <span class="ui" lang="en">Date range</span> hợp lệ.</li>
 <li><b>A2</b> Đổi <span class="ui" lang="en">Chapter</span>, <span class="ui" lang="en">Job type</span> hoặc <span class="ui" lang="en">Recruiter</span> làm vị trí đã chọn không còn trong phạm vi của các filter đó. Hệ thống báo vị trí cần chọn lại.</li>
 <li><b>A3</b> Bấm <span class="ui" lang="en">Refresh</span>. Hệ thống đưa filter về mặc định và hiện lại số liệu tương ứng.</li>
 <li><b>A4</b> Người dùng mới đổi lựa chọn mà chưa bấm <span class="ui" lang="en">Apply</span>. Thẻ số và biểu đồ vẫn hiện theo phạm vi đã áp dụng gần nhất.</li>
@@ -247,7 +271,7 @@ Khi <span class="ui" lang="en">Source</span> để <span class="ui" lang="en">Al
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Dữ liệu đọc</th><th scope="col">Cách sử dụng và tham chiếu mã nguồn</th><th scope="col" class="scope-cell">Phạm vi</th></tr></thead><tbody>
 <tr><th scope="row"><span class="ui" lang="en">Chapter</span> và <span class="ui" lang="en">Position</span></th><td><code>job_allowed_chapters.job_id</code> và <code>chapter_id</code> liên kết vị trí với chapter. <code>jobs.id</code> và <code>jobs.position</code> phục vụ chọn vị trí theo mã hoặc tên. <a href="../../lib/db/job-permissions.ts"><code>lib/db/job-permissions.ts</code></a> · <a href="../../lib/position/list-with-enrichment.ts"><code>lib/position/list-with-enrichment.ts</code></a>.</td><td><span class="scope-codes"><a class="row-code" href="#P-01">P-01</a> <a class="row-code" href="#P-02">P-02</a></span></td></tr>
-<tr><th scope="row"><span class="ui" lang="en">Job type</span> và <span class="ui" lang="en">Recruiter</span></th><td>Bộ lọc vị trí hiện có đọc <code>jobs.employment_status</code>. Khi tạo vị trí mới, mã cũng ghi cùng loại vào <code>jobs.hire_type</code>. Để xác định recruiter được phân công, đọc <code>job_allowed_profiles.job_id</code>, <code>profile_id</code> và vai trò <code>recruiter</code>. Với CV, dùng <code>file_uploads.uploaded_by</code> để đối chiếu tài khoản đã tải file. <a href="../../lib/db/upload-history.ts"><code>lib/db/upload-history.ts</code></a> · <a href="../../lib/position/list-with-enrichment.ts"><code>lib/position/list-with-enrichment.ts</code></a> · <a href="../../lib/db/job-permissions.ts"><code>lib/db/job-permissions.ts</code></a>.</td><td><span class="scope-codes"><a class="row-code" href="#P-01">P-01</a> <a class="row-code" href="#P-02">P-02</a></span></td></tr>
+<tr><th scope="row"><span class="ui" lang="en">Job type</span> và <span class="ui" lang="en">Recruiter</span></th><td>filter vị trí hiện có đọc <code>jobs.employment_status</code>. Khi tạo vị trí mới, mã cũng ghi cùng loại vào <code>jobs.hire_type</code>. Để xác định recruiter được phân công, đọc <code>job_allowed_profiles.job_id</code>, <code>profile_id</code> và vai trò <code>recruiter</code>. Với CV, dùng <code>file_uploads.uploaded_by</code> để đối chiếu tài khoản đã tải file. <a href="../../lib/db/upload-history.ts"><code>lib/db/upload-history.ts</code></a> · <a href="../../lib/position/list-with-enrichment.ts"><code>lib/position/list-with-enrichment.ts</code></a> · <a href="../../lib/db/job-permissions.ts"><code>lib/db/job-permissions.ts</code></a>.</td><td><span class="scope-codes"><a class="row-code" href="#P-01">P-01</a> <a class="row-code" href="#P-02">P-02</a></span></td></tr>
 <tr><th scope="row"><span class="ui" lang="en">Source</span></th><td>Đọc <code>file_uploads.file_source</code> cho CV và <code>campaign_applied.source</code> cùng <code>source_other</code> cho hồ sơ. Ví dụ, Referral có thể nằm trong <code>source_other</code> khi <code>source = 'Other'</code>. <a href="../../lib/candidates/source-constants.ts"><code>lib/candidates/source-constants.ts</code></a>.</td><td><span class="scope-codes"><a class="row-code" href="#P-02">P-02</a></span></td></tr>
 <tr><th scope="row"><span class="ui" lang="en">Date range</span></th><td>Các mốc đã có gồm <code>file_uploads.created_at</code> cho thời điểm tạo bản ghi tiếp nhận file, <code>campaign_applied.created_at</code> cho ngày thêm hồ sơ và <code>candidate_stage_history.at</code> cho chuyển vòng. Khi chọn <span class="ui" lang="en">Date range</span> trong quá khứ, cần lịch sử chuyển vòng để xác định vòng của từng hồ sơ theo cách tính ở <a href="#P-03">P-03</a>. <a href="../../lib/db/candidate-stage-history.ts"><code>lib/db/candidate-stage-history.ts</code></a>.</td><td><span class="scope-codes"><a class="row-code" href="#P-03">P-03</a></span></td></tr>
 </tbody></table></div>
@@ -340,7 +364,7 @@ Khi <span class="ui" lang="en">Source</span> để <span class="ui" lang="en">Al
 <h4 id="f-plan">1.7.1. <span class="ui" lang="en">Recruitment plan and results</span></h4>
 <div class="table-wrap"><table class="metric-table">
 <thead><tr><th scope="col">Chỉ số</th><th scope="col">Nội dung báo cáo</th></tr></thead><tbody>
-<tr id="PL-01"><td class="metric-label"><span class="row-code">PL-01</span> · <span class="ui" lang="en">Positions by status</span></td><td>Đếm vị trí theo trạng thái hiện tại của từng vị trí trong bộ lọc. Mỗi vị trí tính một lần vào <span class="ui" lang="en">Open</span> (đang mở), <span class="ui" lang="en">Closed</span> (đã đóng), <span class="ui" lang="en">On hold</span> (tạm dừng) hoặc <span class="ui" lang="en">Draft</span> (bản nháp).</td></tr>
+<tr id="PL-01"><td class="metric-label"><span class="row-code">PL-01</span> · <span class="ui" lang="en">Positions by status</span></td><td>Đếm vị trí theo trạng thái hiện tại của từng vị trí trong filter. Mỗi vị trí tính một lần vào <span class="ui" lang="en">Open</span> (đang mở), <span class="ui" lang="en">Closed</span> (đã đóng), <span class="ui" lang="en">On hold</span> (tạm dừng) hoặc <span class="ui" lang="en">Draft</span> (bản nháp).</td></tr>
 <tr id="IN-01"><td class="metric-label"><span class="row-code">IN-01</span> · <span class="ui" lang="en">Total CV</span></td><td>Số file CV đã được tiếp nhận trong <span class="ui" lang="en">Date range</span>.</td></tr>
 <tr id="PL-02"><td class="metric-label"><span class="row-code">PL-02</span> · <span class="ui" lang="en">Total Candidates</span></td><td>Số người có hồ sơ được thêm vào một hoặc nhiều vị trí trong <span class="ui" lang="en">Date range</span>. Mỗi người tính một lần trong phạm vi báo cáo.</td></tr>
 </tbody></table></div>
@@ -357,8 +381,7 @@ Khi <span class="ui" lang="en">Source</span> để <span class="ui" lang="en">Al
 <tr><th scope="row"><span class="ui" lang="en">Offer</span></th><td>4 applications</td><td><span class="ui" lang="en">Sent</span> <b>10 offers</b><br><span class="ui" lang="en">Accepted</span> <b>6 offers</b><br><span class="ui" lang="en">Declined</span> <b>2 offers</b></td></tr>
 <tr><th scope="row"><span class="ui" lang="en">Probation</span></th><td>0 applications</td><td><span class="ui" lang="en">In progress</span> <b>0 applications</b><br><span class="ui" lang="en">Passed</span> <b>2 applications</b></td></tr>
 </tbody></table></div>
-<p id="f-probation-details">Hộp <span class="ui" lang="en">Probation</span> có hai số. <span class="ui" lang="en">In progress</span> là phần hồ sơ đã bắt đầu thử việc và còn thử việc hoặc chờ kết luận trong tổng <span class="ui" lang="en">Applications in progress</span>. <span class="ui" lang="en">Passed</span> đếm hồ sơ có kết quả qua thử việc ghi nhận trong <span class="ui" lang="en">Date range</span>, kể cả hồ sơ đã hoàn tất quy trình tuyển dụng.</p>
-<p class="small">Số liệu minh họa nội dung riêng của từng hộp. Ví dụ, hai hồ sơ đã qua thử việc trong <span class="ui" lang="en">Date range</span> và đã hoàn tất quy trình tuyển dụng, nên số hồ sơ đang ở vòng <span class="ui" lang="en">Probation</span> có thể bằng 0.</p>
+
 <div class="table-wrap"><table class="metric-table">
 <thead><tr><th scope="col">Chỉ số</th><th scope="col">Nội dung báo cáo</th></tr></thead><tbody>
 <tr id="ST-01"><td class="metric-label"><span class="row-code">ST-01</span> · <span class="ui" lang="en">Applications by stage type</span></td><td>Số hồ sơ ở các vòng có <span class="ui" lang="en">Stage type</span> là <span class="ui" lang="en">None</span>, <span class="ui" lang="en">Allow schedule</span>, <span class="ui" lang="en">Offer</span> hoặc <span class="ui" lang="en">Probation</span>. Báo cáo dùng cùng <span class="ui" lang="en">Date range</span> và cách gộp của <span class="ui" lang="en">Pipeline</span> trên Overview. Hộp chi tiết của cột <span class="ui" lang="en">None</span> và danh sách chi tiết trong báo cáo ghi tên vòng cụ thể.</td></tr>
@@ -437,7 +460,7 @@ Khi <span class="ui" lang="en">Source</span> để <span class="ui" lang="en">Al
 <tr><td><span class="ui" lang="en">Excel</span></td><td>Mở từng trang tính. Trang đầu là <code lang="en">Report information</code>, sau đó là các trang số liệu và các trang chi tiết nếu có. Mỗi trang hiển thị tên và thứ tự cột, giá trị các ô và số dòng đang xem trên tổng số dòng nếu danh sách chia trang. File tải có đủ các dòng trong phạm vi đã chọn.</td></tr>
 </tbody></table></div>
 <p class="note"><b>Ví dụ.</b> Chọn <span class="ui" lang="en">CV sources</span> và <span class="ui" lang="en">Offer</span>. Khi tắt <span class="ui" lang="en">Include details</span>, bản xem trước Excel có ba trang tính <code lang="en">Report information</code>, <code lang="en">CV sources</code> và <code lang="en">Offer</code>. Khi bật và cả hai nhóm có bản ghi chi tiết, bản xem trước có thêm <code lang="en">CV source details</code> và <code lang="en">Offer details</code>.</p>
-<p>Khi đổi bộ lọc đã áp dụng, nội dung hoặc định dạng, hệ thống dùng lựa chọn mới cho lần tải hoặc xem trước tiếp theo. Khi tải theo cùng lựa chọn đã xem trước, file khớp số liệu và bố cục đã xem.</p>
+<p>Khi đổi filter đã áp dụng, nội dung hoặc định dạng, hệ thống dùng lựa chọn mới cho lần tải hoặc xem trước tiếp theo. Khi tải theo cùng lựa chọn đã xem trước, file khớp số liệu và bố cục đã xem.</p>
 <h4 id="f-pdf">1.8.3. Nội dung PDF</h4>
 <ol>
 <li><span class="ui" lang="en">Recruitment report</span> là tiêu đề. Phần <span class="ui" lang="en">Report information</span> ghi <span class="ui" lang="en">Date range</span>, các filter đang áp dụng, <span class="ui" lang="en">Positions</span> và <span class="ui" lang="en">Exported by</span>.</li>
@@ -524,51 +547,49 @@ Khi <span class="ui" lang="en">Source</span> để <span class="ui" lang="en">Al
 <tr id="BR-03"><td class="id">BR-03</td><td>Đơn vị của chỉ số</td><td><span class="ui" lang="en">Total CV</span> đếm file đã tiếp nhận. <span class="ui" lang="en">Total Candidates</span> đếm người. Chỉ số hồ sơ đếm bản ghi ứng tuyển gắn người với một vị trí. Chỉ số offer đếm thư mời.</td><td><a href="#f-data-terms">Xem chi tiết</a></td></tr>
 <tr id="BR-04"><td class="id">BR-04</td><td><span class="ui" lang="en">Date range</span> của báo cáo</td><td>Bản xem trước và file tải dùng cùng <span class="ui" lang="en">Date range</span> đã áp dụng trên Overview.</td><td><span class="scope-codes"><a class="row-code" href="#P-03">P-03</a> <a class="row-code" href="#P-04">P-04</a></span><br><a href="#f-export-flow">Xem chi tiết</a></td></tr>
 </tbody></table></div>
-<h3 id="br-credit">2.2. Bộ lọc Recruiter và dữ liệu CV</h3>
+<h3 id="br-credit">2.2. filter Recruiter và dữ liệu CV</h3>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Mã</th><th scope="col">Nội dung</th><th scope="col">Quy tắc</th><th scope="col">Tham chiếu</th></tr></thead><tbody>
 <tr id="BR-05"><td class="id">BR-05</td><td>Lọc theo recruiter phụ trách</td><td>Filter <span class="ui" lang="en">Recruiter</span> chọn vị trí theo người phụ trách. Khi chọn tài khoản cụ thể, <span class="ui" lang="en">Total CV</span> và <span class="ui" lang="en">CV sources</span> chỉ tính CV do các tài khoản đó tải lên trong các vị trí đã lọc. Overview và báo cáo áp dụng cùng quy tắc.</td><td><a href="#filter-recruiter"><span class="ui" lang="en">Recruiter</span></a></td></tr>
-<tr id="BR-06"><td class="id">BR-06</td><td>Danh sách CV</td><td>Khi bật <span class="ui" lang="en">Include details</span>, mỗi dòng CV có mã CV, vị trí, ngày nhận và nguồn ghi lúc tải. Danh sách chỉ gồm các bản ghi dùng để đối chiếu số liệu và được phép xuất.</td><td><a href="#f-detail-fields">Các cột chi tiết</a></td></tr>
-<tr id="BR-09"><td class="id">BR-09</td><td>Nguồn Referral</td><td>CV từ Referral được thống kê theo nguồn này trong <span class="ui" lang="en">CV sources</span>.</td><td><a href="#IN-03">Số CV theo nguồn</a></td></tr>
+<tr id="BR-09"><td class="id">BR-06</td><td>Nguồn Referral</td><td>CV từ Referral được thống kê theo nguồn này trong <span class="ui" lang="en">CV sources</span>.</td><td><a href="#IN-03">Số CV theo nguồn</a></td></tr>
 </tbody></table></div>
 <h3 id="br-outcome">2.3. Kết quả tuyển và offer</h3>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Mã</th><th scope="col">Nội dung</th><th scope="col">Quy tắc</th><th scope="col">Tham chiếu</th></tr></thead><tbody>
-<tr id="BR-10"><td class="id">BR-10</td><td>Mốc thời gian của Pipeline</td><td>Số hồ sơ theo vòng và đang thử việc đều lấy từ <span class="ui" lang="en">Applications in progress</span> theo <a href="#P-03"><span class="ui" lang="en">Date range</span></a>. Số buổi đã phỏng vấn dùng ngày phỏng vấn trong khoảng đã chọn. Số qua thử việc dùng ngày ghi <span class="ui" lang="en">Passed</span> trong <span class="ui" lang="en">Date range</span>.</td><td><a href="#P-03">P-03</a> · <a href="#f-pipeline-metrics">Xem chi tiết</a></td></tr>
-<tr id="BR-11"><td class="id">BR-11</td><td>Số hồ sơ theo loại vòng</td><td><span class="ui" lang="en">Pipeline</span> chia số <a href="#f-applications-in-progress"><span class="ui" lang="en">Applications in progress</span></a> thành bốn cột theo <span class="ui" lang="en">Stage type</span>. Các vòng cùng loại dùng chung cột. Cả bốn cột có hộp chi tiết khi di chuột, kể cả cột có 0 hồ sơ.</td><td><a href="#f-pipeline-metrics">Bốn loại vòng</a></td></tr>
-<tr id="BR-12"><td class="id">BR-12</td><td>Kết luận phỏng vấn</td><td>Cột <span class="ui" lang="en">Interview result</span> lấy kết luận đã lưu của từng vòng phỏng vấn trong bảng chi tiết <span class="ui" lang="en">Pipeline</span>. Giá trị là <span class="ui" lang="en">Passed</span> hoặc <span class="ui" lang="en">Failed</span>. Ô để trống khi vòng chưa có kết luận.</td><td><a href="#QL-01"><span class="ui" lang="en">AI matching and interview results</span></a></td></tr>
-<tr id="BR-13"><td class="id">BR-13</td><td>Offer đã gửi và trạng thái</td><td>Chọn thư mời theo ngày gửi cho ứng viên trong <span class="ui" lang="en">Date range</span>. Mỗi thư được tính một lần vào tổng đã gửi và được xếp theo trạng thái hiện tại. Hộp chi tiết trên Overview hiện <span class="ui" lang="en">Sent</span>, <span class="ui" lang="en">Accepted</span> và <span class="ui" lang="en">Declined</span>. Báo cáo <span class="ui" lang="en">Offer</span> hiện tổng đã gửi và số của cả năm trạng thái.</td><td><a href="#OF-01"><span class="ui" lang="en">Offers by status</span></a></td></tr>
+<tr id="BR-10"><td class="id">BR-7</td><td>Mốc thời gian của Pipeline</td><td>Số hồ sơ theo vòng và đang thử việc đều lấy từ <span class="ui" lang="en">Applications in progress</span> theo <a href="#P-03"><span class="ui" lang="en">Date range</span></a>. Số buổi đã phỏng vấn dùng ngày phỏng vấn trong khoảng đã chọn. Số qua thử việc dùng ngày ghi <span class="ui" lang="en">Passed</span> trong <span class="ui" lang="en">Date range</span>.</td><td><a href="#P-03">P-03</a> · <a href="#f-pipeline-metrics">Xem chi tiết</a></td></tr>
+<tr id="BR-11"><td class="id">BR-8</td><td>Số hồ sơ theo loại vòng</td><td><span class="ui" lang="en">Pipeline</span> chia số <a href="#f-applications-in-progress"><span class="ui" lang="en">Applications in progress</span></a> thành bốn cột theo <span class="ui" lang="en">Stage type</span>. Các vòng cùng loại dùng chung cột. Cả bốn cột có hộp chi tiết khi di chuột, kể cả cột có 0 hồ sơ.</td><td><a href="#f-pipeline-metrics">Bốn loại vòng</a></td></tr>
+<tr id="BR-12"><td class="id">BR-9</td><td>Kết luận phỏng vấn</td><td>Cột <span class="ui" lang="en">Interview result</span> lấy kết luận đã lưu của từng vòng phỏng vấn trong bảng chi tiết <span class="ui" lang="en">Pipeline</span>. Giá trị là <span class="ui" lang="en">Passed</span> hoặc <span class="ui" lang="en">Failed</span>. Ô để trống khi vòng chưa có kết luận.</td><td><a href="#QL-01"><span class="ui" lang="en">AI matching and interview results</span></a></td></tr>
+<tr id="BR-13"><td class="id">BR-10</td><td>Offer đã gửi và trạng thái</td><td>Chọn thư mời theo ngày gửi cho ứng viên trong <span class="ui" lang="en">Date range</span>. Mỗi thư được tính một lần vào tổng đã gửi và được xếp theo trạng thái hiện tại. Hộp chi tiết trên Overview hiện <span class="ui" lang="en">Sent</span>, <span class="ui" lang="en">Accepted</span> và <span class="ui" lang="en">Declined</span>. Báo cáo <span class="ui" lang="en">Offer</span> hiện tổng đã gửi và số của cả năm trạng thái.</td><td><a href="#OF-01"><span class="ui" lang="en">Offers by status</span></a></td></tr>
 </tbody></table></div>
 <h3 id="br-quality">2.4. Nhóm điểm AI, thời gian và số tổng</h3>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Mã</th><th scope="col">Nội dung</th><th scope="col">Quy tắc</th><th scope="col">Tham chiếu</th></tr></thead><tbody>
-<tr id="BR-15"><td class="id">BR-15</td><td>AI matching</td><td>Mỗi hồ sơ trong phạm vi filter đã áp dụng được tính một lần vào nhóm <span class="ui" lang="en">Match band</span> của CV đang dùng.</td><td><a href="#QL-01"><span class="ui" lang="en">AI matching and interview results</span></a></td></tr>
-<tr id="BR-17"><td class="id">BR-17</td><td>Đơn vị thời gian</td><td>Chỉ số thời gian có đơn vị giờ hoặc ngày.</td><td><a href="#f-hiring-time">Xem chi tiết</a></td></tr>
-<tr id="BR-19"><td class="id">BR-19</td><td>Dòng tổng trong báo cáo</td><td>Dòng tổng ghi rõ đơn vị và phạm vi dữ liệu.</td><td><a href="#f-report-metrics">Xem chi tiết</a></td></tr>
-<tr id="BR-20"><td class="id">BR-20</td><td>Số 0 và dữ liệu thiếu</td><td>Trên Overview và trong bảng báo cáo có dữ liệu, số đếm đủ căn cứ và không có bản ghi khớp hiện 0. Chỉ số thiếu căn cứ hiện <span class="ui" lang="en">Insufficient data</span>.</td><td><a href="#f-export-state">Xem chi tiết</a></td></tr>
+<tr id="BR-15"><td class="id">BR-11</td><td>AI matching</td><td>Mỗi hồ sơ trong phạm vi filter đã áp dụng được tính một lần vào nhóm <span class="ui" lang="en">Match band</span> của CV đang dùng.</td><td><a href="#QL-01"><span class="ui" lang="en">AI matching and interview results</span></a></td></tr>
+<tr id="BR-17"><td class="id">BR-12</td><td>Đơn vị thời gian</td><td>Chỉ số thời gian có đơn vị giờ hoặc ngày.</td><td><a href="#f-hiring-time">Xem chi tiết</a></td></tr>
+<tr id="BR-20"><td class="id">BR-13</td><td>Số 0 và dữ liệu thiếu</td><td>Trên Overview và trong bảng báo cáo có dữ liệu, số đếm đủ căn cứ và không có bản ghi khớp hiện 0. Chỉ số thiếu căn cứ hiện <span class="ui" lang="en">Insufficient data</span>.</td><td><a href="#f-export-state">Xem chi tiết</a></td></tr>
 </tbody></table></div>
 <h3 id="br-experience">2.5. Xem chi tiết và kiểm tra quyền</h3>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Mã</th><th scope="col">Nội dung</th><th scope="col">Quy tắc</th><th scope="col">Tham chiếu</th></tr></thead><tbody>
-<tr id="BR-21"><td class="id">BR-21</td><td>Phân quyền</td><td>HR và Admin xem toàn bộ vị trí. Recruiter và Chapter Head xem vị trí được phân quyền. Overview, bản xem trước và file tải đều dùng phạm vi quyền xem. Khi mất quyền với một vị trí sẽ xuất, dừng xem trước hoặc tải và yêu cầu áp dụng lại bộ lọc theo phạm vi còn quyền.</td><td><span class="scope-codes"><a class="row-code" href="#P-01">P-01</a></span><br><a href="#f-permission">Xem chi tiết</a></td></tr>
-<tr id="BR-22"><td class="id">BR-22</td><td>Vị trí đóng và hồ sơ dừng</td><td>Vị trí đã đóng vẫn có thể xuất hiện trong phạm vi báo cáo. Hồ sơ đã kết thúc được thống kê ở <span class="ui" lang="en">Ended</span>, ngoài bốn cột của <span class="ui" lang="en">Pipeline</span>.</td><td><a href="#AC-05">Xem nghiệm thu</a></td></tr>
+<tr id="BR-21"><td class="id">BR-14</td><td>Phân quyền</td><td>HR và Admin xem toàn bộ vị trí. Recruiter và Chapter Head xem vị trí được phân quyền. Overview, bản xem trước và file tải đều dùng phạm vi quyền xem. Khi mất quyền với một vị trí sẽ xuất, dừng xem trước hoặc tải và yêu cầu áp dụng lại filter theo phạm vi còn quyền.</td><td><span class="scope-codes"><a class="row-code" href="#P-01">P-01</a></span><br><a href="#f-permission">Xem chi tiết</a></td></tr>
+<tr id="BR-22"><td class="id">BR-15</td><td>Vị trí đóng và hồ sơ dừng</td><td>Vị trí đã đóng vẫn có thể xuất hiện trong phạm vi báo cáo. Hồ sơ đã kết thúc được thống kê ở <span class="ui" lang="en">Ended</span>, ngoài bốn cột của <span class="ui" lang="en">Pipeline</span>.</td><td><a href="#AC-05">Xem nghiệm thu</a></td></tr>
 </tbody></table></div>
 <h3 id="br-file">2.6. Xem trước và file xuất</h3>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Mã</th><th scope="col">Nội dung</th><th scope="col">Quy tắc</th><th scope="col">Tham chiếu</th></tr></thead><tbody>
-<tr id="BR-23"><td class="id">BR-23</td><td>Tải báo cáo</td><td>Có thể tải trực tiếp với các lựa chọn hợp lệ trong quyền xem. <span class="ui" lang="en">Preview</span> là tùy chọn. Nếu tải sau khi xem trước với cùng lựa chọn, file khớp bản đã xem.</td><td><span class="scope-codes"><a class="row-code" href="#P-01">P-01</a> <a class="row-code" href="#P-02">P-02</a> <a class="row-code" href="#P-03">P-03</a> <a class="row-code" href="#P-04">P-04</a></span><br><a href="#f-export-flow">Xem chi tiết</a></td></tr>
-<tr id="BR-24"><td class="id">BR-24</td><td>Nội dung và chi tiết xuất</td><td>Đánh dấu ít nhất một mục trong <span class="ui" lang="en">Report sections</span> để xem trước hoặc tải. Báo cáo có <span class="ui" lang="en">Report information</span> và các phần đã đánh dấu. <span class="ui" lang="en">Include details</span> mặc định tắt với PDF, bật với Excel. Khi bật, thêm bản ghi chi tiết trong quyền xem.</td><td><span class="scope-codes"><a class="row-code" href="#P-01">P-01</a> <a class="row-code" href="#P-04">P-04</a></span><br><a href="#f-export-entry">Xem chi tiết</a></td></tr>
-<tr id="BR-25"><td class="id">BR-25</td><td>Không có bản ghi và lỗi</td><td>Phần không có bản ghi khớp vẫn được xuất với <span class="ui" lang="en">No data for the selected filters</span>. Nếu tải dữ liệu hoặc tạo file lỗi, giữ lựa chọn và dùng <span class="ui" lang="en">Retry</span> ở bước bị lỗi. Chỉ cho tải file khi đã tạo đủ nội dung. Có thể tải trực tiếp nếu dữ liệu đã đủ và sự cố chỉ xảy ra ở màn hình xem trước.</td><td><a href="#f-export-state">Xem chi tiết</a></td></tr>
-<tr id="BR-26"><td class="id">BR-26</td><td>Định dạng và dữ liệu được xuất</td><td><span class="ui" lang="en">PDF</span> là mặc định. Người dùng có thể chọn <span class="ui" lang="en">Excel</span>. Khi bật <span class="ui" lang="en">Include details</span> và có bản ghi được phép xuất, PDF đặt các bảng chi tiết trong phụ lục <span class="ui" lang="en">Appendix</span> ở cuối file. Excel dùng trang tính chi tiết riêng.<br>PDF lặp tiêu đề cột khi bảng qua trang. Excel giữ kiểu số và ngày. Bản xem trước và file tải ẩn thông tin liên hệ, lương, CV gốc, ghi chú của interviewer và ghi chú riêng.</td><td><a href="#f-pdf-appendix">Phụ lục PDF</a> · <a href="#f-excel">Nội dung Excel</a> · <a href="#f-detail-fields">Trường chi tiết</a></td></tr>
+<tr id="BR-23"><td class="id">BR-16</td><td>Tải báo cáo</td><td>Có thể tải trực tiếp với các lựa chọn hợp lệ trong quyền xem. <span class="ui" lang="en">Preview</span> là tùy chọn. Nếu tải sau khi xem trước với cùng lựa chọn, file khớp bản đã xem.</td><td><span class="scope-codes"><a class="row-code" href="#P-01">P-01</a> <a class="row-code" href="#P-02">P-02</a> <a class="row-code" href="#P-03">P-03</a> <a class="row-code" href="#P-04">P-04</a></span><br><a href="#f-export-flow">Xem chi tiết</a></td></tr>
+<tr id="BR-24"><td class="id">BR-17</td><td>Nội dung và chi tiết xuất</td><td>Đánh dấu ít nhất một mục trong <span class="ui" lang="en">Report sections</span> để xem trước hoặc tải. Báo cáo có <span class="ui" lang="en">Report information</span> và các phần đã đánh dấu. <span class="ui" lang="en">Include details</span> mặc định tắt với PDF, bật với Excel. Khi bật, thêm bản ghi chi tiết trong quyền xem.</td><td><span class="scope-codes"><a class="row-code" href="#P-01">P-01</a> <a class="row-code" href="#P-04">P-04</a></span><br><a href="#f-export-entry">Xem chi tiết</a></td></tr>
+<tr id="BR-25"><td class="id">BR-18</td><td>Không có bản ghi và lỗi</td><td>Phần không có bản ghi khớp vẫn được xuất với <span class="ui" lang="en">No data for the selected filters</span>. Nếu tải dữ liệu hoặc tạo file lỗi, giữ lựa chọn và dùng <span class="ui" lang="en">Retry</span> ở bước bị lỗi. Chỉ cho tải file khi đã tạo đủ nội dung. Có thể tải trực tiếp nếu dữ liệu đã đủ và sự cố chỉ xảy ra ở màn hình xem trước.</td><td><a href="#f-export-state">Xem chi tiết</a></td></tr>
+<tr id="BR-26"><td class="id">BR-19</td><td>Định dạng và dữ liệu được xuất</td><td><span class="ui" lang="en">PDF</span> là mặc định. Người dùng có thể chọn <span class="ui" lang="en">Excel</span>. Khi bật <span class="ui" lang="en">Include details</span> và có bản ghi được phép xuất, PDF đặt các bảng chi tiết trong phụ lục <span class="ui" lang="en">Appendix</span> ở cuối file. Excel dùng trang tính chi tiết riêng.<br>PDF lặp tiêu đề cột khi bảng qua trang. Excel giữ kiểu số và ngày. Bản xem trước và file tải ẩn thông tin liên hệ, lương, CV gốc, ghi chú của interviewer và ghi chú riêng.</td><td><a href="#f-pdf-appendix">Phụ lục PDF</a> · <a href="#f-excel">Nội dung Excel</a> · <a href="#f-detail-fields">Trường chi tiết</a></td></tr>
 </tbody></table></div>
 <h3 id="br-report-metrics">2.7. Chỉ số tuyển dụng trong báo cáo</h3>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Mã</th><th scope="col">Nội dung</th><th scope="col">Quy tắc</th><th scope="col">Tham chiếu</th></tr></thead><tbody>
-<tr id="BR-27"><td class="id">BR-27</td><td>Kế hoạch tuyển dụng</td><td>Nhóm <span class="ui" lang="en">Recruitment plan and results</span> có <span class="ui" lang="en">Positions by status</span>, <span class="ui" lang="en">Total CV</span> và <span class="ui" lang="en">Total Candidates</span>. Số vị trí dùng trạng thái hiện tại của các vị trí thuộc bộ lọc vị trí.</td><td><a href="#f-plan">Xem chi tiết</a></td></tr>
-<tr id="BR-28"><td class="id">BR-28</td><td>Hồ sơ theo vòng và loại tuyển</td><td><span class="ui" lang="en">Pipeline</span> nhóm hồ sơ theo loại vòng. Filter <span class="ui" lang="en">Job type</span> giới hạn các vị trí dùng để tính số.</td><td><a href="#ST-01"><span class="ui" lang="en">Applications by stage type</span></a></td></tr>
-<tr id="BR-30"><td class="id">BR-30</td><td>Nguồn CV</td><td><span class="ui" lang="en">CV sources</span> chia cùng tập file của <span class="ui" lang="en">Total CV</span> theo nguồn đã chọn khi tải CV. <span class="ui" lang="en">Source</span> lọc CV theo nguồn lúc tải, lọc hồ sơ theo nguồn của hồ sơ.</td><td><a href="#f-sources">Xem chi tiết</a></td></tr>
-<tr id="BR-31"><td class="id">BR-31</td><td>Chi tiết thời gian tuyển</td><td>Mỗi dòng cho biết các mốc dùng để tính thời gian hồ sơ ở trong vòng hoặc thời gian mở vị trí.</td><td><a href="#f-detail-fields">Xem chi tiết</a></td></tr>
-<tr id="BR-32"><td class="id">BR-32</td><td>Các cột của Offer details</td><td>Khi bật <span class="ui" lang="en">Include details</span> cho <span class="ui" lang="en">Offer</span>, mỗi dòng ghi <span class="ui" lang="en">Offer ID</span>, <span class="ui" lang="en">Application ID</span>, <span class="ui" lang="en">Position</span>, <span class="ui" lang="en">Sent date</span> và <span class="ui" lang="en">Response</span>. <span class="ui" lang="en">Reason</span> hiện khi có lý do và người dùng được phép xem.</td><td><a href="#f-offer-detail-fields">Xem chi tiết</a></td></tr>
+<tr id="BR-27"><td class="id">BR-20</td><td>Kế hoạch tuyển dụng</td><td>Nhóm <span class="ui" lang="en">Recruitment plan and results</span> có <span class="ui" lang="en">Positions by status</span>, <span class="ui" lang="en">Total CV</span> và <span class="ui" lang="en">Total Candidates</span>. Số vị trí dùng trạng thái hiện tại của các vị trí thuộc filter vị trí.</td><td><a href="#f-plan">Xem chi tiết</a></td></tr>
+<tr id="BR-28"><td class="id">BR-21</td><td>Hồ sơ theo vòng và loại tuyển</td><td><span class="ui" lang="en">Pipeline</span> nhóm hồ sơ theo loại vòng. Filter <span class="ui" lang="en">Job type</span> giới hạn các vị trí dùng để tính số.</td><td><a href="#ST-01"><span class="ui" lang="en">Applications by stage type</span></a></td></tr>
+<tr id="BR-30"><td class="id">BR-22</td><td>Nguồn CV</td><td><span class="ui" lang="en">CV sources</span> chia cùng tập file của <span class="ui" lang="en">Total CV</span> theo nguồn đã chọn khi tải CV. <span class="ui" lang="en">Source</span> lọc CV theo nguồn lúc tải, lọc hồ sơ theo nguồn của hồ sơ.</td><td><a href="#f-sources">Xem chi tiết</a></td></tr>
+<tr id="BR-31"><td class="id">BR-23</td><td>Chi tiết thời gian tuyển</td><td>Mỗi dòng cho biết các mốc dùng để tính thời gian hồ sơ ở trong vòng hoặc thời gian mở vị trí.</td><td><a href="#f-detail-fields">Xem chi tiết</a></td></tr>
+<tr id="BR-32"><td class="id">BR-24</td><td>Các cột của Offer details</td><td>Khi bật <span class="ui" lang="en">Include details</span> cho <span class="ui" lang="en">Offer</span>, mỗi dòng ghi <span class="ui" lang="en">Offer ID</span>, <span class="ui" lang="en">Application ID</span>, <span class="ui" lang="en">Position</span>, <span class="ui" lang="en">Sent date</span> và <span class="ui" lang="en">Response</span>. <span class="ui" lang="en">Reason</span> hiện khi có lý do và người dùng được phép xem.</td><td><a href="#f-offer-detail-fields">Xem chi tiết</a></td></tr>
 </tbody></table></div>
 </section>
 <section role="tabpanel" id="panel-acceptance" aria-labelledby="tab-acceptance" hidden>
@@ -629,6 +650,775 @@ Khi <span class="ui" lang="en">Source</span> để <span class="ui" lang="en">Al
 <tr id="AC-30"><td><b class="row-code">AC-30</b><br>Tạo file tải thất bại</td><td>Filter, định dạng và các phần đã chọn đều hợp lệ. Hệ thống tạo file thất bại ở lần thử đầu.</td><td>Bấm <span class="ui" lang="en">Download PDF</span> hoặc <span class="ui" lang="en">Download Excel</span> theo định dạng đang kiểm tra. Sau khi sự cố được khắc phục, bấm <span class="ui" lang="en">Retry</span>. Lặp lại với định dạng còn lại.</td><td>Hiện <span class="ui" lang="en">Could not create PDF file</span> với PDF hoặc <span class="ui" lang="en">Could not create Excel file</span> với Excel. Hệ thống giữ lựa chọn. Khi tạo file thành công sau lần thử lại, hiện <span class="ui" lang="en">Download file</span> cho file đúng định dạng và nội dung.</td><td class="small"><a href="#f-export-state">Trạng thái xuất</a> · <a href="#BR-25">BR-25</a></td></tr>
 <tr id="AC-31"><td><b class="row-code">AC-31</b><br>Tải trực tiếp từ Export report</td><td>Filter Overview hợp lệ. Có ít nhất một phần số liệu và bản ghi chi tiết trong phạm vi được phép xuất.</td><td>Mở <span class="ui" lang="en">Export report</span>, chọn phần số liệu, bật <span class="ui" lang="en">Include details</span> và bấm ngay <span class="ui" lang="en">Download PDF</span>. Lặp lại với <span class="ui" lang="en">Excel</span> và nút <span class="ui" lang="en">Download Excel</span>. Mỗi lần file sẵn sàng, bấm <span class="ui" lang="en">Download file</span> để kiểm tra.</td><td>Nút tải của mỗi định dạng dùng được ngay với các lựa chọn hợp lệ. File tải có đúng phần mở rộng <code>.pdf</code> hoặc <code>.xlsx</code>, filter và phần số liệu đã chọn. PDF có các dòng chi tiết ở phụ lục cuối file. Excel có các dòng này trong trang tính chi tiết.</td><td class="small"><a href="#uc-04">UC-04</a> · <a href="#BR-23">BR-23</a> · <a href="#BR-26">BR-26</a></td></tr>
 </tbody></table></div>
+</section>
+<section role="tabpanel" id="panel-diagrams" aria-labelledby="tab-diagrams" hidden>
+<h2 id="diagrams">4. Sơ đồ</h2>
+<p><a href="#diagram-overview">Mở Overview</a> · <a href="#diagram-filters">filter</a> · <a href="#diagram-metrics">Hiển thị số liệu</a> · <a href="#diagram-configuration">Cấu hình báo cáo</a> · <a href="#diagram-preview">Xem trước</a> · <a href="#diagram-download">Tải PDF hoặc Excel</a></p>
+<h3 id="diagram-journey">Luồng tổng thể từ Overview đến tải file</h3>
+<p>Luồng bắt đầu ở <span class="ui" lang="en">Overview</span>, qua bước chọn phạm vi và nội dung, rồi tải ngay hoặc xem trước và tải.</p>
+<figure class="report-diagram">
+<div class="diagram-frame" role="group" aria-labelledby="diagram-journey" tabindex="0">
+<svg class="diagram-graphic" id="diagram-journey-graphic" role="img" aria-labelledby="diagram-journey" aria-describedby="diagram-journey-description" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 303.784 956.39" width="303.784" height="956.39" font-family="Be Vietnam Pro, system-ui, sans-serif" style="--diagram-min-width:273px">
+<desc id="diagram-journey-description">Mở Overview, áp dụng filter nếu cần, chọn cấu hình báo cáo rồi tải trực tiếp hoặc xem trước và tải.</desc>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+
+<defs>
+  <marker id="diagram-journey-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#5B6B63" stroke="#5B6B63" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-journey-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="#5B6B63" stroke="#5B6B63" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<path class="edge" data-from="Start" data-to="Open" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M155.05,54.9L155.05,80.9" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-journey-arrowhead)" />
+<path class="edge" data-from="Open" data-to="Filter" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M155.05,134.7L155.05,160.7" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-journey-arrowhead)" />
+<path class="edge" data-from="Filter" data-to="Apply" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Có" d="M133.69,267.53L133.69,273.42C133.69,279.32,133.69,291.11,129.08,297C124.47,302.89,115.25,302.89,110.64,312.61C106.04,322.33,106.04,341.76,106.04,351.48L106.04,361.19" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-journey-arrowhead)" />
+<path class="edge" data-from="Filter" data-to="Config" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Giữ mặc định" d="M176.42,267.53L176.42,273.42C176.42,279.32,176.42,291.11,181.03,297C185.64,302.89,194.85,302.89,199.46,323.91C204.07,344.93,204.07,386.96,201.62,407.98C199.16,428.99,194.25,428.99,191.79,430.99C189.34,432.99,189.34,436.99,189.34,438.99L189.34,440.99" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-journey-arrowhead)" />
+<path class="edge" data-from="Apply" data-to="Config" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M106.04,414.99L106.04,417.33C106.04,419.66,106.04,424.33,108.49,426.66C110.95,428.99,115.86,428.99,118.31,430.99C120.77,432.99,120.77,436.99,120.77,438.99L120.77,440.99" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-journey-arrowhead)" />
+<path class="edge" data-from="Config" data-to="Check" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M155.05,494.79L155.05,520.79" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-journey-arrowhead)" />
+<path class="edge" data-from="Check" data-to="Preview" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Có" d="M133.07,630.71L133.07,636.71C133.07,642.7,133.07,654.7,130.97,660.7C128.88,666.69,124.68,666.69,122.58,676.41C120.48,686.13,120.48,705.56,120.48,715.28L120.48,724.99" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-journey-arrowhead)" />
+<path class="edge" data-from="Check" data-to="Create" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Tải ngay" d="M177.04,630.71L177.04,636.71C177.04,642.7,177.04,654.7,179.13,660.7C181.23,666.69,185.43,666.69,187.52,687.71C189.62,708.73,189.62,750.76,189.86,771.78C190.1,792.79,190.59,792.79,190.83,794.79C191.07,796.79,191.07,800.79,191.07,802.79L191.07,804.79" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-journey-arrowhead)" />
+<path class="edge" data-from="Preview" data-to="Create" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M120.48,778.79L120.48,781.13C120.48,783.46,120.48,788.13,120.24,790.46C120,792.79,119.52,792.79,119.28,794.79C119.04,796.79,119.04,800.79,119.04,802.79L119.04,804.79" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-journey-arrowhead)" />
+<path class="edge" data-from="Create" data-to="Ready" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M155.05,858.59L155.05,884.59" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-journey-arrowhead)" />
+<g class="edge-label" data-from="Filter" data-to="Apply" data-label="Có">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="105.89" y="325.044" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Có</text>
+</g>
+<g class="edge-label" data-from="Filter" data-to="Config" data-label="Giữ mặc định">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="203.78" y="325.044" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Giữ mặc định</text>
+</g>
+<g class="edge-label" data-from="Check" data-to="Preview" data-label="Có">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="120.34" y="688.843" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Có</text>
+</g>
+<g class="edge-label" data-from="Check" data-to="Create" data-label="Tải ngay">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="189.44" y="688.843" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Tải ngay</text>
+</g>
+<g class="node" data-id="Start" data-label="Bắt đầu" data-shape="stadium">
+  <rect x="112.22" y="18" width="85.67" height="36.9" rx="18.45" ry="18.45" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="155.05" y="36.45" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Bắt đầu</text>
+</g>
+<g class="node" data-id="Open" data-label="Mở Overview
+UC-01" data-shape="rectangle">
+  <rect x="95.55" y="80.9" width="119.014" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="155.05" y="107.8" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="155.05" dy="-3.9">Mở Overview</tspan><tspan x="155.05" dy="16.9">UC-01</tspan></text>
+</g>
+<g class="node" data-id="Filter" data-label="Đổi filter?" data-shape="diamond">
+  <polygon points="155.05,160.7 219.15,224.8 155.05,288.894 90.96,224.8" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="155.05" y="224.8" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Đổi filter?</text>
+</g>
+<g class="node" data-id="Apply" data-label="Đổi filter và bấm Apply
+UC-02" data-shape="rectangle">
+  <rect x="18" y="361.194" width="176.07" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="106.04" y="388.094" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="106.04" dy="-3.9">Đổi filter và bấm Apply</tspan><tspan x="106.04" dy="16.9">UC-02</tspan></text>
+</g>
+<g class="node" data-id="Config" data-label="Mở Export report
+Chọn định dạng và nội dung" data-shape="rectangle">
+  <rect x="52.2" y="440.994" width="205.71" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="155.05" y="467.894" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="155.05" dy="-3.9">Mở Export report</tspan><tspan x="155.05" dy="16.9">Chọn định dạng và nội dung</tspan></text>
+</g>
+<g class="node" data-id="Check" data-label="Xem trước?" data-shape="diamond">
+  <polygon points="155.05,520.79 221,586.74 155.05,652.693 89.1,586.74" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="155.05" y="586.74" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Xem trước?</text>
+</g>
+<g class="node" data-id="Preview" data-label="Bấm Preview
+UC-03" data-shape="rectangle">
+  <rect x="61.35" y="724.99" width="118.27" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="120.48" y="751.89" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="120.48" dy="-3.9">Bấm Preview</tspan><tspan x="120.48" dy="16.9">UC-03</tspan></text>
+</g>
+<g class="node" data-id="Create" data-label="Bấm Download PDF
+hoặc Download Excel · UC-04" data-shape="rectangle">
+  <rect x="47.01" y="804.79" width="216.08" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="155.05" y="831.69" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="155.05" dy="-3.9">Bấm Download PDF</tspan><tspan x="155.05" dy="16.9">hoặc Download Excel · UC-04</tspan></text>
+</g>
+<g class="node" data-id="Ready" data-label="File sẵn sàng
+Bấm Download file" data-shape="stadium">
+  <rect x="82.21" y="884.59" width="145.69" height="53.8" rx="26.9" ry="26.9" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="155.05" y="911.49" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="155.05" dy="-3.9">File sẵn sàng</tspan><tspan x="155.05" dy="16.9">Bấm Download file</tspan></text>
+</g>
+</svg>
+</div>
+<figcaption><a href="#uc-01">UC-01</a> · <a href="#uc-02">UC-02</a> · <a href="#uc-03">UC-03</a> · <a href="#uc-04">UC-04</a></figcaption>
+<script class="mermaid-source" type="text/plain">
+flowchart TD
+  Start(["Bắt đầu"]) --> Open["Mở Overview<br/>UC-01"]
+  Open --> Filter{"Đổi filter?"}
+  Filter -->|Có| Apply["Đổi filter và bấm Apply<br/>UC-02"]
+  Filter -->|Giữ mặc định| Config["Mở Export report<br/>Chọn định dạng và nội dung"]
+  Apply --> Config
+  Config --> Check{"Xem trước?"}
+  Check -->|Có| Preview["Bấm Preview<br/>UC-03"]
+  Check -->|Tải ngay| Create["Bấm Download PDF<br/>hoặc Download Excel · UC-04"]
+  Preview --> Create
+  Create --> Ready(["File sẵn sàng<br/>Bấm Download file"])
+</script>
+</figure>
+
+<h3 id="diagram-overview">4.1. Mở Overview và kiểm tra quyền</h3>
+<p>Khi mở <span class="ui" lang="en">Overview</span>, hệ thống xác định các vị trí được xem rồi hiển thị số liệu theo filter mặc định.</p>
+<figure class="report-diagram">
+<div class="diagram-frame" role="group" aria-labelledby="diagram-overview" tabindex="0">
+<svg class="diagram-graphic" id="diagram-overview-graphic" role="img" aria-labelledby="diagram-overview" aria-describedby="diagram-overview-description" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 611.47 873.38" width="611.47" height="873.38" font-family="Be Vietnam Pro, system-ui, sans-serif" style="--diagram-min-width:550px">
+<desc id="diagram-overview-description">Kiểm tra vai trò và phạm vi vị trí. Khi có vị trí được xem, áp dụng filter mặc định và hiển thị số liệu.</desc>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+
+<defs>
+  <marker id="diagram-overview-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#5B6B63" stroke="#5B6B63" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-overview-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="#5B6B63" stroke="#5B6B63" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<path class="edge" data-from="Start" data-to="Role" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M232.75,54.9L232.75,80.9" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-overview-arrowhead)" />
+<path class="edge" data-from="Role" data-to="Block" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Không" d="M209.41,197.61L209.41,208.4C209.41,219.19,209.41,240.77,192.92,251.56C176.43,262.35,143.46,262.35,126.97,272.07C110.48,281.78,110.48,301.22,110.48,310.93L110.48,320.65" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-overview-arrowhead)" />
+<path class="edge" data-from="Role" data-to="Scope" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Có" d="M256.09,197.61L256.09,203.5C256.09,209.39,256.09,221.17,272.58,227.06C289.06,232.95,322.04,232.95,338.53,242.67C355.01,252.38,355.01,271.82,355.01,281.53L355.01,291.25" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-overview-arrowhead)" />
+<path class="edge" data-from="Scope" data-to="All" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="HR hoặc Admin" d="M312.33,328.15L312.33,330.48C312.33,332.82,312.33,337.48,303.3,339.82C294.26,342.15,276.19,342.15,267.16,351.87C258.13,361.58,258.13,381.02,258.13,390.73L258.13,400.45" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-overview-arrowhead)" />
+<path class="edge" data-from="Scope" data-to="Assigned" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Recruiter hoặc Chapter Head" d="M397.7,328.15L397.7,330.48C397.7,332.82,397.7,337.48,406.73,339.82C415.76,342.15,433.83,342.15,442.86,351.87C451.9,361.58,451.9,381.02,451.9,390.73L451.9,400.45" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-overview-arrowhead)" />
+<path class="edge" data-from="All" data-to="HasJobs" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M258.13,437.35L258.13,439.52C258.13,441.68,258.13,446.02,274.27,448.18C290.42,450.35,322.72,450.35,338.86,452.52C355.01,454.68,355.01,459.02,355.01,461.18L355.01,463.35" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-overview-arrowhead)" />
+<path class="edge" data-from="Assigned" data-to="HasJobs" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M451.9,437.35L451.9,439.52C451.9,441.68,451.9,446.02,435.75,448.18C419.6,450.35,387.31,450.35,371.16,452.52C355.01,454.68,355.01,459.02,355.01,461.18L355.01,463.35" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-overview-arrowhead)" />
+<path class="edge" data-from="HasJobs" data-to="Empty" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Không" d="M334.14,567.71L334.14,578.82C334.14,589.93,334.14,612.16,320.02,623.27C305.9,634.38,277.66,634.38,263.54,644.1C249.42,653.81,249.42,673.25,249.42,682.96L249.42,692.68" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-overview-arrowhead)" />
+<path class="edge" data-from="HasJobs" data-to="Defaults" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Có" d="M375.88,567.71L375.88,573.19C375.88,578.67,375.88,589.62,390,595.1C404.12,600.58,432.37,600.58,446.49,610.3C460.61,620.01,460.61,639.45,460.61,649.16L460.61,658.88" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-overview-arrowhead)" />
+<path class="edge" data-from="Defaults" data-to="Data" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M460.61,729.58L460.61,755.58" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-overview-arrowhead)" />
+<path class="edge" data-from="Data" data-to="Result" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M460.61,792.48L460.61,818.48" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-overview-arrowhead)" />
+<g class="edge-label" data-from="Role" data-to="Block" data-label="Không">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="110.25" y="284.5" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Không</text>
+</g>
+<g class="edge-label" data-from="Role" data-to="Scope" data-label="Có">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="354.87" y="255.1" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Có</text>
+</g>
+<g class="edge-label" data-from="Scope" data-to="All" data-label="HR hoặc Admin">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="258" y="364.3" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">HR hoặc Admin</text>
+</g>
+<g class="edge-label" data-from="Scope" data-to="Assigned" data-label="Recruiter hoặc Chapter Head">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="451.83" y="364.3" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Recruiter hoặc Chapter Head</text>
+</g>
+<g class="edge-label" data-from="HasJobs" data-to="Empty" data-label="Không">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="249.19" y="656.53" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Không</text>
+</g>
+<g class="edge-label" data-from="HasJobs" data-to="Defaults" data-label="Có">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="460.46" y="622.73" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Có</text>
+</g>
+<g class="node" data-id="Start" data-label="Mở Overview trong Position Management" data-shape="stadium">
+  <rect x="93.21" y="18" width="279.07" height="36.9" rx="18.45" ry="18.45" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="232.75" y="36.45" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Mở Overview trong Position Management</text>
+</g>
+<g class="node" data-id="Role" data-label="Có quyền mở
+Overview?" data-shape="diamond">
+  <polygon points="232.75,80.9 302.772,150.925 232.75,220.95 162.72,150.925" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="232.75" y="150.925" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="232.75" dy="-3.9">Có quyền mở</tspan><tspan x="232.75" dy="16.9">Overview?</tspan></text>
+</g>
+<g class="node" data-id="Block" data-label="Dừng truy cập
+Interviewer hoặc Mentor" data-shape="rectangle">
+  <rect x="18" y="320.65" width="184.96" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="110.48" y="347.55" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="110.48" dy="-3.9">Dừng truy cập</tspan><tspan x="110.48" dy="16.9">Interviewer hoặc Mentor</tspan></text>
+</g>
+<g class="node" data-id="Scope" data-label="Xác định các vị trí trong quyền xem" data-shape="rectangle">
+  <rect x="226.96" y="291.25" width="256.099" height="36.9" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="355.01" y="309.7" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Xác định các vị trí trong quyền xem</text>
+</g>
+<g class="node" data-id="All" data-label="Toàn bộ vị trí" data-shape="rectangle">
+  <rect x="195.28" y="400.45" width="125.68" height="36.9" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="258.13" y="418.9" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Toàn bộ vị trí</text>
+</g>
+<g class="node" data-id="Assigned" data-label="Các vị trí đã được cấp quyền" data-shape="rectangle">
+  <rect x="344.97" y="400.45" width="213.862" height="36.9" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="451.9" y="418.9" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Các vị trí đã được cấp quyền</text>
+</g>
+<g class="node" data-id="HasJobs" data-label="Có vị trí?" data-shape="diamond">
+  <polygon points="355.01,463.35 417.63,525.965 355.01,588.58 292.4,525.965" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="355.01" y="525.965" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Có vị trí?</text>
+</g>
+<g class="node" data-id="Empty" data-label="No positions in scope" data-shape="rectangle">
+  <rect x="166.57" y="692.68" width="165.697" height="36.9" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="249.42" y="711.13" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">No positions in scope</text>
+</g>
+<g class="node" data-id="Defaults" data-label="Dùng sáu filter mặc định
+Date range từ một tháng trước
+đến hôm nay" data-shape="rectangle">
+  <rect x="356.268" y="658.88" width="208.67" height="70.7" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="460.61" y="694.23" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="460.61" dy="-12.35">Dùng sáu filter mặc định</tspan><tspan x="460.61" dy="16.9">Date range từ một tháng trước</tspan><tspan x="460.61" dy="16.9">đến hôm nay</tspan></text>
+</g>
+<g class="node" data-id="Data" data-label="Tính số liệu trong phạm vi đã xác định" data-shape="rectangle">
+  <rect x="327.74" y="755.58" width="265.732" height="36.9" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="460.61" y="774.03" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Tính số liệu trong phạm vi đã xác định</text>
+</g>
+<g class="node" data-id="Result" data-label="Hiện ba thẻ số và ba biểu đồ" data-shape="stadium">
+  <rect x="359.97" y="818.48" width="201.27" height="36.9" rx="18.45" ry="18.45" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="460.61" y="836.93" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Hiện ba thẻ số và ba biểu đồ</text>
+</g>
+</svg>
+</div>
+<figcaption><a href="#uc-01">UC-01</a> · <a href="#P-01">P-01</a> · <a href="#uc-01-default-filters">Sáu filter mặc định</a> · <a href="#ac-permission">Nghiệm thu phân quyền</a></figcaption>
+<script class="mermaid-source" type="text/plain">
+flowchart TD
+  Start(["Mở Overview trong Position Management"]) --> Role{"Có quyền mở<br/>Overview?"}
+  Role -->|Không| Block["Dừng truy cập<br/>Interviewer hoặc Mentor"]
+  Role -->|Có| Scope["Xác định các vị trí trong quyền xem"]
+  Scope -->|HR hoặc Admin| All["Toàn bộ vị trí"]
+  Scope -->|Recruiter hoặc Chapter Head| Assigned["Các vị trí đã được cấp quyền"]
+  All --> HasJobs{"Có vị trí?"}
+  Assigned --> HasJobs
+  HasJobs -->|Không| Empty["No positions in scope"]
+  HasJobs -->|Có| Defaults["Dùng sáu filter mặc định<br/>Date range từ một tháng trước<br/>đến hôm nay"]
+  Defaults --> Data["Tính số liệu trong phạm vi đã xác định"]
+  Data --> Result(["Hiện ba thẻ số và ba biểu đồ"])
+</script>
+</figure>
+
+<h3 id="diagram-filters">4.2. Áp dụng và xóa filter</h3>
+<p>Bấm <span class="ui" lang="en">Apply</span> để kiểm tra lựa chọn và cập nhật số liệu, hoặc <span class="ui" lang="en">Refresh</span> để đưa filter về mặc định.</p>
+<figure class="report-diagram">
+<div class="diagram-frame" role="group" aria-labelledby="diagram-filters" tabindex="0">
+<svg class="diagram-graphic" id="diagram-filters-graphic" role="img" aria-labelledby="diagram-filters" aria-describedby="diagram-filters-description" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 753.33 1055.388" width="753.33" height="1055.388" font-family="Be Vietnam Pro, system-ui, sans-serif" style="--diagram-min-width:640px">
+<desc id="diagram-filters-description">Apply kiểm tra ngày và phạm vi vị trí rồi lọc CV và hồ sơ theo quy tắc riêng. Refresh đưa tất cả filter về mặc định.</desc>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+
+<defs>
+  <marker id="diagram-filters-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#5B6B63" stroke="#5B6B63" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-filters-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="#5B6B63" stroke="#5B6B63" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<path class="edge" data-from="Start" data-to="Action" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M199.1,54.9L199.1,80.9" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-filters-arrowhead)" />
+<path class="edge" data-from="Action" data-to="Reset" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Refresh" d="M175.02,201.31L175.02,261.06C175.02,320.8,175.02,440.3,164.02,500.04C153.01,559.79,131.01,559.79,120,569.5C109,579.22,109,598.65,109,608.37L109,618.09" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-filters-arrowhead)" />
+<path class="edge" data-from="Action" data-to="Dates" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Apply" d="M223.19,201.31L223.19,207.66C223.19,214.01,223.19,226.7,234.19,233.05C245.19,239.4,267.2,239.4,278.2,249.11C289.21,258.83,289.21,278.26,289.21,287.98L289.21,297.7" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-filters-arrowhead)" />
+<path class="edge" data-from="Dates" data-to="Error" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Không" d="M267.47,406.38L267.47,452.96C267.47,499.55,267.47,592.72,249.45,639.3C231.43,685.89,195.39,685.89,177.37,695.6C159.35,705.32,159.35,724.75,159.35,734.47L159.35,744.19" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-filters-arrowhead)" />
+<path class="edge" data-from="Dates" data-to="Scope" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Có" d="M310.94,406.38L310.94,412C310.94,417.62,310.94,428.87,328.96,434.49C346.99,440.11,383.03,440.11,401.05,449.83C419.07,459.55,419.07,478.98,419.07,488.7L419.07,498.41" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-filters-arrowhead)" />
+<path class="edge" data-from="Scope" data-to="Check" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M419.07,552.21L419.07,578.21" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-filters-arrowhead)" />
+<path class="edge" data-from="Check" data-to="Select" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Không" d="M392.64,710.36L392.64,719.58C392.64,728.8,392.64,747.24,379.48,756.47C366.31,765.69,339.99,765.69,326.82,774C313.66,782.3,313.66,798.92,313.66,807.23L313.66,815.54" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-filters-arrowhead)" />
+<path class="edge" data-from="Check" data-to="Records" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Có" d="M445.5,710.36L445.5,716.76C445.5,723.17,445.5,735.98,458.66,742.38C471.82,748.79,498.15,748.79,511.31,759.91C524.48,771.04,524.48,793.29,524.48,804.41L524.48,815.54" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-filters-arrowhead)" />
+<path class="edge" data-from="Records" data-to="CV" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M524.48,869.34L524.48,871.5C524.48,873.67,524.48,878,505.36,880.17C486.25,882.34,448.03,882.34,428.92,884.5C409.81,886.67,409.81,891,409.81,893.17L409.81,895.34" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-filters-arrowhead)" />
+<path class="edge" data-from="Records" data-to="App" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M524.48,869.34L524.48,871.5C524.48,873.67,524.48,878,543.59,880.17C562.7,882.34,600.92,882.34,620.03,884.5C639.15,886.67,639.15,891,639.15,893.17L639.15,895.34" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-filters-arrowhead)" />
+<path class="edge" data-from="CV" data-to="Result" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M409.81,966.04L409.81,967.5C409.81,968.96,409.81,971.89,428.92,973.35C448.03,974.81,486.25,974.81,505.36,976.28C524.48,977.74,524.48,980.66,524.48,982.13L524.48,983.59" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-filters-arrowhead)" />
+<path class="edge" data-from="App" data-to="Result" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M639.15,949.14L639.15,953.42C639.15,957.7,639.15,966.25,620.03,970.53C600.92,974.81,562.7,974.81,543.59,976.28C524.48,977.74,524.48,980.66,524.48,982.13L524.48,983.59" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-filters-arrowhead)" />
+<g class="edge-label" data-from="Action" data-to="Reset" data-label="Refresh">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="108.83" y="581.94" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Refresh</text>
+</g>
+<g class="edge-label" data-from="Action" data-to="Dates" data-label="Apply">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="289.19" y="261.546" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Apply</text>
+</g>
+<g class="edge-label" data-from="Dates" data-to="Error" data-label="Không">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="159.12" y="708.04" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Không</text>
+</g>
+<g class="edge-label" data-from="Dates" data-to="Scope" data-label="Có">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="418.93" y="462.263" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Có</text>
+</g>
+<g class="edge-label" data-from="Check" data-to="Select" data-label="Không">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="313.43" y="787.84" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Không</text>
+</g>
+<g class="edge-label" data-from="Check" data-to="Records" data-label="Có">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="524.335" y="770.938" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Có</text>
+</g>
+<g class="node" data-id="Start" data-label="Overview đang hiển thị số liệu" data-shape="stadium">
+  <rect x="90.32" y="18" width="217.57" height="36.9" rx="18.45" ry="18.45" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="199.1" y="36.45" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Overview đang hiển thị số liệu</text>
+</g>
+<g class="node" data-id="Action" data-label="Chọn filter" data-shape="diamond">
+  <polygon points="199.1,80.9 271.35,153.15 199.1,225.4 126.86,153.15" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="199.1" y="153.15" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Chọn filter</text>
+</g>
+<g class="node" data-id="Reset" data-label="Đưa filter về mặc định
+Hiện lại số liệu mặc định" data-shape="rectangle">
+  <rect x="18" y="618.09" width="181.999" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="109" y="644.99" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="109" dy="-3.9">Đưa filter về mặc định</tspan><tspan x="109" dy="16.9">Hiện lại số liệu mặc định</tspan></text>
+</g>
+<g class="node" data-id="Dates" data-label="Date range
+hợp lệ?" data-shape="diamond">
+  <polygon points="289.21,297.696 354.42,362.9 289.21,428.11 223.999,362.9" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="289.21" y="362.9" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="289.21" dy="-3.9">Date range</tspan><tspan x="289.21" dy="16.9">hợp lệ?</tspan></text>
+</g>
+<g class="node" data-id="Error" data-label="Báo lỗi Date range
+Giữ số cũ, khóa Export report" data-shape="rectangle">
+  <rect x="53.53" y="744.19" width="211.64" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="159.35" y="771.09" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="159.35" dy="-3.9">Báo lỗi Date range</tspan><tspan x="159.35" dy="16.9">Giữ số cũ, khóa Export report</tspan></text>
+</g>
+<g class="node" data-id="Scope" data-label="Lọc vị trí trong quyền xem
+Chapter, Position, Job type, Recruiter" data-shape="rectangle">
+  <rect x="289.17" y="498.413" width="259.804" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="419.07" y="525.313" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="419.07" dy="-3.9">Lọc vị trí trong quyền xem</tspan><tspan x="419.07" dy="16.9">Chapter, Position, Job type, Recruiter</tspan></text>
+</g>
+<g class="node" data-id="Check" data-label="Vị trí còn trong
+phạm vi?" data-shape="diamond">
+  <polygon points="419.07,578.213 498.36,657.5 419.07,736.788 339.78,657.5" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="419.07" y="657.5" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="419.07" dy="-3.9">Vị trí còn trong</tspan><tspan x="419.07" dy="16.9">phạm vi?</tspan></text>
+</g>
+<g class="node" data-id="Select" data-label="Yêu cầu chọn lại vị trí" data-shape="rectangle">
+  <rect x="227.11" y="815.538" width="173.107" height="36.9" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="313.66" y="833.988" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Yêu cầu chọn lại vị trí</text>
+</g>
+<g class="node" data-id="Records" data-label="Giữ mỗi vị trí một lần
+và lọc bản ghi trong phạm vi" data-shape="rectangle">
+  <rect x="424.21" y="815.538" width="200.52" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="524.476" y="842.438" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="524.476" dy="-3.9">Giữ mỗi vị trí một lần</tspan><tspan x="524.476" dy="16.9">và lọc bản ghi trong phạm vi</tspan></text>
+</g>
+<g class="node" data-id="CV" data-label="CV · ngày nhận, Source lúc tải
+Chọn Recruiter thì lọc theo
+tài khoản đã tải" data-shape="rectangle">
+  <rect x="300.65" y="895.338" width="218.308" height="70.7" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="409.81" y="930.688" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="409.81" dy="-12.35">CV · ngày nhận, Source lúc tải</tspan><tspan x="409.81" dy="16.9">Chọn Recruiter thì lọc theo</tspan><tspan x="409.81" dy="16.9">tài khoản đã tải</tspan></text>
+</g>
+<g class="node" data-id="App" data-label="Hồ sơ · Source của hồ sơ
+Thời gian theo từng chỉ số" data-shape="rectangle">
+  <rect x="542.96" y="895.338" width="192.373" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="639.15" y="922.24" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="639.15" dy="-3.9">Hồ sơ · Source của hồ sơ</tspan><tspan x="639.15" dy="16.9">Thời gian theo từng chỉ số</tspan></text>
+</g>
+<g class="node" data-id="Result" data-label="Cập nhật thẻ số và biểu đồ
+Export report dùng filter đã áp dụng" data-shape="rectangle">
+  <rect x="396.43" y="983.588" width="256.099" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="524.476" y="1010.49" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="524.476" dy="-3.9">Cập nhật thẻ số và biểu đồ</tspan><tspan x="524.476" dy="16.9">Export report dùng filter đã áp dụng</tspan></text>
+</g>
+</svg>
+</div>
+<figcaption><a href="#uc-02">UC-02</a> · <a href="#f-filter">Sáu filter</a> · <a href="#BR-05">BR-05</a> · <a href="#ac-filters">Nghiệm thu filter</a><p>Trong lúc người dùng chỉnh filter, Overview giữ số liệu đã áp dụng gần nhất.</p></figcaption>
+<script class="mermaid-source" type="text/plain">
+flowchart TD
+  Start(["Overview đang hiển thị số liệu"]) --> Action{"Chọn filter"}
+  Action -->|Refresh| Reset["Đưa filter về mặc định<br/>Hiện lại số liệu mặc định"]
+  Action -->|Apply| Dates{"Date range<br/>hợp lệ?"}
+  Dates -->|Không| Error["Báo lỗi Date range<br/>Giữ số cũ, khóa Export report"]
+  Dates -->|Có| Scope["Lọc vị trí trong quyền xem<br/>Chapter, Position, Job type, Recruiter"]
+  Scope --> Check{"Vị trí còn trong<br/>phạm vi?"}
+  Check -->|Không| Select["Yêu cầu chọn lại vị trí"]
+  Check -->|Có| Records["Giữ mỗi vị trí một lần<br/>và lọc bản ghi trong phạm vi"]
+  Records --> CV["CV · ngày nhận, Source lúc tải<br/>Chọn Recruiter thì lọc theo<br/>tài khoản đã tải"]
+  Records --> App["Hồ sơ · Source của hồ sơ<br/>Thời gian theo từng chỉ số"]
+  CV --> Result["Cập nhật thẻ số và biểu đồ<br/>Export report dùng filter đã áp dụng"]
+  App --> Result
+</script>
+</figure>
+
+<h3 id="diagram-metrics">4.3. Từ dữ liệu đã lọc đến thẻ số và biểu đồ</h3>
+<p>Sơ đồ chỉ ra từng thẻ số và biểu đồ lấy từ tập CV hay hồ sơ nào sau khi lọc.</p>
+<figure class="report-diagram">
+<div class="diagram-frame" role="group" aria-labelledby="diagram-metrics" tabindex="0">
+<svg class="diagram-graphic" id="diagram-metrics-graphic" role="img" aria-labelledby="diagram-metrics" aria-describedby="diagram-metrics-description" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784.125 310.3" width="784.125" height="310.3" font-family="Be Vietnam Pro, system-ui, sans-serif" style="--diagram-min-width:640px">
+<desc id="diagram-metrics-description">CV, người ứng tuyển, hồ sơ còn trong quy trình và nhóm AI được tổng hợp thành ba thẻ số và ba biểu đồ.</desc>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+
+<defs>
+  <marker id="diagram-metrics-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#5B6B63" stroke="#5B6B63" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-metrics-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="#5B6B63" stroke="#5B6B63" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<path class="edge" data-from="Scope" data-to="Files" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M385.02,54.9L385.02,56.98C385.02,59.07,385.02,63.23,342.48,65.32C299.93,67.4,214.84,67.4,172.29,69.48C129.75,71.57,129.75,75.73,129.75,77.82L129.75,79.9" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-metrics-arrowhead)" />
+<path class="edge" data-from="Scope" data-to="New" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M385.02,54.9L385.02,56.98C385.02,59.07,385.02,63.23,385.02,65.32C385.02,67.4,385.02,67.4,385.02,69.48C385.02,71.57,385.02,75.73,385.02,77.82L385.02,79.9" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-metrics-arrowhead)" />
+<path class="edge" data-from="Scope" data-to="Active" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M385.02,54.9L385.02,56.98C385.02,59.07,385.02,63.23,428.5,65.32C471.97,67.4,558.91,67.4,602.38,69.48C645.86,71.57,645.86,75.73,645.86,77.82L645.86,79.9" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-metrics-arrowhead)" />
+<path class="edge" data-from="Files" data-to="BySource" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M129.75,133.7L129.75,159.7" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-metrics-arrowhead)" />
+<path class="edge" data-from="New" data-to="Candidates" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M385.02,133.7L385.02,159.7" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-metrics-arrowhead)" />
+<path class="edge" data-from="Active" data-to="Pipeline" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M645.86,133.7L645.86,159.7" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-metrics-arrowhead)" />
+<path class="edge" data-from="Pipeline" data-to="Hover" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M645.86,213.5L645.86,238.5" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-metrics-arrowhead)" />
+<g class="node" data-id="Scope" data-label="Vị trí được xem và filter đã áp dụng" data-shape="stadium">
+  <rect x="257.71" y="18" width="254.617" height="36.9" rx="18.45" ry="18.45" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="385.02" y="36.45" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Vị trí được xem và filter đã áp dụng</text>
+</g>
+<g class="node" data-id="Files" data-label="File CV nhận
+trong Date range" data-shape="rectangle">
+  <rect x="59.87" y="79.9" width="139.762" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="129.75" y="106.8" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="129.75" dy="-3.9">File CV nhận</tspan><tspan x="129.75" dy="16.9">trong Date range</tspan></text>
+</g>
+<g class="node" data-id="New" data-label="Hồ sơ thêm
+trong Date range" data-shape="rectangle">
+  <rect x="315.142" y="79.9" width="139.762" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="385.023" y="106.8" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="385.023" dy="-3.9">Hồ sơ thêm</tspan><tspan x="385.023" dy="16.9">trong Date range</tspan></text>
+</g>
+<g class="node" data-id="Active" data-label="Hồ sơ còn trong quy trình
+tại mốc xem số liệu" data-shape="rectangle">
+  <rect x="550.41" y="79.9" width="190.891" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="645.856" y="106.8" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="645.856" dy="-3.9">Hồ sơ còn trong quy trình</tspan><tspan x="645.856" dy="16.9">tại mốc xem số liệu</tspan></text>
+</g>
+<g class="node" data-id="BySource" data-label="Total CV · thẻ số
+CV sources · thanh theo nguồn" data-shape="rectangle">
+  <rect x="18" y="159.7" width="223.495" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="129.75" y="186.6" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="129.75" dy="-3.9">Total CV · thẻ số</tspan><tspan x="129.75" dy="16.9">CV sources · thanh theo nguồn</tspan></text>
+</g>
+<g class="node" data-id="Candidates" data-label="Total Candidates · số người
+Match bands · số hồ sơ theo nhóm" data-shape="rectangle">
+  <rect x="265.495" y="159.7" width="239.06" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="385.023" y="186.6" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="385.023" dy="-3.9">Total Candidates · số người</tspan><tspan x="385.023" dy="16.9">Match bands · số hồ sơ theo nhóm</tspan></text>
+</g>
+<g class="node" data-id="Pipeline" data-label="Applications in progress · thẻ số
+Pipeline · bốn cột theo Stage type" data-shape="rectangle">
+  <rect x="528.55" y="159.7" width="234.61" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="645.86" y="186.6" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="645.86" dy="-3.9">Applications in progress · thẻ số</tspan><tspan x="645.86" dy="16.9">Pipeline · bốn cột theo Stage type</tspan></text>
+</g>
+<g class="node" data-id="Hover" data-label="Di chuột vào cột
+Xem số chi tiết, kể cả cột có 0 hồ sơ" data-shape="rectangle">
+  <rect x="525.587" y="238.5" width="240.54" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="645.856" y="265.4" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="645.856" dy="-3.9">Di chuột vào cột</tspan><tspan x="645.856" dy="16.9">Xem số chi tiết, kể cả cột có 0 hồ sơ</tspan></text>
+</g>
+</svg>
+</div>
+<figcaption><a href="#uc-01">UC-01</a> · <a href="#uc-02">UC-02</a> · <a href="#P-03">P-03</a> · <a href="#AC-01">AC-01</a> · <a href="#AC-02">AC-02</a> · <a href="#AC-03">AC-03</a> · <a href="#AC-04">AC-04</a> · <a href="#AC-06">AC-06</a><p>Tổng các thanh CV sources bằng Total CV. Bốn cột Pipeline là None, Allow schedule, Offer và Probation. Cộng bốn cột được số trên Applications in progress.</p></figcaption>
+<script class="mermaid-source" type="text/plain">
+flowchart TD
+  Scope(["Vị trí được xem và filter đã áp dụng"])
+  Scope --> Files["File CV nhận<br/>trong Date range"]
+  Scope --> New["Hồ sơ thêm<br/>trong Date range"]
+  Scope --> Active["Hồ sơ còn trong quy trình<br/>tại mốc xem số liệu"]
+  Files --> BySource["Total CV · thẻ số<br/>CV sources · thanh theo nguồn"]
+  New --> Candidates["Total Candidates · số người<br/>Match bands · số hồ sơ theo nhóm"]
+  Active --> Pipeline["Applications in progress · thẻ số<br/>Pipeline · bốn cột theo Stage type"]
+  Pipeline --> Hover["Di chuột vào cột<br/>Xem số chi tiết, kể cả cột có 0 hồ sơ"]
+</script>
+</figure>
+
+<h3 id="diagram-configuration">4.4. Chọn định dạng và nội dung báo cáo</h3>
+<p>Từ phạm vi đang xem, người dùng chọn định dạng và các phần số liệu, sau đó có thể xem trước hoặc tải.</p>
+<figure class="report-diagram">
+<div class="diagram-frame" role="group" aria-labelledby="diagram-configuration" tabindex="0">
+<svg class="diagram-graphic" id="diagram-configuration-graphic" role="img" aria-labelledby="diagram-configuration" aria-describedby="diagram-configuration-description" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 696.57 921.781" width="696.57" height="921.781" font-family="Be Vietnam Pro, system-ui, sans-serif" style="--diagram-min-width:627px">
+<desc id="diagram-configuration-description">Dùng filter đang áp dụng, chọn định dạng và phần số liệu, rồi chọn tải trực tiếp hoặc xem trước.</desc>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+
+<defs>
+  <marker id="diagram-configuration-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#5B6B63" stroke="#5B6B63" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-configuration-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="#5B6B63" stroke="#5B6B63" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<path class="edge" data-from="Start" data-to="Scope" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M263.13,54.9L263.13,80.9" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-configuration-arrowhead)" />
+<path class="edge" data-from="Scope" data-to="Edit" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M263.13,117.8L263.13,143.8" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-configuration-arrowhead)" />
+<path class="edge" data-from="Edit" data-to="Back" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Có" d="M240.28,258.04L240.28,304.61C240.28,351.19,240.28,444.33,222.78,490.91C205.29,537.48,170.3,537.48,152.8,547.2C135.3,556.91,135.3,576.35,135.3,586.06L135.3,595.78" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-configuration-arrowhead)" />
+<path class="edge" data-from="Edit" data-to="Options" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Dùng phạm vi này" d="M285.98,258.04L285.98,263.85C285.98,269.65,285.98,281.27,303.47,287.08C320.97,292.89,355.96,292.89,373.46,302.6C390.95,312.32,390.95,331.75,390.95,341.47L390.95,351.19" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-configuration-arrowhead)" />
+<path class="edge" data-from="Options" data-to="Valid" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M390.95,404.99L390.95,430.99" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-configuration-arrowhead)" />
+<path class="edge" data-from="Valid" data-to="Disabled" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Bỏ chọn hết" d="M366.87,551.4L366.87,570.1C366.87,588.79,366.87,626.19,353.77,644.88C340.66,663.58,314.46,663.58,301.35,673.3C288.25,683.01,288.25,702.45,288.25,712.16L288.25,721.88" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-configuration-arrowhead)" />
+<path class="edge" data-from="Valid" data-to="Action" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Có" d="M415.03,551.4L415.03,557.41C415.03,563.43,415.03,575.45,428.14,581.47C441.24,587.48,467.45,587.48,480.55,597.2C493.65,606.92,493.65,626.35,493.65,636.07L493.65,645.78" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-configuration-arrowhead)" />
+<path class="edge" data-from="Action" data-to="Preview" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Có" d="M471.67,755.7L471.67,761.36C471.67,767.03,471.67,778.35,459.86,784.02C448.06,789.68,424.45,789.68,412.65,799.56C400.84,809.45,400.84,829.21,400.84,839.1L400.84,848.98" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-configuration-arrowhead)" />
+<path class="edge" data-from="Action" data-to="Download" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Tải ngay" d="M515.64,755.7L515.64,761.7C515.64,767.69,515.64,779.69,527.44,785.68C539.24,791.68,562.85,791.68,574.66,801.23C586.46,810.78,586.46,829.88,586.46,839.43L586.46,848.98" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-configuration-arrowhead)" />
+<g class="edge-label" data-from="Edit" data-to="Back" data-label="Có">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="135.16" y="559.63" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Có</text>
+</g>
+<g class="edge-label" data-from="Edit" data-to="Options" data-label="Dùng phạm vi này">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="390.46" y="315.036" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Dùng phạm vi này</text>
+</g>
+<g class="edge-label" data-from="Valid" data-to="Disabled" data-label="Bỏ chọn hết">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="287.9" y="685.73" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Bỏ chọn hết</text>
+</g>
+<g class="edge-label" data-from="Valid" data-to="Action" data-label="Có">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="493.51" y="609.632" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Có</text>
+</g>
+<g class="edge-label" data-from="Action" data-to="Preview" data-label="Có">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="400.7" y="811.831" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Có</text>
+</g>
+<g class="edge-label" data-from="Action" data-to="Download" data-label="Tải ngay">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="586.28" y="813.831" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Tải ngay</text>
+</g>
+<g class="node" data-id="Start" data-label="Bấm Export report" data-shape="stadium">
+  <rect x="188.8" y="18" width="148.65" height="36.9" rx="18.45" ry="18.45" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="263.13" y="36.45" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Bấm Export report</text>
+</g>
+<g class="node" data-id="Scope" data-label="Hiện filter và vị trí đang áp dụng" data-shape="rectangle">
+  <rect x="143.6" y="80.9" width="239.056" height="36.9" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="263.13" y="99.35" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Hiện filter và vị trí đang áp dụng</text>
+</g>
+<g class="node" data-id="Edit" data-label="Đổi phạm vi?" data-shape="diamond">
+  <polygon points="263.13,143.8 331.67,212.34 263.13,280.886 194.58,212.34" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="263.13" y="212.34" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Đổi phạm vi?</text>
+</g>
+<g class="node" data-id="Back" data-label="Edit filters
+Về Overview, bấm Apply rồi mở lại" data-shape="rectangle">
+  <rect x="18" y="595.78" width="234.61" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="135.3" y="622.68" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="135.3" dy="-3.9">Edit filters</tspan><tspan x="135.3" dy="16.9">Về Overview, bấm Apply rồi mở lại</tspan></text>
+</g>
+<g class="node" data-id="Options" data-label="Chọn Format và Report sections
+Đặt Include details" data-shape="rectangle">
+  <rect x="276.61" y="351.19" width="228.68" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="390.95" y="378.086" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="390.95" dy="-3.9">Chọn Format và Report sections</tspan><tspan x="390.95" dy="16.9">Đặt Include details</tspan></text>
+</g>
+<g class="node" data-id="Valid" data-label="Đã chọn phần
+số liệu?" data-shape="diamond">
+  <polygon points="390.95,430.99 463.2,503.23 390.95,575.482 318.7,503.23" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="390.95" y="503.23" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="390.95" dy="-3.9">Đã chọn phần</tspan><tspan x="390.95" dy="16.9">số liệu?</tspan></text>
+</g>
+<g class="node" data-id="Disabled" data-label="Select at least one report section
+Khóa Preview và nút tải" data-shape="rectangle">
+  <rect x="172.8" y="721.88" width="230.9" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="288.25" y="748.78" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="288.25" dy="-3.9">Select at least one report section</tspan><tspan x="288.25" dy="16.9">Khóa Preview và nút tải</tspan></text>
+</g>
+<g class="node" data-id="Action" data-label="Xem trước?" data-shape="diamond">
+  <polygon points="493.65,645.78 559.6,711.73 493.65,777.68 427.7,711.73" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="493.65" y="711.73" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Xem trước?</text>
+</g>
+<g class="node" data-id="Preview" data-label="Preview · UC-03" data-shape="stadium">
+  <rect x="331.33" y="848.981" width="139.021" height="36.9" rx="18.45" ry="18.45" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="400.84" y="867.431" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Preview · UC-03</text>
+</g>
+<g class="node" data-id="Download" data-label="Download PDF hoặc
+Download Excel · UC-04" data-shape="stadium">
+  <rect x="494.35" y="848.981" width="184.22" height="53.8" rx="26.9" ry="26.9" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="586.46" y="875.881" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="586.46" dy="-3.9">Download PDF hoặc</tspan><tspan x="586.46" dy="16.9">Download Excel · UC-04</tspan></text>
+</g>
+</svg>
+</div>
+<figcaption><a href="#uc-03">UC-03</a> · <a href="#uc-04">UC-04</a> · <a href="#P-04">P-04</a> · <a href="#f-export-content">Năm phần số liệu</a> · <a href="#AC-13">AC-13</a> · <a href="#AC-26">AC-26</a><p>PDF được chọn mặc định. Include details mặc định tắt với PDF và bật với Excel.</p></figcaption>
+<script class="mermaid-source" type="text/plain">
+flowchart TD
+  Start(["Bấm Export report"]) --> Scope["Hiện filter và vị trí đang áp dụng"]
+  Scope --> Edit{"Đổi phạm vi?"}
+  Edit -->|Có| Back["Edit filters<br/>Về Overview, bấm Apply rồi mở lại"]
+  Edit -->|Dùng phạm vi này| Options["Chọn Format và Report sections<br/>Đặt Include details"]
+  Options --> Valid{"Đã chọn phần<br/>số liệu?"}
+  Valid -->|Bỏ chọn hết| Disabled["Select at least one report section<br/>Khóa Preview và nút tải"]
+  Valid -->|Có| Action{"Xem trước?"}
+  Action -->|Có| Preview(["Preview · UC-03"])
+  Action -->|Tải ngay| Download(["Download PDF hoặc<br/>Download Excel · UC-04"])
+</script>
+</figure>
+
+<h3 id="diagram-preview">4.5. Xem trước báo cáo</h3>
+<p>Khi bấm <span class="ui" lang="en">Preview</span>, hệ thống kiểm tra quyền, lấy dữ liệu và hiện từng trang PDF hoặc từng trang tính Excel.</p>
+<figure class="report-diagram">
+<div class="diagram-frame" role="group" aria-labelledby="diagram-preview" tabindex="0">
+<svg class="diagram-graphic" id="diagram-preview-graphic" role="img" aria-labelledby="diagram-preview" aria-describedby="diagram-preview-description" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 755.19 1112.642" width="755.19" height="1112.642" font-family="Be Vietnam Pro, system-ui, sans-serif" style="--diagram-min-width:640px">
+<desc id="diagram-preview-description">Kiểm tra quyền và chuẩn bị các phần đã chọn. Xem PDF theo trang hoặc Excel theo trang tính. Xử lý riêng lỗi tải dữ liệu và lỗi hiển thị.</desc>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+
+<defs>
+  <marker id="diagram-preview-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#5B6B63" stroke="#5B6B63" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-preview-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="#5B6B63" stroke="#5B6B63" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<path class="edge" data-from="Start" data-to="Rights" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M224.97,54.9L224.97,80.9" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-preview-arrowhead)" />
+<path class="edge" data-from="Rights" data-to="Stop" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Không" d="M202.86,191.43L202.86,249.75C202.86,308.07,202.86,424.71,187.71,483.02C172.56,541.34,142.26,541.34,127.11,551.06C111.96,560.78,111.96,580.21,111.96,589.93L111.96,599.64" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-preview-arrowhead)" />
+<path class="edge" data-from="Rights" data-to="Report" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Có" d="M247.07,191.43L247.07,197.12C247.07,202.8,247.07,214.17,262.22,219.86C277.37,225.54,307.67,225.54,322.82,235.26C337.97,244.97,337.97,264.41,337.97,274.12L337.97,283.84" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-preview-arrowhead)" />
+<path class="edge" data-from="Report" data-to="Load" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M337.97,337.64L337.97,363.64" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-preview-arrowhead)" />
+<path class="edge" data-from="Load" data-to="Retry" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Lỗi tải dữ liệu" d="M317.96,463.68L317.96,497.64C317.96,531.6,317.96,599.52,306.46,633.48C294.97,667.44,271.97,667.44,260.47,677.16C248.98,686.88,248.98,706.31,248.98,716.03L248.98,725.74" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-preview-arrowhead)" />
+<path class="edge" data-from="Load" data-to="Render" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Đọc được" d="M357.98,463.68L357.98,469.34C357.98,475.01,357.98,486.35,369.47,492.02C380.97,497.68,403.97,497.68,415.46,507.4C426.96,517.12,426.96,536.55,426.96,546.27L426.96,555.98" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-preview-arrowhead)" />
+<path class="edge" data-from="Render" data-to="Error" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Lỗi hiển thị" d="M402.88,676.4L402.88,695.92C402.88,715.44,402.88,754.49,390.89,774.02C378.9,793.54,354.91,793.54,342.92,803.26C330.93,812.98,330.93,832.41,330.93,842.13L330.93,851.84" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-preview-arrowhead)" />
+<path class="edge" data-from="Render" data-to="Format" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Thành công" d="M451.04,676.4L451.04,682.74C451.04,689.09,451.04,701.78,463.04,708.13C475.03,714.48,499.01,714.48,511,724.2C522.99,733.91,522.99,753.35,522.99,763.06L522.99,772.78" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-preview-arrowhead)" />
+<path class="edge" data-from="Format" data-to="Pdf" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="PDF" d="M500.52,885.16L500.52,890.91C500.52,896.66,500.52,908.15,485.4,913.9C470.28,919.64,440.04,919.64,424.92,929.36C409.81,939.08,409.81,958.51,409.81,968.23L409.81,977.94" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-preview-arrowhead)" />
+<path class="edge" data-from="Format" data-to="Excel" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Excel" d="M545.47,885.16L545.47,890.91C545.47,896.66,545.47,908.15,560.59,913.9C575.71,919.64,605.95,919.64,621.06,929.36C636.18,939.08,636.18,958.51,636.18,968.23L636.18,977.94" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-preview-arrowhead)" />
+<path class="edge" data-from="Pdf" data-to="Next" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M409.81,1031.74L409.81,1033.91C409.81,1036.08,409.81,1040.41,428.67,1042.58C447.54,1044.74,485.26,1044.74,504.13,1046.91C522.99,1049.08,522.99,1053.41,522.99,1055.58L522.99,1057.74" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-preview-arrowhead)" />
+<path class="edge" data-from="Excel" data-to="Next" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M636.18,1031.74L636.18,1033.91C636.18,1036.08,636.18,1040.41,617.32,1042.58C598.45,1044.74,560.72,1044.74,541.86,1046.91C522.99,1049.08,522.99,1053.41,522.99,1055.58L522.99,1057.74" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-preview-arrowhead)" />
+<g class="edge-label" data-from="Rights" data-to="Stop" data-label="Không">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="111.73" y="563.49" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Không</text>
+</g>
+<g class="edge-label" data-from="Rights" data-to="Report" data-label="Có">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="337.83" y="247.69" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Có</text>
+</g>
+<g class="edge-label" data-from="Load" data-to="Retry" data-label="Lỗi tải dữ liệu">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="248.799" y="689.59" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Lỗi tải dữ liệu</text>
+</g>
+<g class="edge-label" data-from="Load" data-to="Render" data-label="Đọc được">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="426.47" y="519.833" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Đọc được</text>
+</g>
+<g class="edge-label" data-from="Render" data-to="Error" data-label="Lỗi hiển thị">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="330.485" y="815.69" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Lỗi hiển thị</text>
+</g>
+<g class="edge-label" data-from="Render" data-to="Format" data-label="Thành công">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="522.53" y="736.629" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Thành công</text>
+</g>
+<g class="edge-label" data-from="Format" data-to="Pdf" data-label="PDF">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="409.32" y="941.792" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">PDF</text>
+</g>
+<g class="edge-label" data-from="Format" data-to="Excel" data-label="Excel">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="636.17" y="941.792" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Excel</text>
+</g>
+<g class="node" data-id="Start" data-label="Bấm Preview" data-shape="stadium">
+  <rect x="165.83" y="18" width="118.27" height="36.9" rx="18.45" ry="18.45" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="224.97" y="36.45" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Bấm Preview</text>
+</g>
+<g class="node" data-id="Rights" data-label="Còn quyền
+xem vị trí?" data-shape="diamond">
+  <polygon points="224.97,80.9 291.29,147.22 224.97,213.54 158.65,147.22" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="224.97" y="147.22" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="224.97" dy="-3.9">Còn quyền</tspan><tspan x="224.97" dy="16.9">xem vị trí?</tspan></text>
+</g>
+<g class="node" data-id="Stop" data-label="Dừng và yêu cầu áp dụng
+filter trong quyền xem" data-shape="rectangle">
+  <rect x="18" y="599.64" width="187.927" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="111.96" y="626.54" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="111.96" dy="-3.9">Dừng và yêu cầu áp dụng</tspan><tspan x="111.96" dy="16.9">filter trong quyền xem</tspan></text>
+</g>
+<g class="node" data-id="Report" data-label="Chuẩn bị Report information,
+bảng số liệu và chi tiết đã chọn" data-shape="rectangle">
+  <rect x="229.927" y="283.84" width="216.085" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="337.97" y="310.74" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="337.97" dy="-3.9">Chuẩn bị Report information,</tspan><tspan x="337.97" dy="16.9">bảng số liệu và chi tiết đã chọn</tspan></text>
+</g>
+<g class="node" data-id="Load" data-label="Đọc được
+dữ liệu?" data-shape="diamond">
+  <polygon points="337.97,363.64 397.991,423.66 337.97,483.683 277.948,423.66" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="337.97" y="423.66" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="337.97" dy="-3.9">Đọc được</tspan><tspan x="337.97" dy="16.9">dữ liệu?</tspan></text>
+</g>
+<g class="node" data-id="Retry" data-label="Giữ lựa chọn, khóa tải
+Bấm Retry để đọc lại" data-shape="rectangle">
+  <rect x="167.24" y="725.74" width="163.474" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="248.977" y="752.64" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="248.977" dy="-3.9">Giữ lựa chọn, khóa tải</tspan><tspan x="248.977" dy="16.9">Bấm Retry để đọc lại</tspan></text>
+</g>
+<g class="node" data-id="Render" data-label="Hiển thị được
+Preview?" data-shape="diamond">
+  <polygon points="426.962,555.983 499.21,628.231 426.962,700.479 354.714,628.231" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="426.962" y="628.231" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="426.962" dy="-3.9">Hiển thị được</tspan><tspan x="426.962" dy="16.9">Preview?</tspan></text>
+</g>
+<g class="node" data-id="Error" data-label="Could not generate preview
+Retry hoặc tải trực tiếp" data-shape="rectangle">
+  <rect x="230.3" y="851.84" width="201.265" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="330.93" y="878.74" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="330.93" dy="-3.9">Could not generate preview</tspan><tspan x="330.93" dy="16.9">Retry hoặc tải trực tiếp</tspan></text>
+</g>
+<g class="node" data-id="Format" data-label="Định dạng?" data-shape="diamond">
+  <polygon points="522.994,772.779 590.43,840.21 522.994,907.642 455.56,840.21" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="522.994" y="840.21" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Định dạng?</text>
+</g>
+<g class="node" data-id="Pdf" data-label="Xem từng trang PDF
+Có Appendix khi xuất chi tiết" data-shape="rectangle">
+  <rect x="308.43" y="977.942" width="202.75" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="409.81" y="1004.842" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="409.81" dy="-3.9">Xem từng trang PDF</tspan><tspan x="409.81" dy="16.9">Có Appendix khi xuất chi tiết</tspan></text>
+</g>
+<g class="node" data-id="Excel" data-label="Xem từng trang tính
+Tổng hợp và chi tiết đã chọn" data-shape="rectangle">
+  <rect x="535.18" y="977.942" width="202.006" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="636.18" y="1004.842" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="636.18" dy="-3.9">Xem từng trang tính</tspan><tspan x="636.18" dy="16.9">Tổng hợp và chi tiết đã chọn</tspan></text>
+</g>
+<g class="node" data-id="Next" data-label="Kiểm tra rồi chuyển sang tải báo cáo" data-shape="stadium">
+  <rect x="397.91" y="1057.742" width="250.17" height="36.9" rx="18.45" ry="18.45" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="522.99" y="1076.192" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Kiểm tra rồi chuyển sang tải báo cáo</text>
+</g>
+</svg>
+</div>
+<figcaption><a href="#uc-03">UC-03</a> · <a href="#f-export-state">Các trạng thái khi xuất</a> · <a href="#AC-15">AC-15</a> · <a href="#AC-16">AC-16</a> · <a href="#AC-17">AC-17</a> · <a href="#AC-28">AC-28</a> · <a href="#AC-29">AC-29</a><p>Nhóm không có bản ghi hiện No data for the selected filters. Chỉ số thiếu dữ liệu hiện Insufficient data. Khi đổi lựa chọn, bản xem trước cũ được ẩn.</p></figcaption>
+<script class="mermaid-source" type="text/plain">
+flowchart TD
+  Start(["Bấm Preview"]) --> Rights{"Còn quyền<br/>xem vị trí?"}
+  Rights -->|Không| Stop["Dừng và yêu cầu áp dụng<br/>filter trong quyền xem"]
+  Rights -->|Có| Report["Chuẩn bị Report information,<br/>bảng số liệu và chi tiết đã chọn"]
+  Report --> Load{"Đọc được<br/>dữ liệu?"}
+  Load -->|Lỗi tải dữ liệu| Retry["Giữ lựa chọn, khóa tải<br/>Bấm Retry để đọc lại"]
+  Load -->|Đọc được| Render{"Hiển thị được<br/>Preview?"}
+  Render -->|Lỗi hiển thị| Error["Could not generate preview<br/>Retry hoặc tải trực tiếp"]
+  Render -->|Thành công| Format{"Định dạng?"}
+  Format -->|PDF| Pdf["Xem từng trang PDF<br/>Có Appendix khi xuất chi tiết"]
+  Format -->|Excel| Excel["Xem từng trang tính<br/>Tổng hợp và chi tiết đã chọn"]
+  Pdf --> Next(["Kiểm tra rồi chuyển sang tải báo cáo"])
+  Excel --> Next
+</script>
+</figure>
+
+<h3 id="diagram-download">4.6. Tạo và tải file PDF hoặc Excel</h3>
+<p>Hệ thống kiểm tra lại quyền, tạo file theo định dạng đã chọn và hiện <span class="ui" lang="en">Download file</span> khi file sẵn sàng.</p>
+<figure class="report-diagram">
+<div class="diagram-frame" role="group" aria-labelledby="diagram-download" tabindex="0">
+<svg class="diagram-graphic" id="diagram-download-graphic" role="img" aria-labelledby="diagram-download" aria-describedby="diagram-download-description" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 582.39 1037.43" width="582.39" height="1037.43" font-family="Be Vietnam Pro, system-ui, sans-serif" style="--diagram-min-width:524px">
+<desc id="diagram-download-description">Tải trực tiếp hoặc tải sau Preview đều kiểm tra lại quyền, tạo đúng định dạng và mở Download file khi hoàn tất.</desc>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+
+<defs>
+  <marker id="diagram-download-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#5B6B63" stroke="#5B6B63" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-download-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="#5B6B63" stroke="#5B6B63" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<path class="edge" data-from="Start" data-to="Rights" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M240.71,54.9L240.71,80.9" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-download-arrowhead)" />
+<path class="edge" data-from="Rights" data-to="Stop" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Không" d="M218.61,191.43L218.61,226.41C218.61,261.39,218.61,331.35,202.56,366.32C186.52,401.3,154.43,401.3,138.38,411.02C122.34,420.74,122.34,440.17,122.34,449.89L122.34,459.6" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-download-arrowhead)" />
+<path class="edge" data-from="Rights" data-to="Prepare" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Có" d="M262.82,191.43L262.82,197.12C262.82,202.8,262.82,214.17,278.86,219.86C294.91,225.54,327,225.54,343.04,235.26C359.09,244.97,359.09,264.41,359.09,274.12L359.09,283.84" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-download-arrowhead)" />
+<path class="edge" data-from="Prepare" data-to="Format" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M359.09,337.64L359.09,363.64" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-download-arrowhead)" />
+<path class="edge" data-from="Format" data-to="Pdf" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="PDF" d="M336.61,476.03L336.61,481.77C336.61,487.52,336.61,499.01,321.99,504.76C307.36,510.5,278.11,510.5,263.49,520.22C248.86,529.94,248.86,549.37,248.86,559.09L248.86,568.8" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-download-arrowhead)" />
+<path class="edge" data-from="Format" data-to="Excel" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Excel" d="M381.57,476.03L381.57,481.77C381.57,487.52,381.57,499.01,396.19,504.76C410.81,510.5,440.06,510.5,454.69,520.22C469.31,529.94,469.31,549.37,469.31,559.09L469.31,568.8" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-download-arrowhead)" />
+<path class="edge" data-from="Pdf" data-to="Status" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M248.86,622.6L248.86,624.77C248.86,626.94,248.86,631.27,267.23,633.44C285.61,635.6,322.35,635.6,340.72,637.77C359.09,639.94,359.09,644.27,359.09,646.44L359.09,648.6" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-download-arrowhead)" />
+<path class="edge" data-from="Excel" data-to="Status" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M469.31,622.6L469.31,624.77C469.31,626.94,469.31,631.27,450.94,633.44C432.57,635.6,395.83,635.6,377.46,637.77C359.09,639.94,359.09,644.27,359.09,646.44L359.09,648.6" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-download-arrowhead)" />
+<path class="edge" data-from="Status" data-to="Ready" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Có" d="M336.12,763.46L336.12,769.29C336.12,775.12,336.12,786.77,323.43,792.6C310.74,798.43,285.36,798.43,272.67,808.15C259.98,817.86,259.98,837.3,259.98,847.01L259.98,856.73" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-download-arrowhead)" />
+<path class="edge" data-from="Ready" data-to="Save" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M259.98,893.63L259.98,911.18" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-download-arrowhead)" />
+<path class="edge" data-from="Save" data-to="Close" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M259.98,948.08L259.98,982.53" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-download-arrowhead)" />
+<path class="edge" data-from="Status" data-to="Retry" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Không" d="M382.06,763.46L382.06,776.95C382.06,790.45,382.06,817.44,394.75,830.93C407.44,844.43,432.82,844.43,445.51,855.56C458.2,866.68,458.2,888.93,458.2,900.06L458.2,911.18" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-download-arrowhead)" />
+<g class="edge-label" data-from="Rights" data-to="Stop" data-label="Không">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="122.11" y="423.453" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Không</text>
+</g>
+<g class="edge-label" data-from="Rights" data-to="Prepare" data-label="Có">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="358.95" y="247.69" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Có</text>
+</g>
+<g class="edge-label" data-from="Format" data-to="Pdf" data-label="PDF">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="248.38" y="532.653" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">PDF</text>
+</g>
+<g class="edge-label" data-from="Format" data-to="Excel" data-label="Excel">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="469.3" y="532.653" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Excel</text>
+</g>
+<g class="edge-label" data-from="Status" data-to="Ready" data-label="Có">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="259.84" y="820.58" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Có</text>
+</g>
+<g class="edge-label" data-from="Status" data-to="Retry" data-label="Không">
+  <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="457.97" y="866.58" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Không</text>
+</g>
+<g class="node" data-id="Start" data-label="Bấm Download PDF hoặc Download Excel" data-shape="stadium">
+  <rect x="98.58" y="18" width="284.26" height="36.9" rx="18.45" ry="18.45" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="240.71" y="36.45" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Bấm Download PDF hoặc Download Excel</text>
+</g>
+<g class="node" data-id="Rights" data-label="Còn quyền
+xem vị trí?" data-shape="diamond">
+  <polygon points="240.71,80.9 307.03,147.22 240.71,213.54 174.39,147.22" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="240.71" y="147.22" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="240.71" dy="-3.9">Còn quyền</tspan><tspan x="240.71" dy="16.9">xem vị trí?</tspan></text>
+</g>
+<g class="node" data-id="Stop" data-label="Dừng tải · áp dụng lại phạm vi" data-shape="rectangle">
+  <rect x="18" y="459.6" width="208.67" height="36.9" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="122.34" y="478.05" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Dừng tải · áp dụng lại phạm vi</text>
+</g>
+<g class="node" data-id="Prepare" data-label="Hiện Exporting…
+Chuẩn bị số liệu theo lựa chọn" data-shape="rectangle">
+  <rect x="250.67" y="283.84" width="216.826" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="359.09" y="310.74" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="359.09" dy="-3.9">Hiện Exporting…</tspan><tspan x="359.09" dy="16.9">Chuẩn bị số liệu theo lựa chọn</tspan></text>
+</g>
+<g class="node" data-id="Format" data-label="Định dạng?" data-shape="diamond">
+  <polygon points="359.09,363.64 426.52,431.07 359.09,498.5 291.66,431.07" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="359.09" y="431.07" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Định dạng?</text>
+</g>
+<g class="node" data-id="Pdf" data-label="Tạo PDF theo trang
+Có Appendix khi xuất chi tiết" data-shape="rectangle">
+  <rect x="147.49" y="568.803" width="202.75" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="248.86" y="595.703" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="248.86" dy="-3.9">Tạo PDF theo trang</tspan><tspan x="248.86" dy="16.9">Có Appendix khi xuất chi tiết</tspan></text>
+</g>
+<g class="node" data-id="Excel" data-label="Tạo Excel theo trang tính
+Giữ kiểu số và ngày" data-shape="rectangle">
+  <rect x="374.24" y="568.803" width="190.15" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="469.31" y="595.703" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="469.31" dy="-3.9">Tạo Excel theo trang tính</tspan><tspan x="469.31" dy="16.9">Giữ kiểu số và ngày</tspan></text>
+</g>
+<g class="node" data-id="Status" data-label="Tạo file
+thành công?" data-shape="diamond">
+  <polygon points="359.09,648.603 428,717.52 359.09,786.43 290.17,717.52" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="359.09" y="717.52" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="359.09" dy="-3.9">Tạo file</tspan><tspan x="359.09" dy="16.9">thành công?</tspan></text>
+</g>
+<g class="node" data-id="Ready" data-label="Hiện Download file" data-shape="rectangle">
+  <rect x="186.39" y="856.73" width="147.17" height="36.9" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="259.98" y="875.18" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Hiện Download file</text>
+</g>
+<g class="node" data-id="Save" data-label="Bấm Download file" data-shape="rectangle">
+  <rect x="187.13" y="911.18" width="145.69" height="36.9" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="259.98" y="929.63" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Bấm Download file</text>
+</g>
+<g class="node" data-id="Close" data-label="Bấm Close để về Overview" data-shape="stadium">
+  <rect x="161.94" y="982.53" width="196.078" height="36.9" rx="18.45" ry="18.45" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="259.98" y="1000.98" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Bấm Close để về Overview</text>
+</g>
+<g class="node" data-id="Retry" data-label="Báo lỗi theo định dạng
+Giữ lựa chọn, cho bấm Retry" data-shape="rectangle">
+  <rect x="357.56" y="911.18" width="201.265" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
+  <text x="458.2" y="938.08" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="458.2" dy="-3.9">Báo lỗi theo định dạng</tspan><tspan x="458.2" dy="16.9">Giữ lựa chọn, cho bấm Retry</tspan></text>
+</g>
+</svg>
+</div>
+<figcaption><a href="#uc-04">UC-04</a> · <a href="#AC-18">AC-18</a> · <a href="#AC-19">AC-19</a> · <a href="#AC-23">AC-23</a> · <a href="#AC-30">AC-30</a> · <a href="#AC-31">AC-31</a><p>Khi tải theo đúng lựa chọn đã xem trước, file khớp nội dung đã xem. Retry quay lại bước kiểm tra quyền rồi tạo lại file.</p></figcaption>
+<script class="mermaid-source" type="text/plain">
+flowchart TD
+  Start(["Bấm Download PDF hoặc Download Excel"]) --> Rights{"Còn quyền<br/>xem vị trí?"}
+  Rights -->|Không| Stop["Dừng tải · áp dụng lại phạm vi"]
+  Rights -->|Có| Prepare["Hiện Exporting…<br/>Chuẩn bị số liệu theo lựa chọn"]
+  Prepare --> Format{"Định dạng?"}
+  Format -->|PDF| Pdf["Tạo PDF theo trang<br/>Có Appendix khi xuất chi tiết"]
+  Format -->|Excel| Excel["Tạo Excel theo trang tính<br/>Giữ kiểu số và ngày"]
+  Pdf --> Status{"Tạo file<br/>thành công?"}
+  Excel --> Status
+  Status -->|Có| Ready["Hiện Download file"]
+  Ready --> Save["Bấm Download file"]
+  Save --> Close(["Bấm Close để về Overview"])
+  Status -->|Không| Retry["Báo lỗi theo định dạng<br/>Giữ lựa chọn, cho bấm Retry"]
+</script>
+</figure>
 </section>
 </doc-page>
 <script src="doc-page.js"></script>
