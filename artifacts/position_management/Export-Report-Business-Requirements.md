@@ -474,7 +474,7 @@ Các công thức dưới đây chỉ áp dụng khi đơn vị đếm, nhóm h�
 | M08 | Qua phỏng vấn | Số application đạt vòng/nhóm vòng đã chọn | Không suy từ việc hiện ở vòng sau nếu thiếu bằng chứng |
 | M09 | Nhận offer | Số application có offer đã được gửi/phát hành | Khác số đang ở stage Offer |
 | M10 | Chấp nhận/từ chối/chờ offer | Số application theo kết quả offer và ngày ghi nhận | Hết hạn/rút lại cần quy tắc riêng |
-| M11 | Tỷ lệ đạt AI | Hồ sơ đạt ngưỡng / hồ sơ chấm thành công trong cùng nhóm | Kèm độ bao phủ đã chấm; ngưỡng chưa chốt |
+| M11 | Tỷ lệ đạt AI | Hồ sơ có điểm AI của CV đạt ngưỡng / hồ sơ có CV được AI chấm thành công trong cùng nhóm | Kèm độ bao phủ đã chấm; ngưỡng chưa chốt |
 | M12 | Tỷ lệ đạt vòng | Application đạt / application có kết luận đạt hoặc không đạt tại vòng đó | Hiển thị rút lui/chờ riêng; quy tắc mẫu số cần phê duyệt |
 | M13 | Tỷ lệ chấp nhận offer | Application chấp nhận / application có offer hợp lệ đã gửi trong cùng nhóm | Phân rã từ chối/chờ/trạng thái khác; ghi ngày chốt |
 | M14 | Thời gian xử lý | Khoảng từ mốc bắt đầu đến mốc kết thúc cụ thể | Đề xuất trung vị, kèm số mẫu và dữ liệu thiếu |
