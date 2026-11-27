@@ -45,7 +45,7 @@ Không đặt mục tiêu định lượng về thời gian tiết kiệm hoặc
 - Khoảng thời gian tùy chọn, theo tháng/quý/năm; so sánh giữa các kỳ.
 - Đầu vào CV, kết quả tuyển, chất lượng ứng viên, hiệu quả xử lý.
 - Danh sách chi tiết làm căn cứ cho các chỉ số.
-- Xuất PDF và Excel.
+- Xuất PDF.
 - Phân quyền đối với lựa chọn, số liệu, chi tiết và file xuất.
 
 ### 2.2. Ngoài phạm vi tài liệu
@@ -77,7 +77,7 @@ Yêu cầu “recruiter được xem job được phân quyền” chưa giải 
 | UC-04 | Đánh giá chất lượng ứng viên | Mức phù hợp, kết quả chuyên môn, tỷ lệ và lý do không đạt |
 | UC-05 | Theo dõi hiệu quả xử lý | Thời gian tiếp nhận/xử lý và hồ sơ đang chờ |
 | UC-06 | So sánh và xem xu hướng | Khác biệt giữa kỳ, recruiter, position và diễn biến chỉ số |
-| UC-07 | Export báo cáo | PDF để trình bày, Excel để phân tích |
+| UC-07 | Export báo cáo | Xuất báo cáo PDF |
 | UC-08 | Phân quyền báo cáo | Phạm vi sử dụng và dữ liệu được phép xem/xuất |
 
 Tám use case là toàn bộ phạm vi đặc tả, chưa thể hiện cam kết thứ tự triển khai hoặc phạm vi của một phiên bản phát hành.
@@ -380,11 +380,10 @@ Các ngày đầu/cuối kỳ và múi giờ phải hiển thị rõ. Đề xu�
 **Mục tiêu:** Tạo file dùng được cho trình bày và phân tích, nhất quán với số liệu đã xem.  
 **Tác nhân:** HR Manager, Recruiter theo quyền.  
 **Kích hoạt:** Người dùng chọn xuất sau khi xác nhận phạm vi/nội dung.  
-**Tiền điều kiện:** Có phạm vi hợp lệ, định dạng được chọn và quyền xem/xuất dữ liệu tương ứng.
+**Tiền điều kiện:** Có phạm vi hợp lệ và quyền xem/xuất dữ liệu tương ứng.
 
 **Lựa chọn xuất**
 
-- PDF hoặc Excel.
 - Các phần: tổng quan, đầu vào, kết quả tuyển, chất lượng, thời gian, so sánh, chi tiết.
 - Thông tin định nghĩa/phạm vi luôn có; danh sách chi tiết là lựa chọn.
 - Trường nhạy cảm chỉ có khi được cho phép và có mục đích sử dụng được thống nhất.
@@ -392,7 +391,7 @@ Các ngày đầu/cuối kỳ và múi giờ phải hiển thị rõ. Đề xu�
 **Luồng chính**
 
 1. Người dùng kiểm tra phạm vi, số đối tượng và nội dung sẽ xuất.
-2. Chọn định dạng và có/không kèm chi tiết.
+2. Chọn nội dung báo cáo và quyết định có kèm chi tiết hay không.
 3. Xác nhận xuất; hệ thống thể hiện đang tạo báo cáo.
 4. File sẵn sàng để tải; thông báo kết quả rõ ràng.
 5. File chứa thời điểm chốt và các định nghĩa cần để người nhận đọc độc lập.
@@ -407,11 +406,9 @@ Các ngày đầu/cuối kỳ và múi giờ phải hiển thị rõ. Đề xu�
 
 **Đầu ra PDF:** tiêu đề, phạm vi, tóm tắt, các bảng/biểu đồ được chọn, định nghĩa và phụ lục chi tiết tùy chọn. Có phân trang, tiêu đề bảng rõ, tiếng Việt đọc được.
 
-**Đầu ra Excel:** các phần/sheet tương ứng nội dung được chọn; số và ngày có thể dùng để lọc/tính tiếp; định nghĩa, đơn vị và phạm vi không bị mất.
-
 **Tiêu chí nghiệm thu**
 
-- AC-07.1: Cùng cấu hình và ngày chốt cho cùng số liệu giữa bản xem trước, PDF và Excel.
+- AC-07.1: Cùng cấu hình và ngày chốt cho cùng số liệu giữa bản xem trước và PDF tải về.
 - AC-07.2: File chi tiết không bị giới hạn theo phân trang trên màn hình.
 - AC-07.3: File đọc được độc lập, có phạm vi, ngày chốt, đơn vị và cách tính chính.
 - AC-07.4: Nội dung bị hạn chế không xuất hiện trong tổng hợp, chi tiết, ghi chú hoặc file.
@@ -432,7 +429,7 @@ Các ngày đầu/cuối kỳ và múi giờ phải hiển thị rõ. Đề xu�
 | Xem số liệu tổng hợp | Toàn bộ phạm vi | Tổng hợp từ các job được phân quyền |
 | Xem application/ứng viên | Trong phạm vi quản lý | Hồ sơ thuộc job được phân quyền, theo quyền dữ liệu |
 | So sánh recruiter | Trong toàn bộ phạm vi | Phạm vi cá nhân/đồng nghiệp cần xác nhận |
-| Xuất PDF/Excel | Nội dung được phép | Nội dung trong phạm vi job và trường dữ liệu được phép |
+| Xuất PDF | Nội dung được phép | Nội dung trong phạm vi job và trường dữ liệu được phép |
 | Xem thông tin nhạy cảm | Theo quyền dữ liệu được phê duyệt | Theo quyền dữ liệu được phê duyệt |
 
 **Luồng chính**
@@ -534,7 +531,7 @@ Không xuất mặc định thông tin liên hệ, lương, toàn bộ CV hoặc
 3. Chọn nội dung và cách so sánh — UC-02 đến UC-06.
 4. Xem trước, đọc định nghĩa và đối chiếu số liệu.
 5. Điều chỉnh phạm vi/nội dung nếu cần.
-6. Chọn PDF/Excel và phạm vi chi tiết — UC-07.
+6. Chọn nội dung PDF và phạm vi chi tiết — UC-07.
 7. Kiểm tra lại quyền, tạo và tải báo cáo — UC-08.
 
 Luồng này là đề xuất trải nghiệm nghiệp vụ, không quy định số màn hình hoặc kiểu hộp thoại. Danh sách/số liệu chi tiết là phần hỗ trợ xuyên suốt, không bổ sung thành use case thứ chín.
@@ -551,7 +548,7 @@ Luồng này là đề xuất trải nghiệm nghiệp vụ, không quy định 
 | UC-04 | AI matching, ghi chú, phiếu đánh giá và kết quả vòng | Thang chuyên môn thống nhất và tỷ lệ có thể so sánh |
 | UC-05 | Thời gian ghi nhận, ngày trong stage, SLA và lịch | Mốc nhận bên ngoài, thời gian xử lý theo trách nhiệm và dữ liệu lịch sử đầy đủ |
 | UC-06 | Dữ liệu position và lịch sử nền | Báo cáo xu hướng và đối chiếu tương đồng giữa recruiter/position |
-| UC-07 | Có phần tạo PDF cho một position | Nút export trong luồng đã xem còn bị ẩn; chưa có cấu hình performance và Excel |
+| UC-07 | Có phần tạo PDF cho một position | Nút export trong luồng đã xem còn bị ẩn; chưa có cấu hình performance |
 | UC-08 | Quyền job/candidate/lương | Vai trò HR Manager và quyền xem performance đồng nghiệp cần xác nhận |
 
 Căn cứ nội bộ: `lib/position/get-position-report.ts`, `lib/position/render-position-report-pdf.ts`, `lib/position/cv-upload-history.ts`, `lib/db/upload-history.ts`, `lib/db/campaign-applied.ts`, `lib/db/candidate-stage-history.ts`, `lib/position/list-position-candidates.ts`, `lib/authz/can.ts` và các luồng offer/evaluation liên quan. Đây là dẫn chiếu hiện trạng, không phải chỉ dẫn implementation.
@@ -582,7 +579,7 @@ Các câu hỏi này là việc cần quyết định, không được coi là �
 ### 11.1. Trước khi phê duyệt yêu cầu chi tiết
 
 - HR Manager duyệt định nghĩa, công thức, ghi nhận đóng góp và phạm vi quyền.
-- Review một mẫu PDF và một mẫu bảng Excel có dữ liệu minh họa theo đủ 8 use case.
+- Review một mẫu PDF có dữ liệu minh họa theo đủ 8 use case.
 - Kiểm tra dữ liệu thực tế đại diện để xác nhận các mốc và trường cần thiết có được ghi nhận.
 - Mỗi khoảng trống dữ liệu có quyết định rõ: bổ sung nghiệp vụ ghi nhận, loại chỉ số hoặc công bố giới hạn; không tự điền bằng giả định.
 
@@ -601,7 +598,7 @@ Các câu hỏi này là việc cần quyết định, không được coi là �
 | Có ngày bắt đầu dự kiến, chưa xác nhận nhận việc | Không kết luận đã nhận việc |
 | Không có dữ liệu hoặc mẫu số bằng 0 | Rỗng và không áp dụng được ghi rõ |
 | Quyền job bị thu hồi hoặc candidate ở nhiều job | Không lộ dữ liệu ngoài quyền |
-| PDF và Excel cùng ngày chốt | Tổng và chi tiết đối chiếu khớp |
+| Bản xem trước và PDF tải về cùng ngày chốt | Tổng và chi tiết đối chiếu khớp |
 | Kỳ chưa hoàn tất, nhiều pipeline hoặc đổi tiêu chí | So sánh có bối cảnh và giới hạn đúng |
 
 ### 11.3. Điều kiện đạt mục tiêu tính năng
