@@ -500,6 +500,7 @@ export function JobsPage({ embedded = false }: { embedded?: boolean } = {}) {
     </>;
     body = <>
       <JobsList user={user} pool={pool} go={(id, tab, cand) => { go(id as number | "pool", tab ?? undefined); if (cand != null) setDrawer(cand, id === "pool" ? "pool" : uuidMap.current.get(id as number) ?? seg); }}
+      onToast={(title, body, icon) => say(title, body, undefined, icon)}
       onCreate={() => setDlg({ k: "create" })} onUpload={(id) => legacyBlocked(id === "pool" ? undefined : visible.find((x) => x.id === id)) || setDlg({ k: "upload", dest: id as number | "pool" })} onCloseJob={(j) => legacyBlocked(j) || setDlg({ k: "close", job: j })} onRetry={(j) => void retryJd(j)} onHold={(j) => legacyBlocked(j) || setDlg({ k: "reason", job: j, to: "hold" })} onReopen={(j) => legacyBlocked(j) || setDlg({ k: "reason", job: j, to: "reopen" })} jobs={visible} chapters={chInfo?.chapters.map((c) => c.name)} />
     </>;
   } else {

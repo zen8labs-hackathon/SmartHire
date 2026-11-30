@@ -3,6 +3,7 @@
 import * as React from "react";
 import { type Job, type JobStatus, type Role } from "./data";
 import { AIBadge, Badge, Banner, Button, FileStatus, Icon, Input, JobRow, Menu, Select, Table, Tabs, type Column, type MenuItem } from "./ext";
+import { PositionsOverviewTab } from "./positions-overview";
 
 export type JobId = number | "pool";
 export type Go = (id: JobId | null, tab?: string | null, cand?: number | null) => void;
@@ -82,8 +83,8 @@ function RowMenu({ j, user, go, onClose, onHold, onReopen }: { j: Job; user: Rol
   );
 }
 
-export function JobsList({ user, go, onCreate, onUpload, onCloseJob, onRetry, onHold, onReopen, chapters, jobs, pool }: {
-  user: Role; go: Go; onCreate: () => void; onUpload: (id: JobId) => void; onCloseJob: (j: Job) => void; onRetry?: (j: Job) => void; onHold?: (j: Job) => void; onReopen?: (j: Job) => void; chapters?: string[]; jobs: Job[]; pool?: { candidates: number; attention: number } | null;
+export function JobsList({ user, go, onCreate, onUpload, onCloseJob, onRetry, onHold, onReopen, onToast, chapters, jobs, pool }: {
+  user: Role; go: Go; onCreate: () => void; onUpload: (id: JobId) => void; onCloseJob: (j: Job) => void; onRetry?: (j: Job) => void; onHold?: (j: Job) => void; onReopen?: (j: Job) => void; onToast?: (title: string, body?: string, icon?: string) => void; chapters?: string[]; jobs: Job[]; pool?: { candidates: number; attention: number } | null;
 }) {
   const [tab, setTab] = React.useState("Open");
   const [q, setQ] = React.useState("");
@@ -146,36 +147,42 @@ export function JobsList({ user, go, onCreate, onUpload, onCloseJob, onRetry, on
 
   return (
     <div style={{ padding: "0 0 32px", display: "flex", flexDirection: "column", gap: 12 }}>
-      <Tabs value={tab} onChange={setTab} tabs={(["Open", "Draft", "On hold", "Closed"] as const).map((s) => ({ id: s, label: s, count: count(s) })).concat([{ id: "All", label: "All", count: all.length }] as never[])} />
-      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-        <Input icon="search" size="sm" placeholder="Search by title or #ID" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 260 }} />
-        <Select size="sm" aria-label="Type" value={type} onChange={(e) => setType(e.target.value)} options={["All types", "Full-time", "Internship"]} style={{ width: 150 }} />
-        {user.allJobs && <Select size="sm" aria-label="Chapter" value={chap} onChange={(e) => setChap(e.target.value)} options={["All chapters", ...(chapters ?? [...new Set(all.map((j) => j.chapter))])]} style={{ width: 160 }} />}
-        <span style={{ display: "inline-flex", gap: 6, alignItems: "center", fontSize: 12, color: "var(--muted)" }}>
-          Start date
-          <Input size="sm" type="date" aria-label="Start date from" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} style={{ width: 140 }} />
-          –
-          <Input size="sm" type="date" aria-label="Start date to" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} style={{ width: 140 }} />
-        </span>
-        <span style={{ flex: 1 }} />
-        <span style={{ fontSize: 12, color: "var(--muted)" }}>Sorted by {sort.key === "start" ? "start date" : "deadline"} ({sort.dir === "asc" ? "earliest first" : "latest first"})</span>
-        <Tabs variant="segmented" value={layout} onChange={setLayout} tabs={[{ id: "table", label: "Table" }, { id: "cards", label: "Cards" }]} />
-      </div>
-      {scope && <Banner tone="neutral" icon={user.chapter ? "users" : "lock"}>{scope}</Banner>}
-      {rows.length ? (
-        layout === "cards" ? (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(320px,1fr))", gap: 12 }}>
-            {sorted.map((j) => <JobRow key={j.id} job={j} onOpen={() => openJob(j)} onAttention={() => go(j.id, "attention")} />)}
-          </div>
-        ) : (
-          <Table columns={cols} rows={sorted} sort={sort} onSort={(key) => setSort((s) => ({ key, dir: s.key === key && s.dir === "asc" ? "desc" : "asc" }))} onRowClick={openJob} />
-        )
+      <Tabs value={tab} onChange={setTab} tabs={(["Open", "Draft", "On hold", "Closed"] as const).map((s) => ({ id: s, label: s, count: count(s) })).concat([{ id: "All", label: "All", count: all.length }, { id: "Overview", label: "Overview" }] as never[])} />
+      {tab === "Overview" ? (
+        <PositionsOverviewTab user={user} onToast={onToast} />
       ) : (
-        <div className="jb-empty">
-          <Icon name="briefcase" size={20} />
-          <b>No {tab === "All" ? "" : tab.toLowerCase() + " "}positions{q ? ' match "' + q + '"' : ""}</b>
-          {user.canCreate && <Button size="sm" icon="plus" onClick={onCreate}>Open new position</Button>}
-        </div>
+        <>
+          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+            <Input icon="search" size="sm" placeholder="Search by title or #ID" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 260 }} />
+            <Select size="sm" aria-label="Type" value={type} onChange={(e) => setType(e.target.value)} options={["All types", "Full-time", "Internship"]} style={{ width: 150 }} />
+            {user.allJobs && <Select size="sm" aria-label="Chapter" value={chap} onChange={(e) => setChap(e.target.value)} options={["All chapters", ...(chapters ?? [...new Set(all.map((j) => j.chapter))])]} style={{ width: 160 }} />}
+            <span style={{ display: "inline-flex", gap: 6, alignItems: "center", fontSize: 12, color: "var(--muted)" }}>
+              Start date
+              <Input size="sm" type="date" aria-label="Start date from" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} style={{ width: 140 }} />
+              –
+              <Input size="sm" type="date" aria-label="Start date to" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} style={{ width: 140 }} />
+            </span>
+            <span style={{ flex: 1 }} />
+            <span style={{ fontSize: 12, color: "var(--muted)" }}>Sorted by {sort.key === "start" ? "start date" : "deadline"} ({sort.dir === "asc" ? "earliest first" : "latest first"})</span>
+            <Tabs variant="segmented" value={layout} onChange={setLayout} tabs={[{ id: "table", label: "Table" }, { id: "cards", label: "Cards" }]} />
+          </div>
+          {scope && <Banner tone="neutral" icon={user.chapter ? "users" : "lock"}>{scope}</Banner>}
+          {rows.length ? (
+            layout === "cards" ? (
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(320px,1fr))", gap: 12 }}>
+                {sorted.map((j) => <JobRow key={j.id} job={j} onOpen={() => openJob(j)} onAttention={() => go(j.id, "attention")} />)}
+              </div>
+            ) : (
+              <Table columns={cols} rows={sorted} sort={sort} onSort={(key) => setSort((s) => ({ key, dir: s.key === key && s.dir === "asc" ? "desc" : "asc" }))} onRowClick={openJob} />
+            )
+          ) : (
+            <div className="jb-empty">
+              <Icon name="briefcase" size={20} />
+              <b>No {tab === "All" ? "" : tab.toLowerCase() + " "}positions{q ? ' match "' + q + '"' : ""}</b>
+              {user.canCreate && <Button size="sm" icon="plus" onClick={onCreate}>Open new position</Button>}
+            </div>
+          )}
+        </>
       )}
     </div>
   );
