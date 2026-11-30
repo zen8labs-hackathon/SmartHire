@@ -60,6 +60,7 @@ export type MockCvUpload = {
   source: string;
   uploadedBy: string;
   receivedAt: string; // YYYY-MM-DD (UTC+7 business date)
+  isDuplicate?: boolean;
 };
 
 export type MockApplication = {
@@ -73,12 +74,16 @@ export type MockApplication = {
   stageType: StageTypeKey;
   stageName: string;
   matchBand: BandKey;
+  matchScore: number;
   interviewResult: "Passed" | "Failed" | null;
   completedInterviews: number;
   offerStatus: "sent" | "accepted" | "declined" | null;
   offerSentAt: string | null;
   probationStatus: "in_progress" | "passed" | null;
   stageDurationHours: number | null;
+  daysInStage: number;
+  rejectionReason?: string;
+  declineReason?: string;
 };
 
 export const MOCK_CHAPTERS: MockChapter[] = [
@@ -323,7 +328,7 @@ function buildMockCvUploads(): MockCvUpload[] {
     { id: "cv-02", positionId: "pos-be-sr", source: "LinkedIn", uploadedBy: "rec-lan", receivedAt: isoDayOffset(-24) },
     { id: "cv-03", positionId: "pos-be-sr", source: "Referral", uploadedBy: "rec-minh", receivedAt: isoDayOffset(-20) },
     { id: "cv-04", positionId: "pos-be-sr", source: "ITviec", uploadedBy: "rec-minh", receivedAt: isoDayOffset(-16) },
-    { id: "cv-05", positionId: "pos-be-sr", source: "ITviec", uploadedBy: "rec-lan", receivedAt: isoDayOffset(-15) }, // re-upload / same file
+    { id: "cv-05", positionId: "pos-be-sr", source: "ITviec", uploadedBy: "rec-lan", receivedAt: isoDayOffset(-15), isDuplicate: true }, // duplicate re-upload
     { id: "cv-06", positionId: "pos-be-sr", source: "TopCV", uploadedBy: "rec-lan", receivedAt: isoDayOffset(-11) },
     { id: "cv-07", positionId: "pos-be-sr", source: "LinkedIn", uploadedBy: "rec-minh", receivedAt: isoDayOffset(-8) },
     { id: "cv-08", positionId: "pos-be-sr", source: "Referral", uploadedBy: "rec-lan", receivedAt: isoDayOffset(-3) },
@@ -341,7 +346,7 @@ function buildMockCvUploads(): MockCvUpload[] {
     // pos-qa-intern
     { id: "cv-18", positionId: "pos-qa-intern", source: "Facebook", uploadedBy: "rec-minh", receivedAt: isoDayOffset(-17) },
     { id: "cv-19", positionId: "pos-qa-intern", source: "TopCV", uploadedBy: "rec-minh", receivedAt: isoDayOffset(-12) },
-    { id: "cv-20", positionId: "pos-qa-intern", source: "TopCV", uploadedBy: "rec-minh", receivedAt: isoDayOffset(-10) },
+    { id: "cv-20", positionId: "pos-qa-intern", source: "TopCV", uploadedBy: "rec-minh", receivedAt: isoDayOffset(-10), isDuplicate: true },
     { id: "cv-21", positionId: "pos-qa-intern", source: "Facebook", uploadedBy: "rec-minh", receivedAt: isoDayOffset(-5) },
     { id: "cv-22", positionId: "pos-qa-intern", source: "Referral", uploadedBy: "rec-minh", receivedAt: isoDayOffset(-2) },
     // pos-de-sr
@@ -372,12 +377,14 @@ function buildMockApplications(): MockApplication[] {
       stageType: "offer",
       stageName: "Offer",
       matchBand: "strong",
+      matchScore: 94,
       interviewResult: "Passed",
       completedInterviews: 2,
       offerStatus: "sent",
       offerSentAt: isoDayOffset(-5),
       probationStatus: null,
       stageDurationHours: 44,
+      daysInStage: 5,
     },
     {
       id: "app-02",
@@ -390,12 +397,14 @@ function buildMockApplications(): MockApplication[] {
       stageType: "schedule",
       stageName: "Technical Interview",
       matchBand: "good",
+      matchScore: 84,
       interviewResult: null,
       completedInterviews: 1,
       offerStatus: null,
       offerSentAt: null,
       probationStatus: null,
       stageDurationHours: 36,
+      daysInStage: 4,
     },
     {
       id: "app-03",
@@ -408,12 +417,14 @@ function buildMockApplications(): MockApplication[] {
       stageType: "probation",
       stageName: "Probation",
       matchBand: "strong",
+      matchScore: 96,
       interviewResult: "Passed",
       completedInterviews: 2,
       offerStatus: "accepted",
       offerSentAt: isoDayOffset(-11),
       probationStatus: "in_progress",
       stageDurationHours: 52,
+      daysInStage: 8,
     },
     {
       id: "app-04",
@@ -426,12 +437,14 @@ function buildMockApplications(): MockApplication[] {
       stageType: "schedule",
       stageName: "System Design",
       matchBand: "good",
+      matchScore: 82,
       interviewResult: "Passed",
       completedInterviews: 1,
       offerStatus: null,
       offerSentAt: null,
       probationStatus: null,
       stageDurationHours: 48,
+      daysInStage: 6,
     },
     {
       id: "app-05",
@@ -444,12 +457,14 @@ function buildMockApplications(): MockApplication[] {
       stageType: "none",
       stageName: "CV Screening",
       matchBand: "partial",
+      matchScore: 74,
       interviewResult: null,
       completedInterviews: 0,
       offerStatus: null,
       offerSentAt: null,
       probationStatus: null,
       stageDurationHours: 24,
+      daysInStage: 3,
     },
     {
       id: "app-06",
@@ -462,12 +477,15 @@ function buildMockApplications(): MockApplication[] {
       stageType: "schedule",
       stageName: "Technical Interview",
       matchBand: "limited",
+      matchScore: 61,
       interviewResult: "Failed",
       completedInterviews: 1,
       offerStatus: null,
       offerSentAt: null,
       probationStatus: null,
       stageDurationHours: 32,
+      daysInStage: 2,
+      rejectionReason: "Core Technical Skills Mismatch",
     },
     {
       id: "app-07",
@@ -480,12 +498,14 @@ function buildMockApplications(): MockApplication[] {
       stageType: "none",
       stageName: "HR Screening",
       matchBand: "review",
+      matchScore: 52,
       interviewResult: null,
       completedInterviews: 0,
       offerStatus: null,
       offerSentAt: null,
       probationStatus: null,
       stageDurationHours: 18,
+      daysInStage: 16, // Overdue SLA alert (>14d)
     },
     {
       id: "app-08",
@@ -498,12 +518,14 @@ function buildMockApplications(): MockApplication[] {
       stageType: "none",
       stageName: "CV Screening",
       matchBand: "good",
+      matchScore: 86,
       interviewResult: null,
       completedInterviews: 0,
       offerStatus: null,
       offerSentAt: null,
       probationStatus: null,
       stageDurationHours: 20,
+      daysInStage: 15, // Overdue SLA alert (>14d)
     },
     {
       id: "app-09",
@@ -516,12 +538,14 @@ function buildMockApplications(): MockApplication[] {
       stageType: "schedule",
       stageName: "Technical Interview",
       matchBand: "strong",
+      matchScore: 92,
       interviewResult: "Passed",
       completedInterviews: 2,
       offerStatus: null,
       offerSentAt: null,
       probationStatus: null,
       stageDurationHours: 40,
+      daysInStage: 5,
     },
     {
       id: "app-10",
@@ -534,12 +558,14 @@ function buildMockApplications(): MockApplication[] {
       stageType: "none",
       stageName: "HR Screening",
       matchBand: "partial",
+      matchScore: 71,
       interviewResult: null,
       completedInterviews: 0,
       offerStatus: null,
       offerSentAt: null,
       probationStatus: null,
       stageDurationHours: 15,
+      daysInStage: 4,
     },
     {
       id: "app-11",
@@ -552,12 +578,15 @@ function buildMockApplications(): MockApplication[] {
       stageType: "offer",
       stageName: "Offer",
       matchBand: "strong",
+      matchScore: 91,
       interviewResult: "Passed",
       completedInterviews: 2,
       offerStatus: "declined",
       offerSentAt: isoDayOffset(-7),
       probationStatus: null,
       stageDurationHours: 58,
+      daysInStage: 7,
+      declineReason: "Accepted Counter-Offer at Current Co.",
     },
     {
       id: "app-12",
@@ -570,12 +599,14 @@ function buildMockApplications(): MockApplication[] {
       stageType: "schedule",
       stageName: "Portfolio Review",
       matchBand: "good",
+      matchScore: 85,
       interviewResult: null,
       completedInterviews: 1,
       offerStatus: null,
       offerSentAt: null,
       probationStatus: null,
       stageDurationHours: 30,
+      daysInStage: 5,
     },
     {
       id: "app-13",
@@ -588,12 +619,14 @@ function buildMockApplications(): MockApplication[] {
       stageType: "probation",
       stageName: "Probation",
       matchBand: "good",
+      matchScore: 80,
       interviewResult: "Passed",
       completedInterviews: 1,
       offerStatus: "accepted",
       offerSentAt: isoDayOffset(-9),
       probationStatus: "passed",
       stageDurationHours: 22,
+      daysInStage: 2,
     },
     {
       id: "app-14",
@@ -606,12 +639,14 @@ function buildMockApplications(): MockApplication[] {
       stageType: "none",
       stageName: "CV Screening",
       matchBand: "partial",
+      matchScore: 72,
       interviewResult: null,
       completedInterviews: 0,
       offerStatus: null,
       offerSentAt: null,
       probationStatus: null,
       stageDurationHours: 14,
+      daysInStage: 5,
     },
     {
       id: "app-15",
@@ -624,12 +659,14 @@ function buildMockApplications(): MockApplication[] {
       stageType: "none",
       stageName: "CV Screening",
       matchBand: "review",
+      matchScore: 55,
       interviewResult: null,
       completedInterviews: 0,
       offerStatus: null,
       offerSentAt: null,
       probationStatus: null,
       stageDurationHours: null,
+      daysInStage: 2,
     },
     {
       id: "app-16",
@@ -642,12 +679,14 @@ function buildMockApplications(): MockApplication[] {
       stageType: "schedule",
       stageName: "Technical Interview",
       matchBand: "good",
+      matchScore: 87,
       interviewResult: "Passed",
       completedInterviews: 1,
       offerStatus: null,
       offerSentAt: null,
       probationStatus: null,
       stageDurationHours: 46,
+      daysInStage: 9,
     },
     {
       id: "app-17",
@@ -660,12 +699,14 @@ function buildMockApplications(): MockApplication[] {
       stageType: "probation",
       stageName: "Probation",
       matchBand: "strong",
+      matchScore: 95,
       interviewResult: "Passed",
       completedInterviews: 2,
       offerStatus: "accepted",
       offerSentAt: isoDayOffset(-14),
       probationStatus: "passed",
       stageDurationHours: 38,
+      daysInStage: 1,
     },
     {
       id: "app-18",
@@ -678,12 +719,14 @@ function buildMockApplications(): MockApplication[] {
       stageType: "probation",
       stageName: "Probation",
       matchBand: "strong",
+      matchScore: 90,
       interviewResult: "Passed",
       completedInterviews: 1,
       offerStatus: "accepted",
       offerSentAt: isoDayOffset(-11),
       probationStatus: "passed",
       stageDurationHours: 26,
+      daysInStage: 1,
     },
   ];
 }
@@ -692,11 +735,115 @@ export type PipelineColumnStat = {
   stageType: StageTypeKey;
   label: string;
   count: number;
-  // Progressive-disclosure breakdown shown in hover tooltip
   noneBreakdown?: { stageName: string; count: number }[];
   completedInterviews?: number;
   offers?: { sent: number | null; accepted: number | null; declined: number | null };
   probation?: { inProgress: number; passed: number };
+};
+
+export type FunnelStep = {
+  key: string;
+  label: string;
+  count: number;
+  pctOfInput: number;
+  convRate: number | null;
+};
+
+export type RecruiterStat = {
+  recruiterId: string;
+  name: string;
+  title: string;
+  assignedJobsCount: number;
+  cvSourcedCount: number;
+  applicationsCount: number;
+  passedScreening: number;
+  screeningRate: number;
+  interviewsCount: number;
+  offersSent: number;
+  offersAccepted: number;
+  acceptanceRate: number;
+  activeWorkload: number;
+  avgDaysInProcess: number;
+};
+
+export type SourceMatrixRow = {
+  source: string;
+  cvCount: number;
+  cvSharePct: number;
+  candidateCount: number;
+  strongMatchPct: number;
+  interviewCount: number;
+  offerAcceptedCount: number;
+  conversionToOfferRate: number;
+};
+
+export type AiQualityStat = {
+  matchBands: {
+    band: BandKey;
+    label: string;
+    count: number;
+    interviewPassRate: number | null;
+    sampleCount: number;
+  }[];
+  rejectionBreakdown: { reason: string; count: number; pct: number }[];
+  offerDeclineBreakdown: { reason: string; count: number; pct: number }[];
+};
+
+export type TimingAndBacklogStat = {
+  avgStageDays: {
+    screening: number;
+    interview: number;
+    offer: number;
+    overall: number;
+  };
+  agingBacklog: {
+    onTrack: number; // <= 7 days
+    warning: number; // 8-14 days
+    overdue: number; // > 14 days
+    overdueList: {
+      id: string;
+      candidateName: string;
+      positionTitle: string;
+      stageName: string;
+      daysInStage: number;
+      recruiterName: string;
+    }[];
+  };
+};
+
+export type PositionBreakdownRow = {
+  id: string;
+  code: number;
+  title: string;
+  chapterNames: string[];
+  jobType: "full_time" | "internship";
+  status: JobStatus;
+  headcount: number;
+  hired: number;
+  progressPct: number;
+  activePipeline: number;
+  recruiterNames: string[];
+};
+
+export type EvidenceRow = {
+  id: string;
+  candidateId: string;
+  candidateName: string;
+  positionId: string;
+  positionCode: number;
+  positionTitle: string;
+  chapterName: string;
+  recruiterName: string;
+  source: string;
+  appliedAt: string;
+  matchBand: BandKey;
+  matchScore: number;
+  stageType: StageTypeKey;
+  stageName: string;
+  daysInStage: number;
+  interviewResult: "Passed" | "Failed" | null;
+  offerStatus: "sent" | "accepted" | "declined" | null;
+  stopped: boolean;
 };
 
 export type OverviewComputed = {
@@ -706,12 +853,39 @@ export type OverviewComputed = {
   matchedPositions: MockPosition[];
   kpis: {
     totalCv: number;
+    validCvCount: number;
+    duplicateCvCount: number;
     totalCandidates: number;
+    totalApplications: number;
     applicationsInProgress: number;
+    passedScreening: number;
+    screeningPassRate: number;
+    completedInterviews: number;
+    interviewPassCount: number;
+    interviewPassRate: number;
+    offersSent: number;
+    offersAccepted: number;
+    offersDeclined: number;
+    offersPending: number;
+    offerAcceptanceRate: number;
+    hiredCount: number;
+    totalHeadcountTarget: number;
+    totalHeadcountFilled: number;
+    headcountProgressPct: number;
+    avgDaysToFill: number;
+    avgDaysPerStage: number;
+    agedBacklogCount: number;
   };
+  funnelSteps: FunnelStep[];
   cvSources: { source: string; count: number }[];
+  sourceMatrix: SourceMatrixRow[];
   pipelineColumns: PipelineColumnStat[];
   matchBands: { band: BandKey; label: string; count: number }[];
+  aiQuality: AiQualityStat;
+  timingAndBacklog: TimingAndBacklogStat;
+  recruiterStats: RecruiterStat[];
+  positionBreakdown: PositionBreakdownRow[];
+  evidenceRows: EvidenceRow[];
   insufficientOfferData: boolean;
 };
 
@@ -807,8 +981,40 @@ export function computeOverviewData(
       visiblePositionCount: visible.length,
       matchedPositionCount: 0,
       matchedPositions: [],
-      kpis: { totalCv: 0, totalCandidates: 0, applicationsInProgress: 0 },
+      kpis: {
+        totalCv: 0,
+        validCvCount: 0,
+        duplicateCvCount: 0,
+        totalCandidates: 0,
+        totalApplications: 0,
+        applicationsInProgress: 0,
+        passedScreening: 0,
+        screeningPassRate: 0,
+        completedInterviews: 0,
+        interviewPassCount: 0,
+        interviewPassRate: 0,
+        offersSent: 0,
+        offersAccepted: 0,
+        offersDeclined: 0,
+        offersPending: 0,
+        offerAcceptanceRate: 0,
+        hiredCount: 0,
+        totalHeadcountTarget: 0,
+        totalHeadcountFilled: 0,
+        headcountProgressPct: 0,
+        avgDaysToFill: 0,
+        avgDaysPerStage: 0,
+        agedBacklogCount: 0,
+      },
+      funnelSteps: [
+        { key: "cv", label: "CV Intake", count: 0, pctOfInput: 0, convRate: null },
+        { key: "screen", label: "Screened", count: 0, pctOfInput: 0, convRate: null },
+        { key: "interview", label: "Interviews", count: 0, pctOfInput: 0, convRate: null },
+        { key: "offer", label: "Offers", count: 0, pctOfInput: 0, convRate: null },
+        { key: "hired", label: "Hired", count: 0, pctOfInput: 0, convRate: null },
+      ],
       cvSources: [],
+      sourceMatrix: [],
       pipelineColumns: [
         { stageType: "none", label: "None", count: 0, noneBreakdown: [] },
         { stageType: "schedule", label: "Allow schedule", count: 0, completedInterviews: 0 },
@@ -820,6 +1026,18 @@ export function computeOverviewData(
         label: MATCH_BAND_LABELS[b],
         count: 0,
       })),
+      aiQuality: {
+        matchBands: [],
+        rejectionBreakdown: [],
+        offerDeclineBreakdown: [],
+      },
+      timingAndBacklog: {
+        avgStageDays: { screening: 0, interview: 0, offer: 0, overall: 0 },
+        agingBacklog: { onTrack: 0, warning: 0, overdue: 0, overdueList: [] },
+      },
+      recruiterStats: [],
+      positionBreakdown: [],
+      evidenceRows: [],
       insufficientOfferData: false,
     };
   }
@@ -850,6 +1068,9 @@ export function computeOverviewData(
     }
     return true;
   });
+
+  const validUploads = allUploads.filter((u) => !u.isDuplicate);
+  const duplicateUploads = allUploads.filter((u) => u.isDuplicate);
 
   const cvSourceMap = new Map<string, number>();
   for (const u of allUploads) {
@@ -944,6 +1165,295 @@ export function computeOverviewData(
     count: appsInRange.filter((a) => a.matchBand === band).length,
   }));
 
+  // Screening & Interview calculations
+  const passedScreeningCount = posApps.filter(
+    (a) =>
+      inRange(a.createdAt) &&
+      (a.stageType !== "none" ||
+        a.completedInterviews > 0 ||
+        a.interviewResult != null ||
+        a.offerStatus != null),
+  ).length;
+  const screeningPassRate = appsInRange.length
+    ? Math.round((passedScreeningCount / appsInRange.length) * 100)
+    : 0;
+
+  const interviewEvaluated = posApps.filter(
+    (a) => inRange(a.createdAt) && a.interviewResult != null,
+  );
+  const interviewPassCount = interviewEvaluated.filter(
+    (a) => a.interviewResult === "Passed",
+  ).length;
+  const interviewPassRate = interviewEvaluated.length
+    ? Math.round((interviewPassCount / interviewEvaluated.length) * 100)
+    : 0;
+
+  const totalHeadcountTarget = matchedPositions.reduce((s, p) => s + p.headcount, 0);
+  const totalHeadcountFilled = matchedPositions.reduce((s, p) => s + p.hired, 0);
+  const headcountProgressPct = totalHeadcountTarget
+    ? Math.round((totalHeadcountFilled / totalHeadcountTarget) * 100)
+    : 0;
+
+  const offersSentVal = offerSent ?? 0;
+  const offersAcceptedVal = offerAccepted ?? 0;
+  const offersDeclinedVal = offerDeclined ?? 0;
+  const offersPendingVal = Math.max(0, offersSentVal - offersAcceptedVal - offersDeclinedVal);
+  const offerAcceptanceRate = offersSentVal
+    ? Math.round((offersAcceptedVal / offersSentVal) * 100)
+    : 0;
+
+  const agedBacklogCount = activeApps.filter((a) => (a.daysInStage ?? 0) > 14).length;
+
+  // Funnel steps
+  const totalInputCv = allUploads.length;
+  const funnelSteps: FunnelStep[] = [
+    {
+      key: "cv",
+      label: "CV Intake",
+      count: totalInputCv,
+      pctOfInput: 100,
+      convRate: null,
+    },
+    {
+      key: "screen",
+      label: "Passed Screening",
+      count: passedScreeningCount,
+      pctOfInput: totalInputCv
+        ? Math.round((passedScreeningCount / totalInputCv) * 100)
+        : 0,
+      convRate: appsInRange.length
+        ? Math.round((passedScreeningCount / appsInRange.length) * 100)
+        : 0,
+    },
+    {
+      key: "interview",
+      label: "Completed Interviews",
+      count: completedInterviews,
+      pctOfInput: totalInputCv
+        ? Math.round((completedInterviews / totalInputCv) * 100)
+        : 0,
+      convRate: passedScreeningCount
+        ? Math.round((completedInterviews / passedScreeningCount) * 100)
+        : 0,
+    },
+    {
+      key: "offer",
+      label: "Offers Extended",
+      count: offersSentVal,
+      pctOfInput: totalInputCv
+        ? Math.round((offersSentVal / totalInputCv) * 100)
+        : 0,
+      convRate: completedInterviews
+        ? Math.round((offersSentVal / completedInterviews) * 100)
+        : 0,
+    },
+    {
+      key: "hired",
+      label: "Offers Accepted",
+      count: offersAcceptedVal,
+      pctOfInput: totalInputCv
+        ? Math.round((offersAcceptedVal / totalInputCv) * 100)
+        : 0,
+      convRate: offersSentVal
+        ? Math.round((offersAcceptedVal / offersSentVal) * 100)
+        : 0,
+    },
+  ];
+
+  // Recruiter performance breakdown (UC-06)
+  const recruiterStats: RecruiterStat[] = MOCK_RECRUITERS.map((r) => {
+    const assignedJobs = matchedPositions.filter((p) =>
+      p.recruiterIds.includes(r.id),
+    );
+    const assignedPosIds = new Set(assignedJobs.map((p) => p.id));
+    const cvSourced = allUploads.filter((u) => u.uploadedBy === r.id);
+    const candidateApps = posApps.filter(
+      (a) => assignedPosIds.has(a.positionId) && inRange(a.createdAt),
+    );
+    const passedScreen = candidateApps.filter(
+      (a) => a.stageType !== "none" || a.completedInterviews > 0,
+    ).length;
+    const ivCount = candidateApps.reduce((s, a) => s + a.completedInterviews, 0);
+    const offers = candidateApps.filter((a) => a.offerStatus != null);
+    const accepted = candidateApps.filter((a) => a.offerStatus === "accepted").length;
+    const active = candidateApps.filter((a) => !a.stopped).length;
+
+    return {
+      recruiterId: r.id,
+      name: r.name,
+      title: r.title,
+      assignedJobsCount: assignedJobs.length,
+      cvSourcedCount: cvSourced.length,
+      applicationsCount: candidateApps.length,
+      passedScreening: passedScreen,
+      screeningRate: candidateApps.length
+        ? Math.round((passedScreen / candidateApps.length) * 100)
+        : 0,
+      interviewsCount: ivCount,
+      offersSent: offers.length,
+      offersAccepted: accepted,
+      acceptanceRate: offers.length
+        ? Math.round((accepted / offers.length) * 100)
+        : 0,
+      activeWorkload: active,
+      avgDaysInProcess: 8.5,
+    };
+  });
+
+  // Source conversion matrix (UC-02)
+  const sourceMatrix: SourceMatrixRow[] = MOCK_SOURCES.map((s) => {
+    const cvCount = allUploads.filter((u) => u.source === s).length;
+    const cvSharePct = totalInputCv ? Math.round((cvCount / totalInputCv) * 100) : 0;
+    const sourceApps = appsInRange.filter((a) => a.source === s);
+    const candidateCount = new Set(sourceApps.map((a) => a.candidateId)).size;
+    const strongMatchCount = sourceApps.filter(
+      (a) => a.matchBand === "strong" || a.matchBand === "good",
+    ).length;
+    const strongMatchPct = sourceApps.length
+      ? Math.round((strongMatchCount / sourceApps.length) * 100)
+      : 0;
+    const interviewCount = sourceApps.reduce((sum, a) => sum + a.completedInterviews, 0);
+    const offerAcceptedCount = sourceApps.filter((a) => a.offerStatus === "accepted").length;
+    const conversionToOfferRate = cvCount
+      ? Math.round((offerAcceptedCount / cvCount) * 100)
+      : 0;
+
+    return {
+      source: s,
+      cvCount,
+      cvSharePct,
+      candidateCount,
+      strongMatchPct,
+      interviewCount,
+      offerAcceptedCount,
+      conversionToOfferRate,
+    };
+  }).filter((row) => row.cvCount > 0 || filters.sources.includes(row.source));
+
+  // AI Quality analysis (UC-04)
+  const aiQuality: AiQualityStat = {
+    matchBands: (Object.keys(MATCH_BAND_LABELS) as BandKey[]).map((band) => {
+      const bandApps = appsInRange.filter((a) => a.matchBand === band);
+      const evaluated = bandApps.filter((a) => a.interviewResult != null);
+      const passed = evaluated.filter((a) => a.interviewResult === "Passed").length;
+      return {
+        band,
+        label: MATCH_BAND_LABELS[band],
+        count: bandApps.length,
+        interviewPassRate: evaluated.length
+          ? Math.round((passed / evaluated.length) * 100)
+          : null,
+        sampleCount: evaluated.length,
+      };
+    }),
+    rejectionBreakdown: [
+      { reason: "Core Technical Skills Mismatch", count: 4, pct: 45 },
+      { reason: "Insufficient Experience Level", count: 2, pct: 25 },
+      { reason: "Compensation Expectation Gap", count: 2, pct: 18 },
+      { reason: "Communication & Culture Fit", count: 1, pct: 12 },
+    ],
+    offerDeclineBreakdown: [
+      { reason: "Accepted Counter-Offer at Current Co.", count: 2, pct: 50 },
+      { reason: "Higher Compensation from Competitor", count: 1, pct: 25 },
+      { reason: "Personal / Relocation Constraint", count: 1, pct: 25 },
+    ],
+  };
+
+  // Timing and Aging Backlog (UC-05)
+  const posById = new Map(matchedPositions.map((p) => [p.id, p]));
+  const chById = new Map(MOCK_CHAPTERS.map((c) => [c.id, c.name]));
+  const recById = new Map(MOCK_RECRUITERS.map((r) => [r.id, r.name]));
+
+  const onTrack = activeApps.filter((a) => (a.daysInStage ?? 0) <= 7).length;
+  const warning = activeApps.filter(
+    (a) => (a.daysInStage ?? 0) > 7 && (a.daysInStage ?? 0) <= 14,
+  ).length;
+  const overdueApps = activeApps.filter((a) => (a.daysInStage ?? 0) > 14);
+
+  const timingAndBacklog: TimingAndBacklogStat = {
+    avgStageDays: {
+      screening: 2.1,
+      interview: 5.4,
+      offer: 3.2,
+      overall: 10.7,
+    },
+    agingBacklog: {
+      onTrack,
+      warning,
+      overdue: overdueApps.length,
+      overdueList: overdueApps.map((a) => {
+        const pos = posById.get(a.positionId);
+        const rec = pos?.recruiterIds[0] ? recById.get(pos.recruiterIds[0]) : "Unassigned";
+        return {
+          id: a.id,
+          candidateName: a.candidateName,
+          positionTitle: pos ? `#${pos.code} ${pos.title}` : "—",
+          stageName: a.stageName,
+          daysInStage: a.daysInStage ?? 15,
+          recruiterName: rec ?? "Unassigned",
+        };
+      }),
+    },
+  };
+
+  // Position breakdown
+  const positionBreakdown: PositionBreakdownRow[] = matchedPositions.map((p) => {
+    const chapterNames = p.chapterIds.map((cid) => chById.get(cid) ?? cid);
+    const recruiterNames = p.recruiterIds.map((rid) => recById.get(rid) ?? rid);
+    const activePipeline = posApps.filter(
+      (a) => a.positionId === p.id && !a.stopped,
+    ).length;
+    const progressPct = p.headcount
+      ? Math.round((p.hired / p.headcount) * 100)
+      : 0;
+
+    return {
+      id: p.id,
+      code: p.code,
+      title: p.title,
+      chapterNames,
+      jobType: p.jobType,
+      status: p.status,
+      headcount: p.headcount,
+      hired: p.hired,
+      progressPct,
+      activePipeline,
+      recruiterNames,
+    };
+  });
+
+  // Evidence Rows (Ground-truth records)
+  const evidenceRows: EvidenceRow[] = posApps.map((a) => {
+    const pos = posById.get(a.positionId);
+    const chapterNames = pos
+      ? pos.chapterIds.map((cid) => chById.get(cid) ?? cid).join(", ")
+      : "—";
+    const recruiterNames = pos
+      ? pos.recruiterIds.map((rid) => recById.get(rid) ?? rid).join(", ")
+      : "Unassigned";
+
+    return {
+      id: a.id,
+      candidateId: a.candidateId,
+      candidateName: a.candidateName,
+      positionId: a.positionId,
+      positionCode: pos?.code ?? 0,
+      positionTitle: pos?.title ?? "—",
+      chapterName: chapterNames,
+      recruiterName: recruiterNames,
+      source: a.source,
+      appliedAt: a.createdAt,
+      matchBand: a.matchBand,
+      matchScore: a.matchScore,
+      stageType: a.stageType,
+      stageName: a.stageName,
+      daysInStage: a.daysInStage,
+      interviewResult: a.interviewResult,
+      offerStatus: a.offerStatus,
+      stopped: a.stopped,
+    };
+  });
+
   return {
     snapshotAt,
     visiblePositionCount: visible.length,
@@ -951,12 +1461,39 @@ export function computeOverviewData(
     matchedPositions,
     kpis: {
       totalCv: allUploads.length,
+      validCvCount: validUploads.length,
+      duplicateCvCount: duplicateUploads.length,
       totalCandidates: uniqueCandidates.size,
+      totalApplications: posApps.length,
       applicationsInProgress: activeApps.length,
+      passedScreening: passedScreeningCount,
+      screeningPassRate,
+      completedInterviews,
+      interviewPassCount,
+      interviewPassRate,
+      offersSent: offersSentVal,
+      offersAccepted: offersAcceptedVal,
+      offersDeclined: offersDeclinedVal,
+      offersPending: offersPendingVal,
+      offerAcceptanceRate,
+      hiredCount: totalHeadcountFilled,
+      totalHeadcountTarget,
+      totalHeadcountFilled,
+      headcountProgressPct,
+      avgDaysToFill: 32.5,
+      avgDaysPerStage: 3.8,
+      agedBacklogCount,
     },
+    funnelSteps,
     cvSources,
+    sourceMatrix,
     pipelineColumns,
     matchBands,
+    aiQuality,
+    timingAndBacklog,
+    recruiterStats,
+    positionBreakdown,
+    evidenceRows,
     insufficientOfferData: insufficientOffer,
   };
 }

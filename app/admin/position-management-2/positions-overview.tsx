@@ -1,51 +1,75 @@
 "use client";
 
-import * as React from "react";
-import { srcInfo, type Role } from "./data";
-import { Badge, Banner, Button, Checkbox, Icon, Input, Select, type BandKey } from "./ext";
-import { Pop } from "./shell";
-import { ExportReportDialog } from "./export-report-dialog";
+import React from "react";
 import {
+  Icon,
+  Button,
+  Badge,
+  Banner,
+  Select,
+  Input,
+  MatchBand,
+  Avatar,
+  type BandKey,
+} from "./ext";
+import { Pop } from "./shell";
+import { srcInfo, type Role } from "./data";
+import {
+  defaultOverviewFilters,
+  computeOverviewData,
+  getVisiblePositionsForRole,
+  getCascadingPositionOptions,
+  formatDateDdMmYyyy,
+  formatVnTimestamp,
+  isoDayOffset,
   MOCK_CHAPTERS,
   MOCK_RECRUITERS,
   MOCK_SOURCES,
-  computeOverviewData,
-  defaultOverviewFilters,
-  formatDateDdMmYyyy,
-  getCascadingPositionOptions,
-  getVisiblePositionsForRole,
-  isoDayOffset,
-  type OverviewComputed,
   type OverviewFilters,
+  type OverviewComputed,
   type PipelineColumnStat,
   type PrototypeScenario,
+  type StageTypeKey,
 } from "./overview-mock";
-
-const BAND_COLORS: Record<BandKey, string> = {
-  strong: "var(--green-700)",
-  good: "var(--z8-green-500, #2E8B57)",
-  partial: "var(--z8-green-300, #7FC29B)",
-  limited: "var(--z8-green-100, #D6EDDE)",
-  review: "var(--neutral-300, #C5CEC9)",
-};
+import { ExportReportDialog } from "./export-report-dialog";
 
 const SCENARIO_LABELS: { id: PrototypeScenario; label: string }[] = [
-  { id: "normal", label: "Happy path" },
-  { id: "empty", label: "Empty scope" },
+  { id: "normal", label: "Normal data" },
+  { id: "empty", label: "Empty (no matches)" },
   { id: "insufficient_offer", label: "Insufficient offer data" },
-  { id: "permission_changed", label: "Permission changed" },
-  { id: "preview_error", label: "Preview error" },
-  { id: "export_error", label: "Export error" },
+  { id: "permission_changed", label: "Permission error (on export)" },
+  { id: "preview_error", label: "Preview render error" },
+  { id: "export_error", label: "PDF export error" },
 ];
+
+const BAND_COLORS: Record<BandKey, string> = {
+  strong: "var(--z8-green-700, #075F32)",
+  good: "var(--z8-green-500, #1F8A4D)",
+  partial: "#C98816",
+  limited: "#D9534F",
+  review: "#888888",
+};
 
 type MultiOpt = { value: string; label: string; hint?: string };
 
+type SubViewKey =
+  | "funnel"
+  | "recruiters"
+  | "sources"
+  | "quality"
+  | "timing"
+  | "positions"
+  | "evidence";
+
+/**
+ * Reusable multi-select filter popover with inline search, clear, and select-all.
+ */
 function MultiFilterPopover({
   label,
   options,
   value,
   onChange,
-  searchable,
+  searchable = false,
   note,
 }: {
   label: string;
@@ -56,161 +80,152 @@ function MultiFilterPopover({
   note?: string;
 }) {
   const [open, setOpen] = React.useState(false);
-  const [draft, setDraft] = React.useState<string[]>(value);
-  const [query, setQuery] = React.useState("");
-
-  const toggleOpen = () => {
-    if (!open) {
-      setDraft(value);
-      setQuery("");
-    }
-    setOpen((o) => !o);
-  };
+  const [q, setQ] = React.useState("");
 
   const filtered = React.useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return options;
+    if (!searchable || !q.trim()) return options;
+    const term = q.trim().toLowerCase();
     return options.filter(
       (o) =>
-        o.label.toLowerCase().includes(q) ||
-        (o.hint && o.hint.toLowerCase().includes(q)),
+        o.label.toLowerCase().includes(term) ||
+        (o.hint && o.hint.toLowerCase().includes(term)),
     );
-  }, [options, query]);
+  }, [options, searchable, q]);
 
-  const toggle = (v: string) =>
-    setDraft((prev) =>
-      prev.includes(v) ? prev.filter((x) => x !== v) : [...prev, v],
-    );
+  const toggle = (v: string) => {
+    if (value.includes(v)) {
+      onChange(value.filter((x) => x !== v));
+    } else {
+      onChange([...value, v]);
+    }
+  };
 
   const count = value.length;
+  const btnLabel =
+    count === 0 ? label : count === 1 ? `${label} (1)` : `${label} (${count})`;
+
   return (
     <span style={{ position: "relative", display: "inline-flex" }}>
-      <Button
-        size="sm"
-        variant="secondary"
-        iconRight="chevron-down"
+      <button
+        type="button"
+        className={`jb-fchip${count > 0 ? " is-on" : ""}`}
         aria-expanded={open}
-        aria-haspopup="dialog"
-        className={count ? "jb-fbtn--on" : undefined}
-        onClick={toggleOpen}
+        onClick={() => setOpen((prev) => !prev)}
       >
-        {label}
-        {count > 0 && (
-          <span
-            className="shx-cnt"
-            style={{ background: "var(--accent)", color: "#fff" }}
+        <span>{btnLabel}</span>
+        <Icon name="chevron-down" size={12} />
+      </button>
+      <Pop
+        open={open}
+        onClose={() => {
+          setOpen(false);
+          setQ("");
+        }}
+        top={34}
+        width={280}
+      >
+        <div className="jb-fpop" style={{ width: 280, padding: 8 }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: "4px 8px 8px",
+              borderBottom: "1px solid var(--border)",
+              marginBottom: 6,
+            }}
           >
-            {count}
-          </span>
-        )}
-      </Button>
-      <Pop open={open} onClose={() => setOpen(false)} top={34} width={280}>
-        <div className="sh-popover jb-fpop" style={{ width: 280 }} role="dialog" aria-label={`Select ${label}`}>
-          <div className="jb-overline" style={{ padding: "8px 12px 4px" }}>
-            {label}
+            <b style={{ fontSize: 13, color: "var(--foreground)" }}>{label}</b>
+            {count > 0 && (
+              <button
+                type="button"
+                className="jb-textlink"
+                style={{ fontSize: 12 }}
+                onClick={() => onChange([])}
+              >
+                Clear
+              </button>
+            )}
           </div>
-          {note && (
-            <div className="shx-small" style={{ padding: "0 12px 6px" }}>
-              {note}
-            </div>
-          )}
+
           {searchable && (
-            <div style={{ padding: "0 10px 6px" }}>
+            <div style={{ padding: "0 4px 8px" }}>
               <Input
                 size="sm"
                 icon="search"
                 placeholder={`Search ${label.toLowerCase()}…`}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                autoFocus
               />
             </div>
           )}
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              padding: "0 4px 6px",
-              maxHeight: 240,
-              overflow: "auto",
-            }}
-          >
-            {filtered.length ? (
-              filtered.map((o) => (
-                <Checkbox
-                  key={o.value}
-                  className="jb-fopt"
-                  checked={draft.includes(o.value)}
-                  onChange={() => toggle(o.value)}
-                  label={
-                    <span className="shx-row" style={{ flex: 1, minWidth: 0 }}>
-                      <span
-                        style={{
-                          flex: 1,
-                          minWidth: 0,
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                          whiteSpace: "nowrap",
-                        }}
-                        title={o.label}
-                      >
-                        {o.label}
-                      </span>
-                      {o.hint && (
-                        <span className="shx-small" style={{ flex: "none" }}>
-                          {o.hint}
-                        </span>
-                      )}
-                    </span>
-                  }
-                />
-              ))
-            ) : (
-              <span className="shx-small" style={{ padding: "8px 10px" }}>
-                No matching options
+
+          <div style={{ maxHeight: 220, overflowY: "auto", display: "flex", flexDirection: "column", gap: 2 }}>
+            {filtered.length === 0 ? (
+              <span style={{ fontSize: 12, color: "var(--muted)", padding: "12px 8px", textAlign: "center" }}>
+                No matches found.
               </span>
+            ) : (
+              filtered.map((opt) => {
+                const checked = value.includes(opt.value);
+                return (
+                  <label
+                    key={opt.value}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 8,
+                      padding: "6px 8px",
+                      borderRadius: 4,
+                      fontSize: 13,
+                      cursor: "pointer",
+                      background: checked ? "var(--surface-subtle)" : "transparent",
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggle(opt.value)}
+                      style={{ cursor: "pointer" }}
+                    />
+                    <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      {opt.label}
+                    </span>
+                    {opt.hint && (
+                      <span style={{ fontSize: 11, color: "var(--muted)", flexShrink: 0 }}>
+                        {opt.hint}
+                      </span>
+                    )}
+                  </label>
+                );
+              })
             )}
           </div>
-          <div
-            className="shx-row"
-            style={{ padding: "8px 12px", borderTop: "1px solid var(--border)" }}
-          >
-            <button
-              type="button"
-              className="sh-btn sh-btn--ghost sh-btn--sm"
-              disabled={!draft.length}
-              onClick={() => setDraft([])}
-            >
-              Clear
-            </button>
-            <span className="shx-sp" />
-            <Button
-              size="sm"
-              onClick={() => {
-                onChange(draft);
-                setOpen(false);
+
+          {note && (
+            <div
+              style={{
+                padding: "8px 8px 4px",
+                marginTop: 6,
+                borderTop: "1px solid var(--border)",
+                fontSize: 11,
+                color: "var(--muted)",
+                lineHeight: 1.35,
               }}
             >
-              Done
-            </Button>
-          </div>
+              {note}
+            </div>
+          )}
         </div>
       </Pop>
     </span>
   );
 }
 
-const niceMax = (v: number) => {
-  const p = Math.pow(10, Math.floor(Math.log10(Math.max(1, v))));
-  return ([1, 2, 5, 10].find((m) => m * p >= v) || 10) * p;
-};
-
-const STAGE_COL_COLORS: Record<PipelineColumnStat["stageType"], string> = {
-  none: "var(--neutral-500, #6B7872)",
-  schedule: "var(--info, #1D4ED8)",
-  offer: "var(--z8-gold-500, #D97706)",
-  probation: "var(--green-700)",
-};
-
+/**
+ * 4-column Pipeline chart with interactive hover tooltip per column (spec §1.4.2).
+ */
 function PipelineStageTypeChart({
   columns,
   insufficientOffer,
@@ -218,162 +233,172 @@ function PipelineStageTypeChart({
   columns: PipelineColumnStat[];
   insufficientOffer: boolean;
 }) {
-  const [hovered, setHovered] = React.useState<number | null>(null);
-  const yMax = niceMax(Math.max(1, ...columns.map((c) => c.count)) * 1.15);
+  const [hovered, setHovered] = React.useState<StageTypeKey | null>(null);
+  const maxVal = Math.max(1, ...columns.map((c) => c.count));
 
   return (
     <div className="pmo-pipe-chart">
-      <div className="hpc__y" style={{ height: 190 }}>
-        {[0, 25, 50, 75, 100].map((t) => (
-          <span key={t} className="sh-num" style={{ bottom: `${t}%` }}>
-            {Math.round((yMax * t) / 100)}
-          </span>
-        ))}
+      {/* Y-axis tick marks */}
+      <div className="hpc__y" style={{ height: 160 }}>
+        <span style={{ top: "0%" }}>{maxVal}</span>
+        <span style={{ top: "50%" }}>{Math.round(maxVal / 2)}</span>
+        <span style={{ top: "100%" }}>0</span>
       </div>
-      <div className="hpc__plot" style={{ height: 190 }}>
-        {[25, 50, 75, 100].map((t) => (
-          <div key={t} className="hpc__grid" style={{ bottom: `${t}%` }} />
-        ))}
-        <div className="pmo-pipe-cols">
-          {columns.map((col, idx) => (
-            <div
-              key={col.stageType}
-              className="hpc__col"
-              tabIndex={0}
-              aria-label={`${col.label}: ${col.count} active applications`}
-              onMouseEnter={() => setHovered(idx)}
-              onMouseLeave={() => setHovered(null)}
-              onFocus={() => setHovered(idx)}
-              onBlur={() => setHovered(null)}
-            >
-              <div
-                className="hpc__bar"
-                style={{
-                  height: `${Math.max(col.count > 0 ? 4 : 0, (col.count / yMax) * 100)}%`,
-                  background: STAGE_COL_COLORS[col.stageType],
-                  borderRadius: "4px 4px 0 0",
-                }}
-              >
-                <em className="sh-num">{col.count}</em>
-              </div>
-              {hovered === idx && (
+
+      <div style={{ position: "relative" }}>
+        {/* Plot area with gridlines */}
+        <div className="hpc__plot" style={{ height: 160 }}>
+          <div className="hpc__grid" style={{ top: "0%" }} />
+          <div className="hpc__grid" style={{ top: "50%" }} />
+
+          <div className="pmo-pipe-cols">
+            {columns.map((col) => {
+              const hPct = Math.round((col.count / maxVal) * 100);
+              const isHovered = hovered === col.stageType;
+              return (
                 <div
-                  className="hpc__tip"
-                  style={
-                    idx < 2
-                      ? { left: "calc(50% + 24px)", width: 220 }
-                      : { right: "calc(50% + 24px)", width: 220 }
-                  }
+                  key={col.stageType}
+                  className="hpc__col"
+                  onMouseEnter={() => setHovered(col.stageType)}
+                  onMouseLeave={() => setHovered(null)}
+                  style={{ cursor: "pointer" }}
                 >
-                  <b>
-                    {col.label} · {col.count} active
-                  </b>
-                  {col.stageType === "none" && (
-                    <>
-                      {col.noneBreakdown?.length ? (
-                        col.noneBreakdown.map((b) => (
-                          <div key={b.stageName}>
-                            <span>{b.stageName}</span>
-                            <span className="sh-num">{b.count}</span>
-                          </div>
-                        ))
-                      ) : (
+                  <div
+                    className="hpc__bar"
+                    style={{
+                      height: `${Math.max(col.count ? 6 : 0, hPct)}%`,
+                      background: isHovered
+                        ? "var(--green-800, #0B3D22)"
+                        : "var(--green-700, #075F32)",
+                    }}
+                  >
+                    <em>{col.count}</em>
+                  </div>
+
+                  {/* Progressive-disclosure hover tooltip */}
+                  {isHovered && (
+                    <div
+                      className="hpc__tip"
+                      style={{
+                        top: 8,
+                        left:
+                          col.stageType === "offer" || col.stageType === "probation"
+                            ? "auto"
+                            : "50%",
+                        right:
+                          col.stageType === "offer" || col.stageType === "probation"
+                            ? 0
+                            : "auto",
+                        transform:
+                          col.stageType === "offer" || col.stageType === "probation"
+                            ? "none"
+                            : "translateX(-50%)",
+                        zIndex: 10,
+                        width: 230,
+                      }}
+                    >
+                      <b>{col.label}</b>
+                      <div style={{ fontSize: 11, color: "var(--muted)", marginBottom: 4 }}>
+                        {col.count} active applications
+                      </div>
+
+                      {col.stageType === "none" && col.noneBreakdown && (
                         <div>
-                          <span>No active applications</span>
-                          <span className="sh-num">0</span>
+                          {col.noneBreakdown.length === 0 ? (
+                            <span>No applications</span>
+                          ) : (
+                            col.noneBreakdown.map((b) => (
+                              <div key={b.stageName} style={{ display: "flex", justifyContent: "space-between", width: "100%", padding: "2px 0" }}>
+                                <span>{b.stageName}</span>
+                                <b className="sh-num">{b.count}</b>
+                              </div>
+                            ))
+                          )}
                         </div>
                       )}
-                    </>
-                  )}
-                  {col.stageType === "schedule" && (
-                    <div>
-                      <span>Completed interviews</span>
-                      <span className="sh-num">
-                        {col.completedInterviews ?? 0} sessions
-                      </span>
+
+                      {col.stageType === "schedule" && (
+                        <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
+                          <span>Completed interviews:</span>
+                          <b className="sh-num">{col.completedInterviews ?? 0}</b>
+                        </div>
+                      )}
+
+                      {col.stageType === "offer" && (
+                        <div style={{ display: "flex", flexDirection: "column", gap: 2, width: "100%" }}>
+                          {insufficientOffer ? (
+                            <span style={{ color: "var(--muted)", fontStyle: "italic" }}>
+                              No offer data recorded in date range.
+                            </span>
+                          ) : (
+                            <>
+                              <div style={{ display: "flex", justifyContent: "space-between" }}>
+                                <span>Offers sent:</span>
+                                <b className="sh-num">{col.offers?.sent ?? 0}</b>
+                              </div>
+                              <div style={{ display: "flex", justifyContent: "space-between" }}>
+                                <span>Accepted:</span>
+                                <b className="sh-num" style={{ color: "var(--green-700)" }}>
+                                  {col.offers?.accepted ?? 0}
+                                </b>
+                              </div>
+                              <div style={{ display: "flex", justifyContent: "space-between" }}>
+                                <span>Declined:</span>
+                                <b className="sh-num" style={{ color: "var(--danger)" }}>
+                                  {col.offers?.declined ?? 0}
+                                </b>
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      )}
+
+                      {col.stageType === "probation" && (
+                        <div style={{ display: "flex", flexDirection: "column", gap: 2, width: "100%" }}>
+                          <div style={{ display: "flex", justifyContent: "space-between" }}>
+                            <span>In progress:</span>
+                            <b className="sh-num">{col.probation?.inProgress ?? 0}</b>
+                          </div>
+                          <div style={{ display: "flex", justifyContent: "space-between" }}>
+                            <span>Passed probation:</span>
+                            <b className="sh-num" style={{ color: "var(--green-700)" }}>
+                              {col.probation?.passed ?? 0}
+                            </b>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
-                  {col.stageType === "offer" && (
-                    <>
-                      {insufficientOffer ? (
-                        <p style={{ marginTop: 2, paddingTop: 4 }}>
-                          Offer breakdown: <b>Insufficient data</b>
-                        </p>
-                      ) : (
-                        <>
-                          <div>
-                            <span>Sent</span>
-                            <span className="sh-num">{col.offers?.sent ?? 0}</span>
-                          </div>
-                          <div>
-                            <span>Accepted</span>
-                            <span className="sh-num">{col.offers?.accepted ?? 0}</span>
-                          </div>
-                          <div>
-                            <span>Declined</span>
-                            <span className="sh-num">{col.offers?.declined ?? 0}</span>
-                          </div>
-                        </>
-                      )}
-                    </>
-                  )}
-                  {col.stageType === "probation" && (
-                    <>
-                      <div>
-                        <span>In probation</span>
-                        <span className="sh-num">
-                          {col.probation?.inProgress ?? 0}
-                        </span>
-                      </div>
-                      <div>
-                        <span>Passed probation</span>
-                        <span className="sh-num">{col.probation?.passed ?? 0}</span>
-                      </div>
-                    </>
-                  )}
                 </div>
-              )}
+              );
+            })}
+          </div>
+        </div>
+
+        {/* X-axis labels */}
+        <div className="pmo-pipe-x">
+          {columns.map((c) => (
+            <div key={c.stageType} className="pmo-pipe-xlab" title={c.label}>
+              {c.label}
             </div>
           ))}
         </div>
-      </div>
-      <div className="pmo-pipe-x">
-        {columns.map((col) => (
-          <div key={col.stageType} className="pmo-pipe-xlab" title={col.label}>
-            {col.label}
-          </div>
-        ))}
       </div>
     </div>
   );
 }
 
+/** Loading skeleton */
 function OverviewSkeleton() {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12 }} aria-busy="true">
-      <div className="pmo-kpis">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="pmo-kpi">
-            <span className="jb-skel" style={{ height: 14, width: "42%" }} />
-            <span className="jb-skel" style={{ height: 32, width: "30%", marginTop: 6 }} />
-            <span className="jb-skel" style={{ height: 12, width: "70%", marginTop: 4 }} />
-          </div>
+    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <div className="pmo-hero-kpis">
+        {[1, 2, 3, 4].map((i) => (
+          <div key={i} className="pmo-kpi jb-skel" style={{ height: 110 }} />
         ))}
       </div>
-      <div className="pmo-charts">
-        <div className="ov-card pmo-span-4" style={{ padding: 16, gap: 10 }}>
-          <span className="jb-skel" style={{ height: 16, width: "40%" }} />
-          <span className="jb-skel" style={{ height: 160, width: "100%" }} />
-        </div>
-        <div className="ov-card pmo-span-5" style={{ padding: 16, gap: 10 }}>
-          <span className="jb-skel" style={{ height: 16, width: "35%" }} />
-          <span className="jb-skel" style={{ height: 160, width: "100%" }} />
-        </div>
-        <div className="ov-card pmo-span-3" style={{ padding: 16, gap: 10 }}>
-          <span className="jb-skel" style={{ height: 16, width: "45%" }} />
-          <span className="jb-skel" style={{ height: 160, width: "100%" }} />
-        </div>
-      </div>
+      <div className="pmo-sub-kpis jb-skel" style={{ height: 50 }} />
+      <div className="ov-card jb-skel" style={{ height: 320 }} />
     </div>
   );
 }
@@ -394,6 +419,9 @@ export function PositionsOverviewTab({
   const [loading, setLoading] = React.useState(false);
   const [scenario, setScenario] = React.useState<PrototypeScenario>("normal");
   const [exportOpen, setExportOpen] = React.useState(false);
+  const [activeView, setActiveView] = React.useState<SubViewKey>("funnel");
+  const [evidenceQuery, setEvidenceQuery] = React.useState("");
+  const [evidenceStageFilter, setEvidenceStageFilter] = React.useState<string>("all");
   const filterBarRef = React.useRef<HTMLDivElement>(null);
 
   const today = React.useMemo(() => isoDayOffset(0), []);
@@ -457,7 +485,6 @@ export function PositionsOverviewTab({
     [],
   );
 
-  // Clean out selected positionIds that no longer belong after chapter/jobType/recruiter change
   const updateDraft = (patch: Partial<OverviewFilters>) => {
     setDraft((prev) => {
       const next = { ...prev, ...patch };
@@ -477,7 +504,7 @@ export function PositionsOverviewTab({
     window.setTimeout(() => {
       setApplied(nextFilters);
       setLoading(false);
-    }, 260);
+    }, 220);
   };
 
   const handleRefresh = () => {
@@ -492,6 +519,25 @@ export function PositionsOverviewTab({
     [applied, user, scenario],
   );
 
+  // Filter evidence rows (called before any early return)
+  const filteredEvidence = React.useMemo(() => {
+    return data.evidenceRows.filter((r) => {
+      if (evidenceStageFilter !== "all" && r.stageType !== evidenceStageFilter) {
+        return false;
+      }
+      if (evidenceQuery.trim()) {
+        const q = evidenceQuery.toLowerCase();
+        return (
+          r.candidateName.toLowerCase().includes(q) ||
+          r.positionTitle.toLowerCase().includes(q) ||
+          r.source.toLowerCase().includes(q) ||
+          r.recruiterName.toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [data.evidenceRows, evidenceStageFilter, evidenceQuery]);
+
   if (user.key === "iv") {
     return (
       <Banner tone="neutral" icon="lock" title="Overview is not available for your role">
@@ -503,7 +549,7 @@ export function PositionsOverviewTab({
   const maxSource = Math.max(1, ...data.cvSources.map((s) => s.count));
   const maxBand = Math.max(1, ...data.matchBands.map((b) => b.count));
 
-  // Build overflow-safe applied filter chips
+  // Build applied filter chips
   const chName = new Map(MOCK_CHAPTERS.map((c) => [c.id, c.name]));
   const recName = new Map(MOCK_RECRUITERS.map((r) => [r.id, r.name]));
   const posName = new Map(visiblePositions.map((p) => [p.id, `#${p.code} ${p.title}`]));
@@ -699,7 +745,9 @@ export function PositionsOverviewTab({
             of {data.visiblePositionCount} permitted positions ·{" "}
             <span className="sh-num">
               {formatDateDdMmYyyy(applied.dateFrom)} – {formatDateDdMmYyyy(applied.dateTo)} (UTC+7)
-            </span>
+            </span>{" "}
+            · As-of snapshot:{" "}
+            <span className="sh-num">{formatVnTimestamp(data.snapshotAt)}</span>
           </span>
           {chips.map((c) => (
             <span key={c.key} className="jb-achip">
@@ -744,7 +792,7 @@ export function PositionsOverviewTab({
         <OverviewSkeleton />
       ) : data.matchedPositionCount === 0 ? (
         <div className="jb-empty">
-          <Icon name="filter-x" size={22} />
+          <Icon name="filter-x" size={24} />
           <b>No data for the selected filters</b>
           <span className="shx-small">
             Try clearing one or more filters, or reset back to the default 30-day window.
@@ -755,17 +803,25 @@ export function PositionsOverviewTab({
         </div>
       ) : (
         <>
-          {/* Row 1: 3 KPI Cards */}
-          <div className="pmo-kpis">
+          {/* Executive KPI Scorecard: 4 Hero KPI Cards */}
+          <div className="pmo-hero-kpis">
             <section className="pmo-kpi">
               <div className="pmo-kpi__top">
-                <span>Total CV</span>
+                <span>Total CV Intake</span>
                 <Icon name="file-up" size={16} />
               </div>
               <div className="pmo-kpi__val sh-num">{data.kpis.totalCv}</div>
+              <div style={{ display: "flex", gap: 6, margin: "2px 0 4px" }}>
+                <span className="pmo-pill pmo-pill--good">
+                  {data.kpis.validCvCount} Valid ({data.kpis.totalCv ? Math.round((data.kpis.validCvCount / data.kpis.totalCv) * 100) : 0}%)
+                </span>
+                <span className="pmo-pill">
+                  {data.kpis.duplicateCvCount} Duplicates
+                </span>
+              </div>
               <div className="pmo-kpi__meta">
                 CV files received in date range
-                {applied.recruiterIds.length > 0 ? " (uploaded by selected recruiters)" : ""}
+                {applied.recruiterIds.length > 0 ? " (by selected recruiters)" : ""}
               </div>
             </section>
 
@@ -775,128 +831,978 @@ export function PositionsOverviewTab({
                 <Icon name="users" size={16} />
               </div>
               <div className="pmo-kpi__val sh-num">{data.kpis.totalCandidates}</div>
+              <div style={{ display: "flex", gap: 6, margin: "2px 0 4px" }}>
+                <span className="pmo-pill">
+                  {data.kpis.totalApplications} Applications
+                </span>
+                <span className="pmo-pill">
+                  {data.kpis.totalCandidates ? (data.kpis.totalApplications / data.kpis.totalCandidates).toFixed(2) : "1.00"} apps / cand
+                </span>
+              </div>
               <div className="pmo-kpi__meta">
-                Unique people with applications added in date range
+                Unique individuals added to positions in date range
               </div>
             </section>
 
             <section className="pmo-kpi">
               <div className="pmo-kpi__top">
-                <span>Applications in progress</span>
+                <span>Active Pipeline</span>
                 <Icon name="layers" size={16} />
               </div>
               <div className="pmo-kpi__val sh-num">
                 {data.kpis.applicationsInProgress}
               </div>
+              <div style={{ display: "flex", gap: 6, margin: "2px 0 4px" }}>
+                <span className="pmo-pill pmo-pill--good">
+                  {data.kpis.passedScreening} Screened ({data.kpis.screeningPassRate}%)
+                </span>
+                {data.kpis.agedBacklogCount > 0 ? (
+                  <span className="pmo-pill pmo-pill--warn">
+                    {data.kpis.agedBacklogCount} Overdue &gt;14d
+                  </span>
+                ) : (
+                  <span className="pmo-pill pmo-pill--good">SLA On-track</span>
+                )}
+              </div>
               <div className="pmo-kpi__meta">
-                Active applications not yet completed, rejected, or withdrawn
+                Active applications in pipeline at snapshot
+              </div>
+            </section>
+
+            <section className="pmo-kpi">
+              <div className="pmo-kpi__top">
+                <span>Offers & Hires</span>
+                <Icon name="award" size={16} />
+              </div>
+              <div className="pmo-kpi__val sh-num">
+                {data.insufficientOfferData ? "—" : `${data.kpis.offersAccepted} / ${data.kpis.offersSent}`}
+              </div>
+              <div style={{ display: "flex", gap: 6, margin: "2px 0 4px" }}>
+                <span className="pmo-pill pmo-pill--good">
+                  {data.insufficientOfferData ? "No data" : `${data.kpis.offerAcceptanceRate}% Acceptance`}
+                </span>
+                <span className="pmo-pill">
+                  {data.kpis.hiredCount} Hired
+                </span>
+              </div>
+              <div className="pmo-kpi__meta">
+                Offers accepted vs sent in date range
               </div>
             </section>
           </div>
 
-          {/* Row 2: 3 Analytics Charts */}
-          <div className="pmo-charts">
-            {/* Chart 1: CV sources */}
-            <section className="ov-card pmo-span-4">
-              <header className="ov-card__h">
-                <h3>CV sources</h3>
-                <span className="ad-sp" />
-                <span className="shx-small sh-num">{data.kpis.totalCv} CV</span>
-              </header>
-              <div className="ov-card__b">
-                {data.cvSources.length === 0 ? (
-                  <div className="hc-empty">
-                    <Icon name="inbox" size={18} />
-                    <span>No CV files in this date range.</span>
-                  </div>
-                ) : (
-                  data.cvSources.map(({ source, count }) => {
-                    const [cls, ic] = srcInfo(source);
-                    return (
-                      <div
-                        key={source}
-                        className="ov-bar"
-                        style={{ cursor: "default" }}
-                        title={`${source}: ${count} CV files`}
-                      >
-                        <span className="ov-bar__l">
-                          <span className={`src-chip src--${cls}`} style={{ width: "fit-content" }}>
-                            <Icon name={ic} size={12} />
-                            {source}
+          {/* Secondary Operational Metrics Bar */}
+          <div className="pmo-sub-kpis">
+            <div className="pmo-sub-kpi">
+              <Icon name="check-circle" size={16} />
+              <span>
+                Interviews Completed: <b className="sh-num">{data.kpis.completedInterviews}</b> sessions ({data.kpis.interviewPassRate}% pass)
+              </span>
+            </div>
+            <div className="pmo-sub-kpi">
+              <Icon name="clock" size={16} />
+              <span>
+                Avg. Process Velocity: <b className="sh-num">{data.kpis.avgDaysPerStage}</b> days / stage
+              </span>
+            </div>
+            <div className="pmo-sub-kpi">
+              <Icon name="target" size={16} />
+              <span>
+                Headcount Target: <b className="sh-num">{data.kpis.totalHeadcountFilled} / {data.kpis.totalHeadcountTarget}</b> filled ({data.kpis.headcountProgressPct}%)
+              </span>
+            </div>
+          </div>
+
+          {/* Sub-view Navigation Tabs */}
+          <div className="pmo-subnav" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeView === "funnel"}
+              className={activeView === "funnel" ? "is-active" : ""}
+              onClick={() => setActiveView("funnel")}
+            >
+              <Icon name="git-commit" size={14} />
+              <span>Pipeline & Funnel</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeView === "recruiters"}
+              className={activeView === "recruiters" ? "is-active" : ""}
+              onClick={() => setActiveView("recruiters")}
+            >
+              <Icon name="user-check" size={14} />
+              <span>Recruiter Performance ({data.recruiterStats.length})</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeView === "sources"}
+              className={activeView === "sources" ? "is-active" : ""}
+              onClick={() => setActiveView("sources")}
+            >
+              <Icon name="share-2" size={14} />
+              <span>Sources & Ingestion ({data.sourceMatrix.length})</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeView === "quality"}
+              className={activeView === "quality" ? "is-active" : ""}
+              onClick={() => setActiveView("quality")}
+            >
+              <Icon name="sparkles" size={14} />
+              <span>Candidate Quality & AI</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeView === "timing"}
+              className={activeView === "timing" ? "is-active" : ""}
+              onClick={() => setActiveView("timing")}
+            > 
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeView === "positions"}
+              className={activeView === "positions" ? "is-active" : ""}
+              onClick={() => setActiveView("positions")}
+            >
+              <Icon name="briefcase" size={14} />
+              <span>Positions Plan ({data.positionBreakdown.length})</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeView === "evidence"}
+              className={activeView === "evidence" ? "is-active" : ""}
+              onClick={() => setActiveView("evidence")}
+            >
+              <Icon name="file-text" size={14} />
+              <span>Candidate Records ({data.evidenceRows.length})</span>
+            </button>
+          </div>
+
+          {/* VIEW 1: Pipeline & Funnel */}
+          {activeView === "funnel" && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              {/* Funnel Visualisation */}
+              <section className="ov-card">
+                <header className="ov-card__h">
+                  <h3>End-to-End Recruitment Conversion Funnel</h3>
+                  <span className="ad-sp" />
+                  <span className="shx-small">CV Intake → Offer Acceptance</span>
+                </header>
+                <div className="ov-card__b" style={{ padding: "16px 20px" }}>
+                  <div className="pmo-funnel-wrap">
+                    {data.funnelSteps.map((step, idx) => (
+                      <div key={step.key} className="pmo-funnel-row">
+                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                          <span style={{ width: 20, height: 20, borderRadius: "50%", background: "var(--surface-subtle)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700, color: "var(--green-700)" }}>
+                            {idx + 1}
                           </span>
+                          <b style={{ fontSize: 13 }}>{step.label}</b>
+                        </div>
+                        <div className="pmo-funnel-track">
+                          <div
+                            className="pmo-funnel-fill"
+                            style={{
+                              width: `${Math.max(step.count ? 6 : 0, step.pctOfInput)}%`,
+                              background:
+                                idx === 0
+                                  ? "var(--muted)"
+                                  : idx === 1
+                                  ? "var(--z8-green-400, #47A36F)"
+                                  : idx === 2
+                                  ? "var(--z8-green-500, #1F8A4D)"
+                                  : idx === 3
+                                  ? "var(--z8-green-600, #0B6B39)"
+                                  : "var(--z8-green-700, #075F32)",
+                            }}
+                          />
+                        </div>
+                        <div style={{ textAlign: "right" }}>
+                          <b className="sh-num" style={{ fontSize: 15 }}>
+                            {step.count}
+                          </b>
+                          <span style={{ fontSize: 11, color: "var(--muted)", marginLeft: 4 }}>
+                            ({step.pctOfInput}%)
+                          </span>
+                        </div>
+                        <div style={{ textAlign: "right" }}>
+                          {step.convRate != null ? (
+                            <span className="pmo-pill pmo-pill--good" title="Conversion rate from previous step">
+                              {step.convRate}%
+                            </span>
+                          ) : (
+                            <span style={{ fontSize: 11, color: "var(--muted)" }}>Base</span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <footer className="ov-card__f">
+                  Tracks conversion progression through key milestones in date range.
+                </footer>
+              </section>
+
+              {/* 2-column: 4-Column Pipeline Stage Types + Offers Summary */}
+              <div className="pmo-charts">
+                <section className="ov-card pmo-span-7">
+                  <header className="ov-card__h">
+                    <h3>Pipeline Stages Distribution</h3>
+                    <span className="ad-sp" />
+                    <span className="shx-small">Hover columns for detailed counts</span>
+                  </header>
+                  <div className="ov-card__b">
+                    <PipelineStageTypeChart
+                      columns={data.pipelineColumns}
+                      insufficientOffer={data.insufficientOfferData}
+                    />
+                  </div>
+                  <footer className="ov-card__f">
+                    Grouped by standard stage types across {data.kpis.applicationsInProgress} active applications.
+                  </footer>
+                </section>
+
+                <section className="ov-card pmo-span-5">
+                  <header className="ov-card__h">
+                    <h3>Offers & Decisions Status</h3>
+                    <span className="ad-sp" />
+                    <span className="shx-small">OF-01 breakdown</span>
+                  </header>
+                  <div className="ov-card__b" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                    {data.insufficientOfferData ? (
+                      <div className="hc-empty">
+                        <Icon name="info" size={18} />
+                        <span>No offer records in this period.</span>
+                      </div>
+                    ) : (
+                      <>
+                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                          <div style={{ padding: 10, borderRadius: 6, background: "var(--surface-subtle)", border: "1px solid var(--border)" }}>
+                            <div style={{ fontSize: 11, color: "var(--muted)" }}>Total Offers Sent</div>
+                            <div className="sh-num" style={{ fontSize: 22, fontWeight: 700, color: "var(--foreground)" }}>
+                              {data.kpis.offersSent}
+                            </div>
+                          </div>
+                          <div style={{ padding: 10, borderRadius: 6, background: "var(--z8-green-50, #F4F9F6)", border: "1px solid var(--z8-green-200, #ADDABD)" }}>
+                            <div style={{ fontSize: 11, color: "var(--green-800)" }}>Offers Accepted</div>
+                            <div className="sh-num" style={{ fontSize: 22, fontWeight: 700, color: "var(--green-800)" }}>
+                              {data.kpis.offersAccepted}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="pmo-tbl-wrap">
+                          <table className="pmo-tbl">
+                            <thead>
+                              <tr>
+                                <th>Offer Status</th>
+                                <th>Count</th>
+                                <th>Share</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td>
+                                  <span className="pmo-pill pmo-pill--good">Accepted</span>
+                                </td>
+                                <td className="sh-num">{data.kpis.offersAccepted}</td>
+                                <td className="sh-num">
+                                  {data.kpis.offersSent ? Math.round((data.kpis.offersAccepted / data.kpis.offersSent) * 100) : 0}%
+                                </td>
+                              </tr>
+                              <tr>
+                                <td>
+                                  <span className="pmo-pill pmo-pill--danger">Declined</span>
+                                </td>
+                                <td className="sh-num">{data.kpis.offersDeclined}</td>
+                                <td className="sh-num">
+                                  {data.kpis.offersSent ? Math.round((data.kpis.offersDeclined / data.kpis.offersSent) * 100) : 0}%
+                                </td>
+                              </tr>
+                              <tr>
+                                <td>
+                                  <span className="pmo-pill pmo-pill--warn">Awaiting Response</span>
+                                </td>
+                                <td className="sh-num">{data.kpis.offersPending}</td>
+                                <td className="sh-num">
+                                  {data.kpis.offersSent ? Math.round((data.kpis.offersPending / data.kpis.offersSent) * 100) : 0}%
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                  <footer className="ov-card__f">
+                    Reflects current status of all offers dispatched in date range.
+                  </footer>
+                </section>
+              </div>
+            </div>
+          )}
+
+          {/* VIEW 2: Recruiter Performance (UC-06) */}
+          {activeView === "recruiters" && (
+            <section className="ov-card">
+              <header className="ov-card__h">
+                <h3>Recruiter Performance & Contribution (UC-06)</h3>
+                <span className="ad-sp" />
+                <span className="shx-small">Comparison across permitted positions</span>
+              </header>
+              <div className="ov-card__b" style={{ padding: 0 }}>
+                <div className="pmo-tbl-wrap" style={{ border: 0 }}>
+                  <table className="pmo-tbl">
+                    <thead>
+                      <tr>
+                        <th>Recruiter</th>
+                        <th>Assigned Jobs</th>
+                        <th>CVs Sourced</th>
+                        <th>Candidates</th>
+                        <th>Screening Pass</th>
+                        <th>Interviews</th>
+                        <th>Offers (Sent / Acc)</th>
+                        <th>Acceptance %</th>
+                        <th>Active Workload</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.recruiterStats.map((r) => (
+                        <tr key={r.recruiterId}>
+                          <td>
+                            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                              <Avatar name={r.name} size={28} />
+                              <div>
+                                <b>{r.name}</b>
+                                <div style={{ fontSize: 11, color: "var(--muted)" }}>{r.title}</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="sh-num">{r.assignedJobsCount} jobs</td>
+                          <td className="sh-num">
+                            <b>{r.cvSourcedCount}</b> CVs
+                          </td>
+                          <td className="sh-num">{r.applicationsCount}</td>
+                          <td>
+                            <span className="pmo-pill pmo-pill--good">
+                              {r.passedScreening} ({r.screeningRate}%)
+                            </span>
+                          </td>
+                          <td className="sh-num">{r.interviewsCount}</td>
+                          <td className="sh-num">
+                            {r.offersSent} / <b>{r.offersAccepted}</b>
+                          </td>
+                          <td>
+                            <b className="sh-num" style={{ color: r.acceptanceRate >= 70 ? "var(--green-700)" : "inherit" }}>
+                              {r.acceptanceRate}%
+                            </b>
+                          </td>
+                          <td>
+                            <span className="pmo-pill">{r.activeWorkload} active</span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <footer className="ov-card__f">
+                Metrics attributed based on assigned position ownership and CV intake tracking.
+              </footer>
+            </section>
+          )}
+
+          {/* VIEW 3: Sources & Ingestion (UC-02) */}
+          {activeView === "sources" && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <div className="pmo-charts">
+                {/* CV Sources Bar Chart */}
+                <section className="ov-card pmo-span-5">
+                  <header className="ov-card__h">
+                    <h3>CV Volume by Intake Channel</h3>
+                    <span className="ad-sp" />
+                    <span className="shx-small">{data.kpis.totalCv} Total CVs</span>
+                  </header>
+                  <div className="ov-card__b">
+                    {data.cvSources.map(({ source, count }) => {
+                      const [cls, ic] = srcInfo(source);
+                      return (
+                        <div
+                          key={source}
+                          className="ov-bar"
+                          style={{ cursor: "default" }}
+                          title={`${source}: ${count} CV files`}
+                        >
+                          <span className="ov-bar__l">
+                            <span className={`src-chip src--${cls}`} style={{ width: "fit-content" }}>
+                              <Icon name={ic} size={12} />
+                              {source}
+                            </span>
+                          </span>
+                          <span className="ov-bar__t">
+                            <i
+                              style={{
+                                width: `${Math.max(count ? 4 : 0, (count / maxSource) * 100)}%`,
+                                background: "var(--green-700)",
+                              }}
+                            />
+                          </span>
+                          <span className="ov-bar__v sh-num">{count}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <footer className="ov-card__f">
+                    Counts CV file intake records matching Total CV in date range.
+                  </footer>
+                </section>
+
+                {/* Source Quality & Conversion Matrix */}
+                <section className="ov-card pmo-span-7">
+                  <header className="ov-card__h">
+                    <h3>Channel Efficiency & Quality Matrix</h3>
+                    <span className="ad-sp" />
+                    <span className="shx-small">Conversion to Offers</span>
+                  </header>
+                  <div className="ov-card__b" style={{ padding: 0 }}>
+                    <div className="pmo-tbl-wrap" style={{ border: 0 }}>
+                      <table className="pmo-tbl">
+                        <thead>
+                          <tr>
+                            <th>Channel</th>
+                            <th>CV Intake</th>
+                            <th>Share</th>
+                            <th>Strong AI Match</th>
+                            <th>Interviews</th>
+                            <th>Hires / Offers</th>
+                            <th>Conversion %</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {data.sourceMatrix.map((s) => (
+                            <tr key={s.source}>
+                              <td>
+                                <b>{s.source}</b>
+                              </td>
+                              <td className="sh-num">{s.cvCount}</td>
+                              <td className="sh-num">{s.cvSharePct}%</td>
+                              <td>
+                                <span className="pmo-pill pmo-pill--good">
+                                  {s.strongMatchPct}%
+                                </span>
+                              </td>
+                              <td className="sh-num">{s.interviewCount}</td>
+                              <td className="sh-num">
+                                <b>{s.offerAcceptedCount}</b>
+                              </td>
+                              <td>
+                                <span className="pmo-pill pmo-pill--good">
+                                  {s.conversionToOfferRate}%
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <footer className="ov-card__f">
+                    Measures top-of-funnel intake down to final accepted hires per acquisition channel.
+                  </footer>
+                </section>
+              </div>
+            </div>
+          )}
+
+          {/* VIEW 4: Candidate Quality & AI Signal (UC-04) */}
+          {activeView === "quality" && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <div className="pmo-charts">
+                {/* Match Bands Distribution */}
+                <section className="ov-card pmo-span-5">
+                  <header className="ov-card__h">
+                    <h3>AI JD Match Bands Distribution</h3>
+                    <span className="ad-sp" />
+                    <span className="shx-small">AI Signal (UC-04)</span>
+                  </header>
+                  <div className="ov-card__b">
+                    {data.matchBands.map((b) => (
+                      <div
+                        key={b.band}
+                        className="ov-bar"
+                        style={{ cursor: "default", gridTemplateColumns: "minmax(115px,46%) minmax(0,1fr) 32px" }}
+                        title={`${b.label}: ${b.count}`}
+                      >
+                        <span className="ov-bar__l" style={{ fontSize: 12.5 }}>
+                          {b.label}
                         </span>
                         <span className="ov-bar__t">
                           <i
                             style={{
-                              width: `${Math.max(count ? 4 : 0, (count / maxSource) * 100)}%`,
-                              background: "var(--green-700)",
+                              width: `${Math.max(b.count ? 4 : 0, (b.count / maxBand) * 100)}%`,
+                              background: BAND_COLORS[b.band],
                             }}
                           />
                         </span>
-                        <span className="ov-bar__v sh-num">{count}</span>
+                        <span className="ov-bar__v sh-num">{b.count}</span>
                       </div>
-                    );
-                  })
-                )}
-              </div>
-              <footer className="ov-card__f">
-                Counts CV file intake records matching Total CV.
-              </footer>
-            </section>
-
-            {/* Chart 2: Pipeline (4 stage types + hover breakdown) */}
-            <section className="ov-card pmo-span-5">
-              <header className="ov-card__h">
-                <h3>Pipeline</h3>
-                <span className="ad-sp" />
-                <span className="shx-small">Hover columns for breakdown</span>
-              </header>
-              <div className="ov-card__b">
-                <PipelineStageTypeChart
-                  columns={data.pipelineColumns}
-                  insufficientOffer={data.insufficientOfferData}
-                />
-              </div>
-              <footer className="ov-card__f">
-                Grouped by stage type across {data.kpis.applicationsInProgress} active applications.
-              </footer>
-            </section>
-
-            {/* Chart 3: Match bands */}
-            <section className="ov-card pmo-span-3">
-              <header className="ov-card__h">
-                <h3>Match bands</h3>
-                <span className="ad-sp" />
-                <span className="shx-small">AI signal</span>
-              </header>
-              <div className="ov-card__b">
-                {data.matchBands.map((b) => (
-                  <div
-                    key={b.band}
-                    className="ov-bar"
-                    style={{ cursor: "default", gridTemplateColumns: "minmax(108px,46%) minmax(0,1fr) 32px" }}
-                    title={`${b.label}: ${b.count}`}
-                  >
-                    <span className="ov-bar__l" style={{ fontSize: 12.5 }}>
-                      {b.label}
-                    </span>
-                    <span className="ov-bar__t">
-                      <i
-                        style={{
-                          width: `${Math.max(b.count ? 4 : 0, (b.count / maxBand) * 100)}%`,
-                          background: BAND_COLORS[b.band],
-                        }}
-                      />
-                    </span>
-                    <span className="ov-bar__v sh-num">{b.count}</span>
+                    ))}
                   </div>
-                ))}
+                  <footer className="ov-card__f">
+                    AI match score bands evaluated against position job descriptions.
+                  </footer>
+                </section>
+
+                {/* AI Score vs Human Interview Correlation */}
+                <section className="ov-card pmo-span-7">
+                  <header className="ov-card__h">
+                    <h3>AI Match Score vs Human Interview Outcome</h3>
+                    <span className="ad-sp" />
+                    <span className="shx-small">Correlation & Validation</span>
+                  </header>
+                  <div className="ov-card__b" style={{ padding: 0 }}>
+                    <div className="pmo-tbl-wrap" style={{ border: 0 }}>
+                      <table className="pmo-tbl">
+                        <thead>
+                          <tr>
+                            <th>Band</th>
+                            <th>Total Candidates</th>
+                            <th>Evaluated in Interview</th>
+                            <th>Human Pass Rate %</th>
+                            <th>AI Signal Validity</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {data.aiQuality.matchBands.map((mb) => (
+                            <tr key={mb.band}>
+                              <td>
+                                <MatchBand band={mb.band} />
+                              </td>
+                              <td className="sh-num">{mb.count}</td>
+                              <td className="sh-num">{mb.sampleCount}</td>
+                              <td>
+                                {mb.interviewPassRate != null ? (
+                                  <b className="sh-num" style={{ color: mb.interviewPassRate >= 70 ? "var(--green-700)" : "inherit" }}>
+                                    {mb.interviewPassRate}%
+                                  </b>
+                                ) : (
+                                  <span style={{ color: "var(--muted)" }}>N/A (pending)</span>
+                                )}
+                              </td>
+                              <td>
+                                {mb.band === "strong" || mb.band === "good" ? (
+                                  <span className="pmo-pill pmo-pill--good">High Precision</span>
+                                ) : mb.band === "partial" ? (
+                                  <span className="pmo-pill pmo-pill--warn">Mixed</span>
+                                ) : (
+                                  <span className="pmo-pill pmo-pill--danger">Low Fit</span>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <footer className="ov-card__f">
+                    Compares initial automated AI screening against human interviewer pass decisions (BR-12).
+                  </footer>
+                </section>
+              </div>
+
+              {/* Rejection & Drop-off Root Causes */}
+              <div className="pmo-charts">
+                <section className="ov-card pmo-span-6">
+                  <header className="ov-card__h">
+                    <h3>Reasons for Candidate Disqualification</h3>
+                    <span className="ad-sp" />
+                    <span className="shx-small">Screening & Interview Drops</span>
+                  </header>
+                  <div className="ov-card__b">
+                    {data.aiQuality.rejectionBreakdown.map((r) => (
+                      <div key={r.reason} className="ov-bar" style={{ cursor: "default", gridTemplateColumns: "minmax(180px,50%) minmax(0,1fr) 36px" }}>
+                        <span className="ov-bar__l" style={{ fontSize: 12 }}>{r.reason}</span>
+                        <span className="ov-bar__t">
+                          <i style={{ width: `${r.pct}%`, background: "var(--danger)" }} />
+                        </span>
+                        <span className="ov-bar__v sh-num">{r.pct}%</span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                <section className="ov-card pmo-span-6">
+                  <header className="ov-card__h">
+                    <h3>Offer Decline Reasons</h3>
+                    <span className="ad-sp" />
+                    <span className="shx-small">Post-offer Analysis</span>
+                  </header>
+                  <div className="ov-card__b">
+                    {data.aiQuality.offerDeclineBreakdown.map((r) => (
+                      <div key={r.reason} className="ov-bar" style={{ cursor: "default", gridTemplateColumns: "minmax(180px,50%) minmax(0,1fr) 36px" }}>
+                        <span className="ov-bar__l" style={{ fontSize: 12 }}>{r.reason}</span>
+                        <span className="ov-bar__t">
+                          <i style={{ width: `${r.pct}%`, background: "#C98816" }} />
+                        </span>
+                        <span className="ov-bar__v sh-num">{r.pct}%</span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </div>
+            </div>
+          )}
+
+          {/* VIEW 5: Velocity & Bottlenecks (UC-05) */}
+          {activeView === "timing" && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <div className="pmo-charts">
+                {/* Stage Timing Card */}
+                <section className="ov-card pmo-span-6">
+                  <header className="ov-card__h">
+                    <h3>Recruitment Velocity (Average Days per Stage)</h3>
+                    <span className="ad-sp" />
+                    <span className="shx-small">Time-to-Hire: ~32.5d</span>
+                  </header>
+                  <div className="ov-card__b" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                    <div style={{ padding: 12, borderRadius: 6, background: "var(--surface-subtle)", border: "1px solid var(--border)" }}>
+                      <div style={{ fontSize: 12, color: "var(--muted)" }}>Screening Duration</div>
+                      <div className="sh-num" style={{ fontSize: 24, fontWeight: 700, margin: "4px 0" }}>
+                        {data.timingAndBacklog.avgStageDays.screening} <span style={{ fontSize: 13, fontWeight: 500 }}>days</span>
+                      </div>
+                      <div style={{ fontSize: 11, color: "var(--muted)" }}>From receipt to qualification</div>
+                    </div>
+                    <div style={{ padding: 12, borderRadius: 6, background: "var(--surface-subtle)", border: "1px solid var(--border)" }}>
+                      <div style={{ fontSize: 12, color: "var(--muted)" }}>Interview Process</div>
+                      <div className="sh-num" style={{ fontSize: 24, fontWeight: 700, margin: "4px 0" }}>
+                        {data.timingAndBacklog.avgStageDays.interview} <span style={{ fontSize: 13, fontWeight: 500 }}>days</span>
+                      </div>
+                      <div style={{ fontSize: 11, color: "var(--muted)" }}>Technical & culture rounds</div>
+                    </div>
+                    <div style={{ padding: 12, borderRadius: 6, background: "var(--surface-subtle)", border: "1px solid var(--border)" }}>
+                      <div style={{ fontSize: 12, color: "var(--muted)" }}>Offer to Decision</div>
+                      <div className="sh-num" style={{ fontSize: 24, fontWeight: 700, margin: "4px 0" }}>
+                        {data.timingAndBacklog.avgStageDays.offer} <span style={{ fontSize: 13, fontWeight: 500 }}>days</span>
+                      </div>
+                      <div style={{ fontSize: 11, color: "var(--muted)" }}>Candidate response time</div>
+                    </div>
+                    <div style={{ padding: 12, borderRadius: 6, background: "var(--z8-green-50, #F4F9F6)", border: "1px solid var(--z8-green-200, #ADDABD)" }}>
+                      <div style={{ fontSize: 12, color: "var(--green-800)" }}>Overall Pipeline Avg</div>
+                      <div className="sh-num" style={{ fontSize: 24, fontWeight: 700, margin: "4px 0", color: "var(--green-800)" }}>
+                        {data.timingAndBacklog.avgStageDays.overall} <span style={{ fontSize: 13, fontWeight: 500 }}>days</span>
+                      </div>
+                      <div style={{ fontSize: 11, color: "var(--green-800)" }}>Average active duration</div>
+                    </div>
+                  </div>
+                  <footer className="ov-card__f">
+                    Calculated from completed candidate stage transitions in date range.
+                  </footer>
+                </section>
+
+                {/* Aging Backlog Breakdown */}
+                <section className="ov-card pmo-span-6">
+                  <header className="ov-card__h">
+                    <h3>Aging Backlog & SLA Compliance</h3>
+                    <span className="ad-sp" />
+                    <span className="shx-small">Current pending age</span>
+                  </header>
+                  <div className="ov-card__b" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
+                      <div style={{ padding: 10, borderRadius: 6, background: "var(--z8-green-50, #F4F9F6)", border: "1px solid var(--z8-green-200, #ADDABD)", textAlign: "center" }}>
+                        <div style={{ fontSize: 11, color: "var(--green-800)" }}>&le; 7 Days</div>
+                        <div className="sh-num" style={{ fontSize: 22, fontWeight: 700, color: "var(--green-800)" }}>
+                          {data.timingAndBacklog.agingBacklog.onTrack}
+                        </div>
+                        <span className="pmo-pill pmo-pill--good" style={{ marginTop: 4 }}>On Track</span>
+                      </div>
+                      <div style={{ padding: 10, borderRadius: 6, background: "#FEF7EA", border: "1px solid #F9E2B8", textAlign: "center" }}>
+                        <div style={{ fontSize: 11, color: "#8F5B16" }}>8 – 14 Days</div>
+                        <div className="sh-num" style={{ fontSize: 22, fontWeight: 700, color: "#8F5B16" }}>
+                          {data.timingAndBacklog.agingBacklog.warning}
+                        </div>
+                        <span className="pmo-pill pmo-pill--warn" style={{ marginTop: 4 }}>Attention</span>
+                      </div>
+                      <div style={{ padding: 10, borderRadius: 6, background: "#FDE8E8", border: "1px solid #F8B4B4", textAlign: "center" }}>
+                        <div style={{ fontSize: 11, color: "#9B1C1C" }}>&gt; 14 Days</div>
+                        <div className="sh-num" style={{ fontSize: 22, fontWeight: 700, color: "#9B1C1C" }}>
+                          {data.timingAndBacklog.agingBacklog.overdue}
+                        </div>
+                        <span className="pmo-pill pmo-pill--danger" style={{ marginTop: 4 }}>Overdue SLA</span>
+                      </div>
+                    </div>
+
+                    <div style={{ fontSize: 12, fontWeight: 600, color: "var(--foreground)", marginTop: 4 }}>
+                      Applications Exceeding SLA (&gt;14 days in stage):
+                    </div>
+                    {data.timingAndBacklog.agingBacklog.overdueList.length === 0 ? (
+                      <span style={{ fontSize: 12, color: "var(--muted)" }}>No overdue applications. Great job!</span>
+                    ) : (
+                      <div className="pmo-tbl-wrap">
+                        <table className="pmo-tbl">
+                          <thead>
+                            <tr>
+                              <th>Candidate</th>
+                              <th>Position</th>
+                              <th>Stage</th>
+                              <th>Days In Stage</th>
+                              <th>Owner</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {data.timingAndBacklog.agingBacklog.overdueList.map((item) => (
+                              <tr key={item.id}>
+                                <td><b>{item.candidateName}</b></td>
+                                <td style={{ fontSize: 12 }}>{item.positionTitle}</td>
+                                <td>{item.stageName}</td>
+                                <td>
+                                  <span className="pmo-pill pmo-pill--danger sh-num">
+                                    {item.daysInStage} days
+                                  </span>
+                                </td>
+                                <td style={{ fontSize: 12 }}>{item.recruiterName}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                </section>
+              </div>
+            </div>
+          )}
+
+          {/* VIEW 6: Positions Plan & Headcount */}
+          {activeView === "positions" && (
+            <section className="ov-card">
+              <header className="ov-card__h">
+                <h3>Position Headcount Target & Fulfillment Plan</h3>
+                <span className="ad-sp" />
+                <span className="shx-small">Matching filtered scope</span>
+              </header>
+              <div className="ov-card__b" style={{ padding: 0 }}>
+                <div className="pmo-tbl-wrap" style={{ border: 0 }}>
+                  <table className="pmo-tbl">
+                    <thead>
+                      <tr>
+                        <th>Code</th>
+                        <th>Position Title</th>
+                        <th>Chapter</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Headcount (Hired / Goal)</th>
+                        <th>Progress</th>
+                        <th>Active Pipeline</th>
+                        <th>Recruiters</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.positionBreakdown.map((p) => (
+                        <tr key={p.id}>
+                          <td className="sh-num" style={{ color: "var(--muted)" }}>
+                            #{p.code}
+                          </td>
+                          <td>
+                            <b>{p.title}</b>
+                          </td>
+                          <td style={{ fontSize: 12 }}>{p.chapterNames.join(", ")}</td>
+                          <td>
+                            <span className="pmo-pill">
+                              {p.jobType === "full_time" ? "Full-time" : "Internship"}
+                            </span>
+                          </td>
+                          <td>
+                            <Badge
+                              tone={
+                                p.status === "Open"
+                                  ? "success"
+                                  : p.status === "Closed"
+                                  ? "neutral"
+                                  : p.status === "On hold"
+                                  ? "warning"
+                                  : "outline"
+                              }
+                            >
+                              {p.status}
+                            </Badge>
+                          </td>
+                          <td className="sh-num">
+                            <b>{p.hired}</b> / {p.headcount}
+                          </td>
+                          <td style={{ minWidth: 120 }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                              <span className="sh-num" style={{ fontSize: 11, minWidth: 28 }}>
+                                {p.progressPct}%
+                              </span>
+                              <div className="pmo-prog-bar" style={{ flex: 1 }}>
+                                <div className="pmo-prog-fill" style={{ width: `${Math.min(100, p.progressPct)}%` }} />
+                              </div>
+                            </div>
+                          </td>
+                          <td>
+                            <span className="pmo-pill pmo-pill--good sh-num">
+                              {p.activePipeline} candidates
+                            </span>
+                          </td>
+                          <td style={{ fontSize: 12, color: "var(--muted)" }}>
+                            {p.recruiterNames.join(", ") || "—"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
               <footer className="ov-card__f">
-                Active CV version scores for applications added in date range.
+                Fulfillment status across {data.matchedPositionCount} positions in current scope.
               </footer>
             </section>
-          </div>
+          )}
+
+          {/* VIEW 7: Evidence & Ground-Truth Candidate Records (BR-03) */}
+          {activeView === "evidence" && (
+            <section className="ov-card">
+              <header className="ov-card__h">
+                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  <h3>Ground-Truth Candidate Records (UC-02, UC-03, UC-05)</h3>
+                  <Badge tone="brand">{filteredEvidence.length} applications</Badge>
+                </div>
+                <span className="ad-sp" />
+                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  <Input
+                    size="sm"
+                    icon="search"
+                    placeholder="Search candidate, job, source…"
+                    value={evidenceQuery}
+                    onChange={(e) => setEvidenceQuery(e.target.value)}
+                    style={{ width: 220 }}
+                  />
+                  <Select
+                    size="sm"
+                    value={evidenceStageFilter}
+                    onChange={(e) => setEvidenceStageFilter(e.target.value)}
+                    options={[
+                      { value: "all", label: "All stage types" },
+                      { value: "none", label: "None (Screening)" },
+                      { value: "schedule", label: "Interview" },
+                      { value: "offer", label: "Offer" },
+                      { value: "probation", label: "Probation" },
+                    ]}
+                    style={{ width: 140 }}
+                  />
+                </div>
+              </header>
+              <div className="ov-card__b" style={{ padding: 0 }}>
+                <div className="pmo-tbl-wrap" style={{ border: 0 }}>
+                  <table className="pmo-tbl">
+                    <thead>
+                      <tr>
+                        <th>Candidate</th>
+                        <th>Position & Chapter</th>
+                        <th>Recruiter</th>
+                        <th>Source</th>
+                        <th>Applied Date</th>
+                        <th>AI Match</th>
+                        <th>Current Stage</th>
+                        <th>Days in Stage</th>
+                        <th>Interview</th>
+                        <th>Offer Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredEvidence.length === 0 ? (
+                        <tr>
+                          <td colSpan={10} style={{ textAlign: "center", padding: 24, color: "var(--muted)" }}>
+                            No candidates match the current search or stage criteria.
+                          </td>
+                        </tr>
+                      ) : (
+                        filteredEvidence.map((row) => (
+                          <tr key={row.id}>
+                            <td>
+                              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                                <Avatar name={row.candidateName} size={24} />
+                                <b>{row.candidateName}</b>
+                              </div>
+                            </td>
+                            <td>
+                              <div>#{row.positionCode} {row.positionTitle}</div>
+                              <div style={{ fontSize: 11, color: "var(--muted)" }}>{row.chapterName}</div>
+                            </td>
+                            <td style={{ fontSize: 12 }}>{row.recruiterName}</td>
+                            <td>
+                              <span className="pmo-pill">{row.source}</span>
+                            </td>
+                            <td className="sh-num" style={{ fontSize: 12 }}>
+                              {formatDateDdMmYyyy(row.appliedAt)}
+                            </td>
+                            <td>
+                              <MatchBand band={row.matchBand} score={row.matchScore} compact />
+                            </td>
+                            <td>
+                              <Badge
+                                tone={
+                                  row.stageType === "offer"
+                                    ? "success"
+                                    : row.stageType === "schedule"
+                                    ? "info"
+                                    : row.stageType === "probation"
+                                    ? "brand"
+                                    : "neutral"
+                                }
+                              >
+                                {row.stageName}
+                              </Badge>
+                            </td>
+                            <td>
+                              <span
+                                className={`pmo-pill ${
+                                  row.daysInStage > 14
+                                    ? "pmo-pill--danger"
+                                    : row.daysInStage > 7
+                                    ? "pmo-pill--warn"
+                                    : "pmo-pill--good"
+                                } sh-num`}
+                              >
+                                {row.daysInStage}d
+                              </span>
+                            </td>
+                            <td>
+                              {row.interviewResult ? (
+                                <span className={`pmo-pill ${row.interviewResult === "Passed" ? "pmo-pill--good" : "pmo-pill--danger"}`}>
+                                  {row.interviewResult}
+                                </span>
+                              ) : (
+                                <span style={{ color: "var(--muted)", fontSize: 11 }}>—</span>
+                              )}
+                            </td>
+                            <td>
+                              {row.offerStatus ? (
+                                <span className={`pmo-pill ${row.offerStatus === "accepted" ? "pmo-pill--good" : row.offerStatus === "declined" ? "pmo-pill--danger" : "pmo-pill--warn"}`}>
+                                  {row.offerStatus}
+                                </span>
+                              ) : (
+                                <span style={{ color: "var(--muted)", fontSize: 11 }}>—</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <footer className="ov-card__f">
+                All metrics on the Overview roll up from these underlying application records (BR-03).
+              </footer>
+            </section>
+          )}
         </>
       )}
 
