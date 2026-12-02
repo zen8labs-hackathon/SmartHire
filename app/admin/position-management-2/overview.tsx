@@ -22,13 +22,111 @@ function Card({ title, right, children, span, note, top }: { title: React.ReactN
   );
 }
 
-function Bar({ label, v, max, color, onClick }: { label: React.ReactNode; v: number; max: number; color?: string; onClick?: () => void }) {
+function Bar({ label, v, max, color, onClick, ready = true }: { label: React.ReactNode; v: number; max: number; color?: string; onClick?: () => void; ready?: boolean }) {
   return (
     <button type="button" className="ov-bar" onClick={onClick} disabled={!onClick}>
       <span className="ov-bar__l">{label}</span>
-      <span className="ov-bar__t"><i style={{ width: (max ? Math.max(v ? 3 : 0, (v / max) * 100) : 0) + "%", background: color || "var(--green-700)" }} /></span>
+      <span className="ov-bar__t"><i style={{ width: ready ? (max ? Math.max(v ? 3 : 0, (v / max) * 100) : 0) + "%" : "0%", background: color || "var(--green-700)" }} /></span>
       <span className="ov-bar__v sh-num">{v}</span>
     </button>
+  );
+}
+
+export type CvSourceItem = { src: string; n: number; p: number };
+
+export function CvSourcesCard({
+  sources,
+  note,
+  span,
+  onSelect,
+  ready = true,
+}: {
+  sources: CvSourceItem[];
+  note?: React.ReactNode;
+  span?: number;
+  onSelect?: (source: string) => void;
+  ready?: boolean;
+}) {
+  const maxS = Math.max(1, ...sources.map((s) => s.n));
+  return (
+    <Card title="CV sources" span={span} note={note}>
+      {sources.length > 0 ? (
+        sources.map(({ src, n, p }) => {
+          const [cls, ic] = srcInfo(src);
+          return (
+            <button
+              type="button"
+              key={src}
+              className="ov-src"
+              onClick={onSelect ? () => onSelect(src) : undefined}
+              disabled={!onSelect}
+              style={!onSelect ? { cursor: "default" } : undefined}
+              title={src + ": " + p + " of " + n + " passed (" + pct(p, n) + ")"}
+            >
+              <span className={"src-chip src--" + cls}><Icon name={ic} size={12} />{src}</span>
+              <span className="ov-bar__t">
+                <i style={{ width: ready ? (n / maxS) * 100 + "%" : "0%", background: "var(--z8-green-200, #ADDABD)" }} />
+                <i style={{ width: ready ? (p / maxS) * 100 + "%" : "0%", background: "var(--green-700)", position: "absolute", left: 0, top: 0 }} />
+              </span>
+              <span className="sh-num ov-src__v">{p} / {n}</span>
+            </button>
+          );
+        })
+      ) : (
+        <span className="shx-small">No CV sources yet.</span>
+      )}
+      <div className="ov-legend"><span><i style={{ background: "var(--z8-green-200, #ADDABD)" }} />Received</span><span><i style={{ background: "var(--green-700)" }} />Passed</span></div>
+    </Card>
+  );
+}
+
+export type MatchBandKey = keyof typeof BAND_L;
+
+export function MatchBandsCard({
+  bands,
+  unscored = [],
+  span,
+  onSelectBand,
+  onSelectScoring,
+  ready = true,
+}: {
+  bands: readonly (readonly [MatchBandKey, number])[];
+  unscored?: readonly (readonly [string, number, string])[];
+  span?: number;
+  onSelectBand?: (band: MatchBandKey) => void;
+  onSelectScoring?: (scoringKey: string) => void;
+  ready?: boolean;
+}) {
+  const maxB = Math.max(1, ...bands.map((b) => b[1]));
+  return (
+    <Card title="Match bands" span={span} right={<span className="shx-small">One signal, not a ranking</span>}>
+      {bands.map(([b, k]) => (
+        <Bar
+          key={b}
+          label={BAND_L[b]}
+          v={k}
+          max={maxB}
+          color={BAND_C[b]}
+          ready={ready}
+          onClick={k && onSelectBand ? () => onSelectBand(b) : undefined}
+        />
+      ))}
+      {unscored.length > 0 && (
+        <div className="ov-mini">
+          {unscored.map(([l, k, key]) => (
+            <button
+              type="button"
+              key={key}
+              className="ov-subchip"
+              disabled={!k || !onSelectScoring}
+              onClick={onSelectScoring ? () => onSelectScoring(key) : undefined}
+            >
+              {l} <b className="sh-num">{k}</b>
+            </button>
+          ))}
+        </div>
+      )}
+    </Card>
   );
 }
 
@@ -86,7 +184,6 @@ export function OverviewTab({ job, cands, att, stages = STAGES, bs = [], onFilte
 
   const bands = (Object.keys(BAND_L) as (keyof typeof BAND_L)[]).map((b) => [b, cands.filter((c) => c.st === "done" && c.band === b).length] as const);
   const unscored: [string, number, string][] = [["Scoring", cands.filter((c) => c.st === "scoring").length, "scoring"], ["Scoring failed", scoreErr.length, "error"]];
-  const maxB = Math.max(1, ...bands.map((b) => b[1]));
 
   // Source quality: received → passed the first stage.
   const srcs = [...new Set(cands.map((c) => c.source))]
@@ -95,7 +192,6 @@ export function OverviewTab({ job, cands, att, stages = STAGES, bs = [], onFilte
       return { src, n: l.length, p: l.filter((c) => idx(c) > 0 || (first && c.stage === first.s.id && c.sub === first.s.pass)).length };
     })
     .sort((a, b) => b.n - a.n);
-  const maxS = Math.max(1, ...srcs.map((s) => s.n));
 
   const weeks: [string, number][] = Array.from({ length: 6 }, (_, w) => [w ? w + "w ago" : "This wk", bs.filter((b) => Math.floor(b.ago / 7) === w).reduce((a, b) => a + b.files.length, 0)] as [string, number]).reverse();
   const maxW = Math.max(1, ...weeks.map((w) => w[1]));
@@ -118,28 +214,19 @@ export function OverviewTab({ job, cands, att, stages = STAGES, bs = [], onFilte
           <span className="sh-num"><b>{job.hired}</b> filled · <b>{open}</b> open</span>
         </div>
       </Card>
-      <Card title="CV sources" span={2} note={"Passed = cleared " + (first?.s.label || "the first stage") + " or later"}>
-        {srcs.map(({ src, n, p }) => {
-          const [cls, ic] = srcInfo(src);
-          return (
-            <button type="button" key={src} className="ov-src" onClick={() => onFilter({ source: [src] })} title={src + ": " + p + " of " + n + " passed (" + pct(p, n) + ")"}>
-              <span className={"src-chip src--" + cls}><Icon name={ic} size={12} />{src}</span>
-              <span className="ov-bar__t">
-                <i style={{ width: (n / maxS) * 100 + "%", background: "var(--z8-green-200, #ADDABD)" }} />
-                <i style={{ width: (p / maxS) * 100 + "%", background: "var(--green-700)", position: "absolute", left: 0, top: 0 }} />
-              </span>
-              <span className="sh-num ov-src__v">{p} / {n}</span>
-            </button>
-          );
-        })}
-        <div className="ov-legend"><span><i style={{ background: "var(--z8-green-200, #ADDABD)" }} />Received</span><span><i style={{ background: "var(--green-700)" }} />Passed</span></div>
-      </Card>
-      <Card title="Match bands" span={2} right={<span className="shx-small">One signal, not a ranking</span>}>
-        {bands.map(([b, k]) => <Bar key={b} label={BAND_L[b]} v={k} max={maxB} color={BAND_C[b]} onClick={k ? () => onFilter({ band: [b] }) : undefined} />)}
-        <div className="ov-mini">
-          {unscored.map(([l, k, key]) => <button type="button" key={key} className="ov-subchip" disabled={!k} onClick={() => onFilter({ scoring: [key] })}>{l} <b className="sh-num">{k}</b></button>)}
-        </div>
-      </Card>
+      <CvSourcesCard
+        sources={srcs}
+        span={2}
+        note={"Passed = cleared " + (first?.s.label || "the first stage") + " or later"}
+        onSelect={(src) => onFilter({ source: [src] })}
+      />
+      <MatchBandsCard
+        bands={bands}
+        unscored={unscored}
+        span={2}
+        onSelectBand={(b) => onFilter({ band: [b] })}
+        onSelectScoring={(key) => onFilter({ scoring: [key] })}
+      />
       <Card title="Needs your eye" span={2} top right={<span className="shx-small sh-num">{alerts.length}</span>}>
         {alerts.length ? (
           <div className="ov-alerts">

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Overview và Export Report — Position Management</title>
+<title>Dashboard và Export Report — Position Management</title>
 <link rel="stylesheet" href="tokens/fonts.css"/>
 <link rel="stylesheet" href="tokens/colors.css"/>
 <link rel="stylesheet" href="tokens/typography.css"/>
@@ -82,8 +82,8 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
   <a class="on" href="09-export-report.html" aria-current="page">09 Export Report</a>
 </nav>
 <header>
-  <h1>Đặc tả Overview và Export Report — Position Management</h1>
-  <p class="ba-sub">Overview của Position Management · filter và chỉ số tuyển dụng · Xuất PDF</p>
+  <h1>Đặc tả Dashboard và Export Report — Position Management</h1>
+  <p class="ba-sub">Dashboard của Position Management · filter và chỉ số tuyển dụng · Xuất PDF</p>
   <div class="ba-meta"><span>Phiên bản <b>1.1</b></span><span>Ngày tài liệu <b>26/11/2026</b></span><span>Trạng thái <b>Draft</b></span><span>Phạm vi <b>Position Management 2</b></span></div>
   <div class="ba-meta"><span>Hiện trạng source code đối chiếu ngày <b><time datetime="2026-11-27">27/11/2026</time></b> (UTC +7), commit <code>6b7b2a6</code>. <a href="#implementation-current-code">Xem mục 5.1</a></span></div>
 </header>
@@ -97,9 +97,9 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 
 <section role="tabpanel" id="panel-functional" aria-labelledby="tab-functional">
 <h2 id="functional">1. Đặc tả chức năng</h2>
-<p><a href="#f-permission">Tác nhân và quyền</a> · <a href="#f-scope">Các phạm vi</a> · <a href="#f-layout">Overview</a> · <a href="#f-filter">Filter</a> · <a href="#f-uc">Use case</a> · <a href="#f-report-metrics">Nhóm số liệu</a> · <a href="#f-export">Luồng export</a> · <a href="#f-pdf">PDF</a> · <a href="#f-data-display">Vị trí hiển thị dữ liệu</a></p>
+<p><a href="#f-permission">Tác nhân và quyền</a> · <a href="#f-scope">Các phạm vi</a> · <a href="#f-layout">Dashboard</a> · <a href="#f-filter">Filter</a> · <a href="#f-uc">Use case</a> · <a href="#f-report-metrics">Nhóm số liệu</a> · <a href="#f-export">Luồng export</a> · <a href="#f-pdf">PDF</a> · <a href="#f-data-display">Vị trí hiển thị dữ liệu</a></p>
 <h3 id="f-purpose">1.1. Mục đích của tính năng</h3>
-<p>Overview giúp đội tuyển dụng xem có bao nhiêu CV và ứng viên, hồ sơ đang ở những vòng nào và kết quả AI chấm CV. Filter giúp thu hẹp các số này theo vị trí, recruiter phụ trách và <span class="ui" lang="en">Date range</span>.</p>
+<p>Dashboard giúp đội tuyển dụng xem có bao nhiêu CV và ứng viên, hồ sơ đang ở những vòng nào và kết quả AI chấm CV. Filter giúp thu hẹp các số này theo vị trí, recruiter phụ trách và <span class="ui" lang="en">Date range</span>.</p>
 <p>Export Report giúp chia sẻ kết quả trong buổi rà soát tuyển dụng và lưu số liệu theo <span class="ui" lang="en">Date range</span> để đối chiếu. Bản xuất ghi phạm vi vị trí và <span class="ui" lang="en">Date range</span> đã chọn để người đọc biết bộ dữ liệu nào được dùng.</p>
 
 <h4 id="f-data-terms">1.1.1. CV, ứng viên và hồ sơ ứng tuyển</h4>
@@ -112,22 +112,22 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <h3 id="f-permission">1.2. Tác nhân và quyền sử dụng</h3>
 <p>Phạm vi vị trí trong bảng áp dụng cho thẻ số, biểu đồ, bản xem trước và file tải. Với Interviewer và Mentor, bảng xét tài khoản chỉ có vai trò tương ứng.</p>
 <div class="table-wrap"><table class="permission-matrix">
-<thead><tr><th scope="col">Tác nhân</th><th scope="col">Dùng tính năng để làm gì</th><th scope="col">Phạm vi vị trí</th><th scope="col">Mở Overview<br><a href="#uc-01">UC-01</a></th><th scope="col">Áp dụng filter<br><a href="#uc-02">UC-02</a></th><th scope="col">Xem trước và tải báo cáo<br><a href="#uc-03">UC-03</a> · <a href="#uc-04">UC-04</a></th></tr></thead>
+<thead><tr><th scope="col">Tác nhân</th><th scope="col">Dùng tính năng để làm gì</th><th scope="col">Phạm vi vị trí</th><th scope="col">Mở Dashboard<br><a href="#uc-01">UC-01</a></th><th scope="col">Áp dụng filter<br><a href="#uc-02">UC-02</a></th><th scope="col">Xem trước và tải báo cáo<br><a href="#uc-03">UC-03</a> · <a href="#uc-04">UC-04</a></th></tr></thead>
 <tbody>
 <tr><th scope="row">HR</th><td>Theo dõi CV, tổng ứng viên và hồ sơ theo vòng. Lọc theo <span class="ui" lang="en">Date range</span> hoặc nhóm vị trí trước khi xem trước và tải báo cáo tuyển dụng.</td><td>Toàn bộ vị trí.</td><td>✓</td><td>✓</td><td>✓</td></tr>
 <tr><th scope="row">Admin</th><td>Kiểm tra số liệu tuyển dụng của các chapter hoặc vị trí trong <span class="ui" lang="en">Date range</span> đã chọn. Xem trước và tải PDF theo phạm vi đã lọc.</td><td>Toàn bộ vị trí.</td><td>✓</td><td>✓</td><td>✓</td></tr>
 <tr><th scope="row">Recruiter</th><td>Xem CV, số hồ sơ đang xử lý và kết quả tuyển ở các vị trí được phân quyền. Lọc theo vị trí, nguồn hoặc <span class="ui" lang="en">Date range</span> rồi xem trước và tải báo cáo.</td><td>Vị trí được phân quyền.</td><td>✓</td><td>✓</td><td>✓</td></tr>
 <tr><th scope="row">Chapter Head</th><td>Rà soát lượng hồ sơ và các vòng đang xử lý ở những vị trí được phân quyền. Lọc theo chapter hoặc vị trí rồi xem trước và tải báo cáo.</td><td>Vị trí được phân quyền.</td><td>✓</td><td>✓</td><td>✓</td></tr>
-<tr><th scope="row">Interviewer</th><td>Ngoài phạm vi của Overview chung và Export report.</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
-<tr><th scope="row">Mentor</th><td>Ngoài phạm vi của Overview chung và Export report.</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">Interviewer</th><td>Ngoài phạm vi của Dashboard chung và Export report.</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">Mentor</th><td>Ngoài phạm vi của Dashboard chung và Export report.</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
 </tbody></table></div>
 <p><b>✓</b> Có quyền · <b>—</b> Ngoài phạm vi</p>
 <h3 id="f-scope">1.3. Các phạm vi trong tính năng</h3>
 <div class="table-wrap"><table class="display-table">
 <thead><tr><th scope="col">Mã / Phạm vi</th><th scope="col">Cách xác định</th><th scope="col">Dùng trong</th></tr></thead><tbody>
-<tr id="P-01"><th scope="row"><span class="row-code">P-01</span> · Quyền xem vị trí</th><td>Xác định người dùng được xem những vị trí nào. HR và Admin được xem mọi vị trí. Recruiter và Chapter Head chỉ xem các vị trí được phân quyền theo <a href="#f-permission">bảng quyền</a>.</td><td>Áp dụng khi mở Overview, lọc, xem trước và tải báo cáo.</td></tr>
-<tr id="P-02"><th scope="row"><span class="row-code">P-02</span> · Dữ liệu theo filter</th><td>Trong các vị trí được phép xem, <span class="ui" lang="en">Chapter</span>, <span class="ui" lang="en">Position</span>, <span class="ui" lang="en">Job type</span> và <span class="ui" lang="en">Recruiter</span> xác định các vị trí đưa vào số liệu. Khi chọn recruiter cụ thể, <span class="ui" lang="en">Total CV</span> và <span class="ui" lang="en">CV sources</span> chỉ tính CV do tài khoản đã chọn tải lên trong các vị trí đó. <span class="ui" lang="en">Source</span> lọc CV và hồ sơ theo nguồn ghi trên từng bản ghi. Khi mở trang, số liệu dùng filter mặc định. Khi đổi filter, bấm <span class="ui" lang="en">Apply</span> để áp dụng lựa chọn mới.</td><td>Thẻ số và biểu đồ trên Overview. Báo cáo dùng lại các filter đã áp dụng.</td></tr>
-<tr id="P-03"><th scope="row"><span class="row-code">P-03</span> · Thời gian</th><td><span class="ui" lang="en">Date range</span> mặc định từ một tháng trước đến hôm nay (UTC +7). Tính cả <span class="ui" lang="en">Start date</span> và <span class="ui" lang="en">End date</span>. Bấm <span class="ui" lang="en">Apply</span> để dùng khoảng đã chọn. Nếu khoảng này kéo dài đến hôm nay, lấy dữ liệu đến lúc xem.</td><td>Overview, bản xem trước và file tải.</td></tr>
+<tr id="P-01"><th scope="row"><span class="row-code">P-01</span> · Quyền xem vị trí</th><td>Xác định người dùng được xem những vị trí nào. HR và Admin được xem mọi vị trí. Recruiter và Chapter Head chỉ xem các vị trí được phân quyền theo <a href="#f-permission">bảng quyền</a>.</td><td>Áp dụng khi mở Dashboard, lọc, xem trước và tải báo cáo.</td></tr>
+<tr id="P-02"><th scope="row"><span class="row-code">P-02</span> · Dữ liệu theo filter</th><td>Trong các vị trí được phép xem, <span class="ui" lang="en">Chapter</span>, <span class="ui" lang="en">Position</span>, <span class="ui" lang="en">Job type</span> và <span class="ui" lang="en">Recruiter</span> xác định các vị trí đưa vào số liệu. Khi chọn recruiter cụ thể, <span class="ui" lang="en">Total CV</span> và <span class="ui" lang="en">CV sources</span> chỉ tính CV do tài khoản đã chọn tải lên trong các vị trí đó. <span class="ui" lang="en">Source</span> lọc CV và hồ sơ theo nguồn ghi trên từng bản ghi. Khi mở trang, số liệu dùng filter mặc định. Khi đổi filter, bấm <span class="ui" lang="en">Apply</span> để áp dụng lựa chọn mới.</td><td>Thẻ số và biểu đồ trên Dashboard. Báo cáo dùng lại các filter đã áp dụng.</td></tr>
+<tr id="P-03"><th scope="row"><span class="row-code">P-03</span> · Thời gian</th><td><span class="ui" lang="en">Date range</span> mặc định từ một tháng trước đến hôm nay (UTC +7). Tính cả <span class="ui" lang="en">Start date</span> và <span class="ui" lang="en">End date</span>. Bấm <span class="ui" lang="en">Apply</span> để dùng khoảng đã chọn. Nếu khoảng này kéo dài đến hôm nay, lấy dữ liệu đến lúc xem.</td><td>Dashboard, bản xem trước và file tải.</td></tr>
 <tr><td colspan="3">
 <table class="metric-table" aria-label="P-03 · Mốc thời gian theo chỉ số">
 <thead><tr><th scope="col">Chỉ số</th><th scope="col">Ngày hoặc thời điểm dùng</th></tr></thead>
@@ -144,12 +144,12 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 </tbody>
 </table>
 </td></tr>
-<tr id="P-04"><th scope="row"><span class="row-code">P-04</span> · Nội dung xuất báo cáo</th><td>Báo cáo dùng các vị trí và filter đang áp dụng trên Overview. <span class="ui" lang="en">Report sections</span> quyết định bảng số liệu nào xuất hiện. <span class="ui" lang="en">Include details</span> thêm các dòng thuộc nhóm đã chọn mà người dùng được phép xem. Có thể tải trực tiếp hoặc xem trước theo cùng bộ lựa chọn.</td><td><span class="ui" lang="en">Export report</span> · Xem trước và tải PDF.</td></tr>
+<tr id="P-04"><th scope="row"><span class="row-code">P-04</span> · Nội dung xuất báo cáo</th><td>Báo cáo dùng các vị trí và filter đang áp dụng trên Dashboard. <span class="ui" lang="en">Report sections</span> quyết định bảng số liệu nào xuất hiện. <span class="ui" lang="en">Include details</span> thêm các dòng thuộc nhóm đã chọn mà người dùng được phép xem. Có thể tải trực tiếp hoặc xem trước theo cùng bộ lựa chọn.</td><td><span class="ui" lang="en">Export report</span> · Xem trước và tải PDF.</td></tr>
 </tbody></table></div>
-<h3 id="f-layout">1.4. Trang Overview cấp Position Management</h3>
-<p>Mở <span class="ui" lang="en">Overview</span> từ <span class="ui" lang="en">Position Management</span>, ở cùng cấp với danh sách vị trí. Đầu trang hiện <a href="#f-filter">các filter chung</a>. Mặc định lấy mọi vị trí trong quyền xem và mọi nguồn, với <span class="ui" lang="en">Date range</span> từ một tháng trước đến hôm nay. <a href="#uc-01">UC-01</a> ghi rõ dữ liệu dùng cho từng số.</p>
+<h3 id="f-layout">1.4. Trang Dashboard cấp Position Management</h3>
+<p>Mở <span class="ui" lang="en">Dashboard</span> từ <span class="ui" lang="en">Position Management</span>, ở cùng cấp với danh sách vị trí. Đầu trang hiện <a href="#f-filter">các filter chung</a>. Mặc định lấy mọi vị trí trong quyền xem và mọi nguồn, với <span class="ui" lang="en">Date range</span> từ một tháng trước đến hôm nay. <a href="#uc-01">UC-01</a> ghi rõ dữ liệu dùng cho từng số.</p>
 <p>Bấm <span class="ui" lang="en">Apply</span> để xem số liệu theo filter đã chọn. Bấm <span class="ui" lang="en">Refresh</span> để <a href="#f-reset-filters">đưa filter về mặc định</a>. Bấm <span class="ui" lang="en">Export report</span> để <a href="#f-export-flow">tải PDF</a> theo filter đã áp dụng. <span class="ui" lang="en">Preview</span> là tùy chọn.</p>
-<h4 id="f-overview-cards">1.4.1. Ba thẻ số ở đầu trang</h4>
+<h4 id="f-Dashboard-cards">1.4.1. Ba thẻ số ở đầu trang</h4>
 <p>Mỗi thẻ hiện tên chỉ số, một số tổng và đơn vị. Các thẻ dùng cùng phạm vi vị trí. <a href="#uc-01">UC-01</a> mô tả dữ liệu của từng thẻ theo <span class="ui" lang="en">Date range</span>.</p>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Thẻ số</th><th scope="col">Giá trị hiển thị</th></tr></thead><tbody>
@@ -157,16 +157,16 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <tr><td><a href="#PL-02"><span class="ui" lang="en">Total Candidates</span></a></td><td>Số người có hồ sơ được thêm vào vị trí trong <span class="ui" lang="en">Date range</span>.</td></tr>
 <tr id="f-applications-in-progress"><td><span class="ui" lang="en">Applications in progress</span></td><td>Số hồ sơ ứng tuyển chưa ở trạng thái kết thúc. Các trạng thái kết thúc gồm những trường hợp như <span class="ui" lang="en">Completed</span> (đã hoàn tất), <span class="ui" lang="en">Rejected</span> (bị loại) hoặc ứng viên đã rút. Mỗi hồ sơ được tính một lần theo trạng thái tại <a href="#P-03">mốc xem số liệu</a>. Ví dụ, chọn <span class="ui" lang="en">Date range</span> từ ngày 20 đến hôm nay thì hồ sơ thêm ngày 18 vẫn được tính nếu hôm nay hồ sơ còn trong quy trình.</td></tr>
 </tbody></table></div>
-<h4 id="f-overview-charts">1.4.2. Biểu đồ chính dưới hàng thẻ số</h4>
+<h4 id="f-Dashboard-charts">1.4.2. Biểu đồ chính dưới hàng thẻ số</h4>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Khối số liệu</th><th scope="col">Dạng hiển thị</th><th scope="col">Nhãn và số liệu</th></tr></thead><tbody>
-<tr id="f-overview-cv-sources"><td><a href="#IN-03"><span class="ui" lang="en">CV sources</span></a></td><td>Biểu đồ thanh ngang ngay dưới hàng thẻ số.</td><td>Mỗi thanh ghi tên nguồn và số CV của nguồn đó, lấy từ cùng số liệu <span class="ui" lang="en">Total CV</span>. Thẻ <span class="ui" lang="en">Total CV</span> và các thanh theo nguồn hiển thị sẵn, cùng dùng filter đang áp dụng, gồm <span class="ui" lang="en">Date range</span>.</td></tr>
+<tr id="f-Dashboard-cv-sources"><td><a href="#IN-03"><span class="ui" lang="en">CV sources</span></a></td><td>Biểu đồ thanh ngang ngay dưới hàng thẻ số.</td><td>Mỗi thanh ghi tên nguồn và số CV của nguồn đó, lấy từ cùng số liệu <span class="ui" lang="en">Total CV</span>. Thẻ <span class="ui" lang="en">Total CV</span> và các thanh theo nguồn hiển thị sẵn, cùng dùng filter đang áp dụng, gồm <span class="ui" lang="en">Date range</span>.</td></tr>
 <tr><td><a href="#ST-01"><span class="ui" lang="en">Pipeline</span></a></td><td>Biểu đồ bốn cột có hộp chi tiết khi di chuột.</td><td>Mỗi cột ghi tổng số hồ sơ đang ở các vòng có cùng <span class="ui" lang="en">Stage type</span>. Các cột là <span class="ui" lang="en">None</span>, <span class="ui" lang="en">Allow schedule</span>, <span class="ui" lang="en">Offer</span> và <span class="ui" lang="en">Probation</span>. Di chuột vào bất kỳ cột nào để tự hiện số liệu chi tiết của cột đó. <a href="#f-pipeline-format">Xem nội dung từng hộp</a>.</td></tr>
 <tr><td><a href="#QL-01"><span class="ui" lang="en">Match bands</span></a></td><td>Biểu đồ thanh ngang theo nhóm điểm AI.</td><td>Tên nhóm nằm bên trái, số hồ sơ nằm bên phải. Thanh càng dài khi nhóm có càng nhiều hồ sơ. Ví dụ, <span class="ui" lang="en">Strong match</span> hiện số <b>12</b> khi có 12 hồ sơ thuộc nhóm đó. Dùng các nhóm <span class="ui" lang="en">Strong match</span>, <span class="ui" lang="en">Good match</span>, <span class="ui" lang="en">Partial</span>, <span class="ui" lang="en">Limited</span> và <span class="ui" lang="en">Needs manual review</span>. Mỗi hồ sơ có <span class="ui" lang="en">Match band</span> được tính vào thanh mang tên nhóm đó.</td></tr>
 </tbody></table></div>
 <p class="note">Ví dụ, thẻ <span class="ui" lang="en">Total CV</span> hiện <b>120 CV</b>. Biểu đồ <span class="ui" lang="en">CV sources</span> bên dưới hiện LinkedIn <b>50</b>, TopCV <b>40</b> và Referral <b>30</b>.</p>
 <p>Khi cần xem một phạm vi cụ thể, chọn <a href="#f-filter">filter tương ứng</a> rồi bấm <span class="ui" lang="en">Apply</span>. Ví dụ, chọn LinkedIn ở <span class="ui" lang="en">Source</span> để xem số liệu của nguồn này.</p>
-<h3 id="f-filter">1.5. Các thẻ filter trong Overview — UC-02</h3>
+<h3 id="f-filter">1.5. Các thẻ filter trong Dashboard — UC-02</h3>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Filter</th><th scope="col">Mặc định và lựa chọn</th><th scope="col">Ảnh hưởng đến số liệu</th><th scope="col" class="scope-cell">Phạm vi</th></tr></thead><tbody>
 <tr><td><span class="ui" lang="en">Chapter</span></td><td>Tất cả chapter trong quyền xem. Có thể chọn nhiều chapter.</td><td>Số liệu lấy từ các vị trí thuộc ít nhất một chapter đã chọn. Vị trí thuộc nhiều chapter được tính một lần.</td><td><span class="scope-codes"><a class="row-code" href="#P-01">P-01</a> <a class="row-code" href="#P-02">P-02</a></span></td></tr>
@@ -177,16 +177,16 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <tr><td><span class="ui" lang="en">Date range</span></td><td><span class="ui" lang="en">Start date</span> cách hôm nay một tháng. <span class="ui" lang="en">End date</span> là hôm nay (UTC +7). Có thể chọn tháng, quý, năm hoặc nhập <span class="ui" lang="en">Start date</span> và <span class="ui" lang="en">End date</span>.</td><td>Xác định <span class="ui" lang="en">Date range</span> dùng cho <a href="#uc-01-metrics">từng chỉ số</a>. Có thể đổi <span class="ui" lang="en">End date</span> sang ngày trong quá khứ, sớm nhất là <span class="ui" lang="en">Start date</span> đang chọn. Ngày muộn nhất là hôm nay. Nếu tháng trước thiếu ngày tương ứng, mặc định lấy ngày cuối tháng đó. Nếu chọn tháng, quý hoặc năm hiện tại, <span class="ui" lang="en">End date</span> là hôm nay.</td><td><span class="scope-codes"><a class="row-code" href="#P-03">P-03</a></span></td></tr>
 </tbody></table></div>
 <p>Bấm <span class="ui" lang="en">Apply</span> để cập nhật cùng lúc các thẻ số và biểu đồ theo filter đã chọn. Lịch chỉ cho chọn đến hôm nay. Nếu nhập <span class="ui" lang="en">Date range</span> không hợp lệ, báo lỗi tại <span class="ui" lang="en">Date range</span>, giữ số liệu đang xem và khóa <span class="ui" lang="en">Export report</span> đến khi filter hợp lệ. Nếu đổi Chapter, Job type hoặc Recruiter làm vị trí đã chọn nằm ngoài phạm vi lọc, hệ thống báo vị trí cần chọn lại.</p>
-<p id="f-reset-filters">Bấm <span class="ui" lang="en">Refresh</span> để xóa các lựa chọn hiện tại ở tất cả filter. <span class="ui" lang="en">Overview</span> trở lại trạng thái mặc định.</p>
-<h3 id="f-uc">1.6. Use case của Overview và Export report</h3>
+<p id="f-reset-filters">Bấm <span class="ui" lang="en">Refresh</span> để xóa các lựa chọn hiện tại ở tất cả filter. <span class="ui" lang="en">Dashboard</span> trở lại trạng thái mặc định.</p>
+<h3 id="f-uc">1.6. Use case của Dashboard và Export report</h3>
 <p><a href="#uc-01">UC-01</a> · <a href="#uc-02">UC-02</a> · <a href="#uc-03">UC-03</a> · <a href="#uc-04">UC-04</a> · <a href="#diagrams">Sơ đồ các use case</a></p>
 <p>Luồng dưới đây mô tả hành vi cần có của tính năng. Phần dữ liệu trong từng use case ghi bảng và trường đang có trong SmartHire, cùng các mốc còn cần xác nhận để hiển thị đúng chỉ số.</p>
 <div class="uc">
-<h4 id="uc-01">1.6.1. UC-01 · Xem Overview tuyển dụng</h4>
+<h4 id="uc-01">1.6.1. UC-01 · Xem Dashboard tuyển dụng</h4>
 <dl>
 <dt>Tác nhân</dt><dd>HR, Admin, Recruiter và Chapter Head theo phạm vi vị trí được phép xem.</dd>
-<dt>Kích hoạt</dt><dd>Mở <span class="ui" lang="en">Overview</span> trong <span class="ui" lang="en">Position Management</span>.</dd>
-<dt>Tiền điều kiện</dt><dd>Đã đăng nhập và có quyền mở Overview theo <a href="#f-permission">bảng quyền</a>. Tài khoản thiếu quyền dừng ở bước kiểm tra truy cập trước khi hiển thị số liệu.</dd>
+<dt>Kích hoạt</dt><dd>Mở <span class="ui" lang="en">Dashboard</span> trong <span class="ui" lang="en">Position Management</span>.</dd>
+<dt>Tiền điều kiện</dt><dd>Đã đăng nhập và có quyền mở Dashboard theo <a href="#f-permission">bảng quyền</a>. Tài khoản thiếu quyền dừng ở bước kiểm tra truy cập trước khi hiển thị số liệu.</dd>
 <dt>Phạm vi áp dụng</dt><dd>Xác định vị trí trong quyền xem (<a class="row-code" href="#P-01">P-01</a>), dùng các filter mặc định (<a class="row-code" href="#P-02">P-02</a>) và lấy số liệu theo <span class="ui" lang="en">Date range</span> mặc định (<a class="row-code" href="#P-03">P-03</a>).</dd>
 </dl>
 <h5>Luồng chính</h5>
@@ -203,9 +203,9 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <tr><th scope="row"><span class="ui" lang="en">Date range</span></th><td><span class="ui" lang="en">Start date</span> cách hôm nay một tháng. <span class="ui" lang="en">End date</span> là hôm nay (UTC +7).</td><td><span class="scope-codes"><a class="row-code" href="#P-03">P-03</a></span></td></tr>
 </tbody></table></div>
 </li>
-<li id="uc-01-metrics"><b>Lấy số liệu.</b> Overview mặc định dùng <span class="ui" lang="en">Date range</span> từ <b>một tháng trước đến hôm nay</b> (UTC +7). Bảng dưới ghi dữ liệu dùng cho từng thẻ số và biểu đồ.
+<li id="uc-01-metrics"><b>Lấy số liệu.</b> Dashboard mặc định dùng <span class="ui" lang="en">Date range</span> từ <b>một tháng trước đến hôm nay</b> (UTC +7). Bảng dưới ghi dữ liệu dùng cho từng thẻ số và biểu đồ.
 <div class="table-wrap"><table>
-<thead><tr><th scope="col">Thẻ số hoặc biểu đồ</th><th scope="col">Dữ liệu tính khi mở Overview</th><th scope="col" class="scope-cell">Phạm vi</th></tr></thead><tbody>
+<thead><tr><th scope="col">Thẻ số hoặc biểu đồ</th><th scope="col">Dữ liệu tính khi mở Dashboard</th><th scope="col" class="scope-cell">Phạm vi</th></tr></thead><tbody>
 <tr><th scope="row">Thẻ <span class="ui" lang="en">Total CV</span></th><td>Số file CV SmartHire đã nhận trong <span class="ui" lang="en">Date range</span> ở các vị trí đang xem. Đơn vị là file CV.</td><td><span class="scope-codes"><a class="row-code" href="#P-01">P-01</a> <a class="row-code" href="#P-02">P-02</a> <a class="row-code" href="#P-03">P-03</a></span></td></tr>
 <tr><th scope="row">Thẻ <span class="ui" lang="en">Total Candidates</span></th><td>Số người có ít nhất một hồ sơ được thêm vào các vị trí đang xem trong <span class="ui" lang="en">Date range</span>. Một người có hồ sơ ở nhiều vị trí vẫn tính một lần. Đơn vị là người.</td><td><span class="scope-codes"><a class="row-code" href="#P-01">P-01</a> <a class="row-code" href="#P-02">P-02</a> <a class="row-code" href="#P-03">P-03</a></span></td></tr>
 <tr><th scope="row">Thẻ <span class="ui" lang="en">Applications in progress</span></th><td>Đếm hồ sơ theo <a href="#f-applications-in-progress">trạng thái hồ sơ</a> trong phạm vi xem và mốc thời gian ở <a href="#P-03">P-03</a>. Một người có hai hồ sơ đang xử lý ở hai vị trí được tính hai hồ sơ. Đơn vị là hồ sơ.</td><td><span class="scope-codes"><a class="row-code" href="#P-01">P-01</a> <a class="row-code" href="#P-02">P-02</a> <a class="row-code" href="#P-03">P-03</a></span></td></tr>
@@ -218,9 +218,9 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <li><b>Hiển thị kết quả.</b> Ngay khi tải xong, hệ thống hiện ba thẻ số ở đầu trang và ba biểu đồ bên dưới theo filter mặc định. Người dùng chỉnh filter theo <a href="#uc-02">UC-02</a> khi muốn đổi phạm vi.</li>
 </ol>
 <h5>Luồng thay thế</h5>
-<p>Người dùng vẫn chỉ mở Overview. Hệ thống tự chọn nhánh theo dữ liệu tìm thấy ở lần tải đầu tiên.</p>
+<p>Người dùng vẫn chỉ mở Dashboard. Hệ thống tự chọn nhánh theo dữ liệu tìm thấy ở lần tải đầu tiên.</p>
 <ul>
-<li><b>A1 · Không có vị trí trong phạm vi.</b> Tại bước 1, tài khoản có quyền mở Overview và phạm vi của tài khoản đang rỗng. Filter <span class="ui" lang="en">Position</span> có danh sách rỗng. Trang hiển thị <span class="ui" lang="en">No positions in scope</span>.</li>
+<li><b>A1 · Không có vị trí trong phạm vi.</b> Tại bước 1, tài khoản có quyền mở Dashboard và phạm vi của tài khoản đang rỗng. Filter <span class="ui" lang="en">Position</span> có danh sách rỗng. Trang hiển thị <span class="ui" lang="en">No positions in scope</span>.</li>
 <li><b>A2 · Có vị trí nhưng chưa có CV hoặc hồ sơ ứng tuyển trong phạm vi đang xem.</b> Tại bước 3, trang vẫn hiện các số có dữ liệu trong phạm vi. Chỉ số đếm hiển thị 0 khi có đủ dữ liệu để tính và không có bản ghi khớp filter. Ô thiếu dữ liệu hiển thị <span class="ui" lang="en">Insufficient data</span>.</li>
 </ul>
 <h5>Dữ liệu sử dụng và tác động</h5>
@@ -232,14 +232,14 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <tr><th scope="row">Vòng và kết quả AI</th><td><code>campaign_applied.current_job_stage_mapping_id</code> nối tới <code>job_stage_mappings</code> và <code>pipeline_stages.stage_type</code>. Trạng thái dừng dựa vào <code>ended_at</code> và cờ của bước phụ trong <code>pipeline_sub_stages</code>. <code>active_cv_version_id</code> nối tới <code>cv_detail_versions.jd_match_score</code> và <code>jd_match_status</code> để xác định nhóm điểm AI. <a href="../../lib/position/current-stage-summary.ts"><code>lib/position/current-stage-summary.ts</code></a> · <a href="../../lib/position/list-position-candidates.ts"><code>lib/position/list-position-candidates.ts</code></a>.</td><td><span class="scope-codes"><a class="row-code" href="#P-01">P-01</a> <a class="row-code" href="#P-02">P-02</a> <a class="row-code" href="#P-03">P-03</a></span></td></tr>
 </tbody></table></div>
 <p><b>Tác động dữ liệu.</b> Đọc các bảng tuyển dụng và tạo số tổng hợp để hiển thị. Vị trí, CV, hồ sơ và điểm AI là dữ liệu read-only trong use case này.</p>
-<p><a href="#f-layout">Các thẻ và biểu đồ</a> · <a href="#display-overview">Vị trí hiển thị dữ liệu</a> · <a href="#ac-overview">Tiêu chí nghiệm thu</a></p>
+<p><a href="#f-layout">Các thẻ và biểu đồ</a> · <a href="#display-Dashboard">Vị trí hiển thị dữ liệu</a> · <a href="#ac-Dashboard">Tiêu chí nghiệm thu</a></p>
 </div>
 <div class="uc">
-<h4 id="uc-02">1.6.2. UC-02 · Lọc số liệu trên Overview</h4>
+<h4 id="uc-02">1.6.2. UC-02 · Lọc số liệu trên Dashboard</h4>
 <dl>
 <dt>Tác nhân</dt><dd>HR, Admin, Recruiter và Chapter Head theo phạm vi vị trí được phép xem.</dd>
-<dt>Kích hoạt</dt><dd>Chỉnh một hoặc nhiều filter trên Overview rồi bấm <span class="ui" lang="en">Apply</span>.</dd>
-<dt>Tiền điều kiện</dt><dd>Đang ở <span class="ui" lang="en">Overview</span>. Các lựa chọn lấy theo phạm vi người dùng được phép xem.</dd>
+<dt>Kích hoạt</dt><dd>Chỉnh một hoặc nhiều filter trên Dashboard rồi bấm <span class="ui" lang="en">Apply</span>.</dd>
+<dt>Tiền điều kiện</dt><dd>Đang ở <span class="ui" lang="en">Dashboard</span>. Các lựa chọn lấy theo phạm vi người dùng được phép xem.</dd>
 <dt>Phạm vi áp dụng</dt><dd>Giới hạn lựa chọn trong quyền xem (<a class="row-code" href="#P-01">P-01</a>). Cập nhật dữ liệu theo filter vị trí và nguồn (<a class="row-code" href="#P-02">P-02</a>) và <span class="ui" lang="en">Date range</span> đã áp dụng (<a class="row-code" href="#P-03">P-03</a>).</dd>
 </dl>
 <h5>Luồng chính</h5>
@@ -252,15 +252,15 @@ tr.doc-target > td, h2.doc-target, h3.doc-target, h4.doc-target, article.doc-tar
 <li><span class="ui" lang="en">Job type</span> — loại tuyển của vị trí nằm trong các loại đã chọn.</li>
 <li><span class="ui" lang="en">Recruiter</span> — mặc định là <span class="ui" lang="en">All</span>. Khi chọn recruiter, lấy các vị trí do ít nhất một người đã chọn phụ trách.</li>
 </ul>
-Filter để <span class="ui" lang="en">All</span> giữ toàn bộ lựa chọn trong quyền xem. Với <span class="ui" lang="en">Recruiter</span>, giá trị này bao gồm cả vị trí chưa phân công. Nếu một vị trí khớp nhiều chapter hoặc recruiter đã chọn, Overview chỉ cộng số liệu của vị trí đó một lần.
-<p><b>Ví dụ.</b> Lan và Minh cùng phụ trách Backend Engineer. Khi chọn cả hai ở <span class="ui" lang="en">Recruiter</span>, Overview tính vị trí đó một lần. <span class="ui" lang="en">Total CV</span> đếm các CV do Lan hoặc Minh tải lên cho vị trí này trong <span class="ui" lang="en">Date range</span> và khớp <span class="ui" lang="en">Source</span>.</p></li>
+Filter để <span class="ui" lang="en">All</span> giữ toàn bộ lựa chọn trong quyền xem. Với <span class="ui" lang="en">Recruiter</span>, giá trị này bao gồm cả vị trí chưa phân công. Nếu một vị trí khớp nhiều chapter hoặc recruiter đã chọn, Dashboard chỉ cộng số liệu của vị trí đó một lần.
+<p><b>Ví dụ.</b> Lan và Minh cùng phụ trách Backend Engineer. Khi chọn cả hai ở <span class="ui" lang="en">Recruiter</span>, Dashboard tính vị trí đó một lần. <span class="ui" lang="en">Total CV</span> đếm các CV do Lan hoặc Minh tải lên cho vị trí này trong <span class="ui" lang="en">Date range</span> và khớp <span class="ui" lang="en">Source</span>.</p></li>
 <li><b>Lọc CV và hồ sơ ứng tuyển.</b> Hệ thống dùng tập vị trí ở bước 2 rồi áp dụng nguồn và <span class="ui" lang="en">Date range</span> cho <a href="#f-data-terms">từng loại dữ liệu</a>.
 <ul>
 <li><b>CV.</b> <span class="ui" lang="en">Total CV</span> đếm file CV nếu hệ thống đã nhận file cho một vị trí trong phạm vi, ngày nhận nằm trong <span class="ui" lang="en">Date range</span> và nguồn ghi lúc nhận file khớp <span class="ui" lang="en">Source</span> đang chọn. Khi chọn recruiter cụ thể, chỉ tính CV do các tài khoản đã chọn tải lên. <span class="ui" lang="en">CV sources</span> dùng cùng tập CV với <span class="ui" lang="en">Total CV</span>.</li>
 <li><b>Hồ sơ ứng tuyển</b> khớp filter khi thuộc một vị trí trong phạm vi, nguồn ghi trên chính hồ sơ khớp <span class="ui" lang="en">Source</span> và hồ sơ đáp ứng cách dùng <span class="ui" lang="en">Date range</span> của chỉ số. Ví dụ, <span class="ui" lang="en">Total Candidates</span> lấy hồ sơ được thêm trong <span class="ui" lang="en">Date range</span>. <span class="ui" lang="en">Pipeline</span> lấy cùng danh sách hồ sơ với thẻ <span class="ui" lang="en">Applications in progress</span> rồi chia theo loại vòng. <a href="#uc-01-metrics">Xem cách lấy dữ liệu từng chỉ số</a>.</li>
 </ul>
 Khi <span class="ui" lang="en">Source</span> để <span class="ui" lang="en">All</span>, hệ thống lấy CV từ tất cả nguồn đã ghi nhận và không giới hạn hồ sơ theo nguồn. Các số phỏng vấn, offer và thử việc trong <span class="ui" lang="en">Pipeline</span> dùng cùng phạm vi vị trí và nguồn trên hồ sơ. <span class="ui" lang="en">Date range</span> được áp dụng theo <a href="#f-pipeline-metrics">từng chỉ số tiến độ</a>. Điểm AI chấm CV theo mô tả công việc dùng để chia nhóm hồ sơ trên <span class="ui" lang="en">Match bands</span>. Số vị trí theo trạng thái lấy từ tập vị trí ở bước 2.</li>
-<li><b>Hiện kết quả lọc.</b> Các thẻ số và biểu đồ cập nhật cùng lúc. <span class="ui" lang="en">Export report</span> dùng các filter đã áp dụng trên Overview.</li>
+<li><b>Hiện kết quả lọc.</b> Các thẻ số và biểu đồ cập nhật cùng lúc. <span class="ui" lang="en">Export report</span> dùng các filter đã áp dụng trên Dashboard.</li>
 </ol>
 <h5>Luồng thay thế</h5>
 <ul>
@@ -278,25 +278,25 @@ Khi <span class="ui" lang="en">Source</span> để <span class="ui" lang="en">Al
 <tr><th scope="row"><span class="ui" lang="en">Date range</span></th><td>Các mốc đã có gồm <code>file_uploads.created_at</code> cho thời điểm tạo bản ghi tiếp nhận file, <code>campaign_applied.created_at</code> cho ngày thêm hồ sơ và <code>candidate_stage_history.at</code> cho chuyển vòng. Khi chọn <span class="ui" lang="en">Date range</span> trong quá khứ, cần lịch sử chuyển vòng để xác định vòng của từng hồ sơ theo cách tính ở <a href="#P-03">P-03</a>. <a href="../../lib/db/candidate-stage-history.ts"><code>lib/db/candidate-stage-history.ts</code></a>.</td><td><span class="scope-codes"><a class="row-code" href="#P-03">P-03</a></span></td></tr>
 </tbody></table></div>
 <p><b>Tác động dữ liệu.</b> Cập nhật filter đang áp dụng và số liệu hiển thị. Hồ sơ, vị trí và CV là dữ liệu read-only trong use case này.</p>
-<p><a href="#f-filter">Danh sách filter</a> · <a href="#display-overview">Vị trí hiển thị dữ liệu</a> · <a href="#ac-filters">Tiêu chí nghiệm thu</a></p>
+<p><a href="#f-filter">Danh sách filter</a> · <a href="#display-Dashboard">Vị trí hiển thị dữ liệu</a> · <a href="#ac-filters">Tiêu chí nghiệm thu</a></p>
 </div>
 <div class="uc">
 <h4 id="uc-03">1.6.3. UC-03 · Xem trước báo cáo</h4>
 <dl>
 <dt>Tác nhân</dt><dd>HR, Admin, Recruiter và Chapter Head theo phạm vi vị trí được phép xem.</dd>
 <dt>Kích hoạt</dt><dd>Bấm nút <span class="ui" lang="en">Export report</span>. Chọn các phần trong <span class="ui" lang="en">Report sections</span>, bật <span class="ui" lang="en">Include details</span> nếu cần, rồi bấm <span class="ui" lang="en">Preview</span>.</dd>
-<dt>Tiền điều kiện</dt><dd>Overview đã tải số liệu. Người dùng có quyền xuất báo cáo trong phạm vi đang hiển thị. Filter đang dùng hợp lệ.</dd>
-<dt>Phạm vi áp dụng</dt><dd>Kiểm tra quyền xem (<a class="row-code" href="#P-01">P-01</a>) và dùng filter vị trí, nguồn (<a class="row-code" href="#P-02">P-02</a>) cùng <span class="ui" lang="en">Date range</span> đã áp dụng trên Overview (<a class="row-code" href="#P-03">P-03</a>). Nội dung xem trước lấy theo lựa chọn trong <span class="ui" lang="en">Report sections</span> và <span class="ui" lang="en">Include details</span> (<a class="row-code" href="#P-04">P-04</a>).</dd>
+<dt>Tiền điều kiện</dt><dd>Dashboard đã tải số liệu. Người dùng có quyền xuất báo cáo trong phạm vi đang hiển thị. Filter đang dùng hợp lệ.</dd>
+<dt>Phạm vi áp dụng</dt><dd>Kiểm tra quyền xem (<a class="row-code" href="#P-01">P-01</a>) và dùng filter vị trí, nguồn (<a class="row-code" href="#P-02">P-02</a>) cùng <span class="ui" lang="en">Date range</span> đã áp dụng trên Dashboard (<a class="row-code" href="#P-03">P-03</a>). Nội dung xem trước lấy theo lựa chọn trong <span class="ui" lang="en">Report sections</span> và <span class="ui" lang="en">Include details</span> (<a class="row-code" href="#P-04">P-04</a>).</dd>
 </dl>
 <h5>Luồng chính</h5>
 <ol>
-<li>Hệ thống hiển thị <span class="ui" lang="en">Date range</span> và các vị trí đang được xem trên Overview.</li>
+<li>Hệ thống hiển thị <span class="ui" lang="en">Date range</span> và các vị trí đang được xem trên Dashboard.</li>
 <li id="uc-03-report-sections"><b>Chọn phần số liệu cần xuất.</b> Mỗi lựa chọn trong <span class="ui" lang="en">Report sections</span> là một phần của báo cáo.
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Report sections</th><th scope="col">Số liệu trong phần này</th></tr></thead>
 <tbody>
 <tr><th scope="row"><a href="#f-plan"><span class="ui" lang="en">Recruitment plan and results</span></a></th><td>Số vị trí đang mở, đã đóng, tạm dừng và bản nháp. Có thêm <span class="ui" lang="en">Total CV</span> và <span class="ui" lang="en">Total Candidates</span>.</td></tr>
-<tr><th scope="row"><a href="#f-pipeline-metrics"><span class="ui" lang="en">Pipeline</span></a></th><td>Chia số <span class="ui" lang="en">Applications in progress</span> theo <span class="ui" lang="en">Stage type</span> của vòng mà từng hồ sơ đang ở, theo cùng <span class="ui" lang="en">Date range</span> với Overview. Bốn loại là <span class="ui" lang="en">None</span>, <span class="ui" lang="en">Allow schedule</span>, <span class="ui" lang="en">Offer</span> và <span class="ui" lang="en">Probation</span>. Các vòng cùng loại được cộng chung dù khác tên. Phần này còn có số buổi phỏng vấn đã thực hiện, số offer đã gửi, được chấp nhận hoặc bị từ chối, cùng số đang thử việc và đã qua thử việc. Khi bật <span class="ui" lang="en">Include details</span>, bảng chi tiết có <span class="ui" lang="en">Match band</span> và <span class="ui" lang="en">Interview result</span> (<span class="ui" lang="en">Passed</span> hoặc <span class="ui" lang="en">Failed</span>) theo quyền xem.</td></tr>
+<tr><th scope="row"><a href="#f-pipeline-metrics"><span class="ui" lang="en">Pipeline</span></a></th><td>Chia số <span class="ui" lang="en">Applications in progress</span> theo <span class="ui" lang="en">Stage type</span> của vòng mà từng hồ sơ đang ở, theo cùng <span class="ui" lang="en">Date range</span> với Dashboard. Bốn loại là <span class="ui" lang="en">None</span>, <span class="ui" lang="en">Allow schedule</span>, <span class="ui" lang="en">Offer</span> và <span class="ui" lang="en">Probation</span>. Các vòng cùng loại được cộng chung dù khác tên. Phần này còn có số buổi phỏng vấn đã thực hiện, số offer đã gửi, được chấp nhận hoặc bị từ chối, cùng số đang thử việc và đã qua thử việc. Khi bật <span class="ui" lang="en">Include details</span>, bảng chi tiết có <span class="ui" lang="en">Match band</span> và <span class="ui" lang="en">Interview result</span> (<span class="ui" lang="en">Passed</span> hoặc <span class="ui" lang="en">Failed</span>) theo quyền xem.</td></tr>
 <tr><th scope="row"><a href="#f-sources"><span class="ui" lang="en">CV sources</span></a></th><td>Số file CV đã nhận từ từng nguồn, ví dụ LinkedIn, TopCV và Referral.</td></tr>
 <tr><th scope="row"><a href="#f-hiring-time"><span class="ui" lang="en">Recruitment timing</span></a></th><td>Thời gian trung bình của các hồ sơ đã rời từng vòng và thời gian mở của các vị trí đã đóng. Cả hai chỉ số lọc theo ngày hoàn tất trong <span class="ui" lang="en">Date range</span>.</td></tr>
 <tr><th scope="row"><a href="#f-offers"><span class="ui" lang="en">Offer</span></a></th><td>Tổng số thư mời tuyển dụng đã gửi cho ứng viên trong <span class="ui" lang="en">Date range</span> và số thư theo từng trạng thái hiện tại. Năm trạng thái gồm <span class="ui" lang="en">Accepted</span>, <span class="ui" lang="en">Declined</span>, <span class="ui" lang="en">Awaiting response</span>, <span class="ui" lang="en">Expired</span> và <span class="ui" lang="en">Withdrawn</span>.</td></tr>
@@ -310,7 +310,7 @@ Khi <span class="ui" lang="en">Source</span> để <span class="ui" lang="en">Al
 </ol>
 <h5>Luồng thay thế</h5>
 <ul>
-<li><b>A1</b> Muốn đổi dữ liệu dùng cho báo cáo. Người dùng bấm <span class="ui" lang="en">Edit filters</span>, đổi hoặc đặt lại filter ở Overview, mở lại <span class="ui" lang="en">Export report</span> rồi bấm <span class="ui" lang="en">Preview</span>.</li>
+<li><b>A1</b> Muốn đổi dữ liệu dùng cho báo cáo. Người dùng bấm <span class="ui" lang="en">Edit filters</span>, đổi hoặc đặt lại filter ở Dashboard, mở lại <span class="ui" lang="en">Export report</span> rồi bấm <span class="ui" lang="en">Preview</span>.</li>
 <li><b>A2 · Đổi lựa chọn sau khi xem.</b> Khi đổi <span class="ui" lang="en">Report sections</span> hoặc <span class="ui" lang="en">Include details</span>, hệ thống ẩn bản xem trước cũ. Người dùng có thể bấm <span class="ui" lang="en">Preview</span> để xem cấu hình mới hoặc tải trực tiếp.</li>
 <li><b>A3 · Chưa chọn phần số liệu.</b> Nếu người dùng bỏ chọn tất cả mục trong <span class="ui" lang="en">Report sections</span>, hệ thống khóa <span class="ui" lang="en">Preview</span> và nút tải, đồng thời nhắc <span class="ui" lang="en">Select at least one report section</span>.</li>
 <li><b>A4 · Phần đã chọn không có bản ghi khớp filter.</b> Ví dụ, trong vị trí và <span class="ui" lang="en">Date range</span> đang xem có CV nhưng chưa gửi offer. Khi chọn <span class="ui" lang="en">Offer</span>, báo cáo giữ tên phần và ghi <span class="ui" lang="en">No data for the selected filters</span>. Người dùng vẫn xem trước và tải được. Nếu có bản ghi nhưng thiếu thông tin để tính chỉ số mà mục đó cần thì sẽ hiện <span class="ui" lang="en">Insufficient data</span>.</li>
@@ -341,7 +341,7 @@ Khi <span class="ui" lang="en">Source</span> để <span class="ui" lang="en">Al
 <ol>
 <li>Hệ thống kiểm tra lại quyền trên các vị trí sẽ xuất. Trong lúc chuẩn bị file, hiển thị <span class="ui" lang="en">Exporting…</span>.</li>
 <li>Hệ thống lấy dữ liệu theo filter đã áp dụng và tạo PDF theo phần số liệu và tùy chọn chi tiết đang chọn. Nếu đã có bản xem trước theo cùng lựa chọn, file khớp nội dung đã xem.</li>
-<li>Khi file sẵn sàng, người dùng bấm <span class="ui" lang="en">Download file</span> để tải. Bấm <span class="ui" lang="en">Close</span> để trở về Overview với filter đang dùng.</li>
+<li>Khi file sẵn sàng, người dùng bấm <span class="ui" lang="en">Download file</span> để tải. Bấm <span class="ui" lang="en">Close</span> để trở về Dashboard với filter đang dùng.</li>
 </ol>
 <h5>Luồng thay thế</h5>
 <ul>
@@ -360,7 +360,7 @@ Khi <span class="ui" lang="en">Source</span> để <span class="ui" lang="en">Al
 </div>
 <h3 id="f-report-metrics">1.7. Năm phần số liệu trong báo cáo</h3>
 <p>Báo cáo lấy dữ liệu theo quyền xem (<a class="row-code" href="#P-01">P-01</a>), filter vị trí và nguồn (<a class="row-code" href="#P-02">P-02</a>) và mốc thời gian của từng chỉ số (<a class="row-code" href="#P-03">P-03</a>). Chọn nhóm cần xuất trong <span class="ui" lang="en">Report sections</span> (<a class="row-code" href="#P-04">P-04</a>). Xem mã áp dụng cho từng dữ liệu trong <a href="#display-report">mục 1.9.2</a>.</p>
-<p><a href="#f-layout">Mục 1.4</a> ghi các số hiện sẵn trên Overview. Để xem số liệu của một chapter, vị trí, loại tuyển hoặc recruiter cụ thể, chọn filter tương ứng trước khi xuất.</p>
+<p><a href="#f-layout">Mục 1.4</a> ghi các số hiện sẵn trên Dashboard. Để xem số liệu của một chapter, vị trí, loại tuyển hoặc recruiter cụ thể, chọn filter tương ứng trước khi xuất.</p>
 <p>Báo cáo ghi rõ đơn vị cho CV, ứng viên, hồ sơ ứng tuyển và offer. <a href="#f-data-terms">Xem định nghĩa CV và hồ sơ ứng tuyển</a>.</p>
 
 <h4 id="f-plan">1.7.1. <span class="ui" lang="en">Recruitment plan and results</span></h4>
@@ -386,7 +386,7 @@ Khi <span class="ui" lang="en">Source</span> để <span class="ui" lang="en">Al
 
 <div class="table-wrap"><table class="metric-table">
 <thead><tr><th scope="col">Chỉ số</th><th scope="col">Nội dung báo cáo</th></tr></thead><tbody>
-<tr id="ST-01"><td class="metric-label"><span class="row-code">ST-01</span> · <span class="ui" lang="en">Applications by stage type</span></td><td>Số hồ sơ ở các vòng có <span class="ui" lang="en">Stage type</span> là <span class="ui" lang="en">None</span>, <span class="ui" lang="en">Allow schedule</span>, <span class="ui" lang="en">Offer</span> hoặc <span class="ui" lang="en">Probation</span>. Báo cáo dùng cùng <span class="ui" lang="en">Date range</span> và cách gộp của <span class="ui" lang="en">Pipeline</span> trên Overview. Hộp chi tiết của cột <span class="ui" lang="en">None</span> và danh sách chi tiết trong báo cáo ghi tên vòng cụ thể.</td></tr>
+<tr id="ST-01"><td class="metric-label"><span class="row-code">ST-01</span> · <span class="ui" lang="en">Applications by stage type</span></td><td>Số hồ sơ ở các vòng có <span class="ui" lang="en">Stage type</span> là <span class="ui" lang="en">None</span>, <span class="ui" lang="en">Allow schedule</span>, <span class="ui" lang="en">Offer</span> hoặc <span class="ui" lang="en">Probation</span>. Báo cáo dùng cùng <span class="ui" lang="en">Date range</span> và cách gộp của <span class="ui" lang="en">Pipeline</span> trên Dashboard. Hộp chi tiết của cột <span class="ui" lang="en">None</span> và danh sách chi tiết trong báo cáo ghi tên vòng cụ thể.</td></tr>
 <tr id="ST-02"><td class="metric-label"><span class="row-code">ST-02</span> · <span class="ui" lang="en">Completed interviews</span></td><td>Trong hộp chi tiết khi di chuột vào cột <span class="ui" lang="en">Allow schedule</span>. Đếm mỗi buổi phỏng vấn mang trạng thái <span class="ui" lang="en">Completed</span> có ngày phỏng vấn trong <span class="ui" lang="en">Date range</span>. Một hồ sơ có hai buổi đã thực hiện được tính hai buổi. Lịch hủy, lịch đã dời và buổi ứng viên vắng mặt nằm ngoài số này.</td></tr>
 <tr id="QL-01"><td class="metric-label"><span class="row-code">QL-01</span> · <span class="ui" lang="en">AI matching and interview results</span></td><td>Khi bật <span class="ui" lang="en">Include details</span>, bảng chi tiết <span class="ui" lang="en">Pipeline</span> chỉ ghi kết quả AI của CV ở cột <span class="ui" lang="en">Match band</span>, ví dụ <span class="ui" lang="en">Strong match</span> hoặc <span class="ui" lang="en">Good match</span>. Ở dòng của từng vòng phỏng vấn, cột <span class="ui" lang="en">Interview result</span> ghi <span class="ui" lang="en">Passed</span> hoặc <span class="ui" lang="en">Failed</span> theo kết luận đã lưu. Ô để trống khi vòng chưa có kết luận.</td></tr>
 </tbody></table></div>
@@ -425,16 +425,16 @@ Khi <span class="ui" lang="en">Source</span> để <span class="ui" lang="en">Al
 <li><span class="ui" lang="en">Expired</span> · Offer đã hết hạn phản hồi.</li>
 <li><span class="ui" lang="en">Withdrawn</span> · Offer đã được thu hồi.</li>
 </ul>
-<p>Hộp chi tiết khi di chuột vào cột <span class="ui" lang="en">Offer</span> trên Overview hiển thị <span class="ui" lang="en">Sent</span> (tổng đã gửi), <span class="ui" lang="en">Accepted</span> và <span class="ui" lang="en">Declined</span> từ cùng số liệu này. <a href="#f-pipeline-format">Xem ví dụ trong Pipeline</a>.</p></td></tr>
+<p>Hộp chi tiết khi di chuột vào cột <span class="ui" lang="en">Offer</span> trên Dashboard hiển thị <span class="ui" lang="en">Sent</span> (tổng đã gửi), <span class="ui" lang="en">Accepted</span> và <span class="ui" lang="en">Declined</span> từ cùng số liệu này. <a href="#f-pipeline-format">Xem ví dụ trong Pipeline</a>.</p></td></tr>
 </tbody></table></div>
 
 <h3 id="f-export">1.8. Export report — UC-03 và UC-04</h3>
 <h4 id="f-export-entry">1.8.1. Phạm vi và nội dung báo cáo PDF</h4>
-<p>Bấm <span class="ui" lang="en">Export report</span> trên <span class="ui" lang="en">Overview</span> cấp <span class="ui" lang="en">Position Management</span>. Có thể xuất ngay khi số liệu mặc định đã tải xong. Nếu cần báo cáo của một hoặc nhiều vị trí cụ thể, chọn chúng ở <span class="ui" lang="en">Position</span> và bấm <span class="ui" lang="en">Apply</span> trước khi xuất.</p>
+<p>Bấm <span class="ui" lang="en">Export report</span> trên <span class="ui" lang="en">Dashboard</span> cấp <span class="ui" lang="en">Position Management</span>. Có thể xuất ngay khi số liệu mặc định đã tải xong. Nếu cần báo cáo của một hoặc nhiều vị trí cụ thể, chọn chúng ở <span class="ui" lang="en">Position</span> và bấm <span class="ui" lang="en">Apply</span> trước khi xuất.</p>
 <p>Khi filter hợp lệ, có quyền xuất và đã chọn ít nhất một phần số liệu, người dùng có thể tải trực tiếp. <span class="ui" lang="en">Preview</span> là tùy chọn để kiểm tra nội dung trước khi tải. Nhóm đã chọn không có bản ghi khớp filter vẫn có thể xuất. Chỉ số thiếu ngày hoặc kết quả có ghi lý do.</p>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Mục cần chọn</th><th scope="col">Lựa chọn và mặc định</th><th scope="col">Hành vi</th></tr></thead><tbody>
-<tr><td><span class="ui" lang="en">Scope</span></td><td>Dùng <a href="#f-filter">các filter</a> đang áp dụng trên Overview, gồm <span class="ui" lang="en">Date range</span>. Bản xem trước và file ghi các lựa chọn, cùng danh sách vị trí sẽ xuất.</td><td>Bấm <span class="ui" lang="en">Edit filters</span> để quay về Overview và <a href="#f-filter">đổi filter</a>. Sau đó mở lại <span class="ui" lang="en">Export report</span> để tải hoặc xem trước theo filter mới.</td></tr>
+<tr><td><span class="ui" lang="en">Scope</span></td><td>Dùng <a href="#f-filter">các filter</a> đang áp dụng trên Dashboard, gồm <span class="ui" lang="en">Date range</span>. Bản xem trước và file ghi các lựa chọn, cùng danh sách vị trí sẽ xuất.</td><td>Bấm <span class="ui" lang="en">Edit filters</span> để quay về Dashboard và <a href="#f-filter">đổi filter</a>. Sau đó mở lại <span class="ui" lang="en">Export report</span> để tải hoặc xem trước theo filter mới.</td></tr>
 <tr id="f-export-content"><td><span class="ui" lang="en">Report sections</span></td><td>Chọn sẵn các nhóm người dùng được phép xem.</td><td>
 <ul>
 <li><a href="#f-plan"><span class="ui" lang="en">Recruitment plan and results</span></a></li>
@@ -450,11 +450,11 @@ Khi <span class="ui" lang="en">Source</span> để <span class="ui" lang="en">Al
 <p id="f-report-heading"><span class="ui" lang="en">Recruitment report</span> là tiêu đề cố định để nhận biết tài liệu ở đầu PDF. Hệ thống tự đặt tên file tải từ <span class="ui" lang="en">Date range</span>, ngày giờ tạo file và phần mở rộng <code>.pdf</code>.</p>
 <h4 id="f-export-flow">1.8.2. Luồng xuất từ đầu đến cuối</h4>
 <ol>
-<li>Mở <span class="ui" lang="en">Overview</span> và xem số liệu. Nếu đổi filter chung, bấm <span class="ui" lang="en">Apply</span>. Khi số liệu đã tải xong, bấm <span class="ui" lang="en">Export report</span>.</li>
+<li>Mở <span class="ui" lang="en">Dashboard</span> và xem số liệu. Nếu đổi filter chung, bấm <span class="ui" lang="en">Apply</span>. Khi số liệu đã tải xong, bấm <span class="ui" lang="en">Export report</span>.</li>
 <li>Đánh dấu ít nhất một mục trong <a href="#f-export-content"><span class="ui" lang="en">Report sections</span></a> và chọn có bật <span class="ui" lang="en">Include details</span>.</li>
 <li>Nếu muốn kiểm tra trước, bấm <span class="ui" lang="en">Preview</span>. Kiểm tra <span class="ui" lang="en">Report information</span>, bảng số liệu và các dòng chi tiết nếu đã bật.</li>
 <li>Bấm <span class="ui" lang="en">Download PDF</span>. Hệ thống kiểm tra lại quyền và hiện <span class="ui" lang="en">Exporting…</span> trong lúc tạo file. Nút tải chỉ nhận một lượt bấm.</li>
-<li>Khi file sẵn sàng, bấm <span class="ui" lang="en">Download file</span> để tải. Bấm <span class="ui" lang="en">Close</span> để về lại <span class="ui" lang="en">Overview</span> với filter đang dùng.</li>
+<li>Khi file sẵn sàng, bấm <span class="ui" lang="en">Download file</span> để tải. Bấm <span class="ui" lang="en">Close</span> để về lại <span class="ui" lang="en">Dashboard</span> với filter đang dùng.</li>
 </ol>
 <p>Trong bản xem trước, người dùng có thể cuộn qua tất cả các trang PDF theo bố cục file tải. Trang đầu có thông tin báo cáo, tiếp theo là các bảng số liệu đã chọn và phụ lục nếu có. Kiểm tra tiêu đề, thứ tự các phần, dữ liệu trong bảng và cách ngắt trang.</p>
 <p>Khi đổi filter đã áp dụng, phần số liệu hoặc tùy chọn chi tiết, hệ thống dùng lựa chọn mới cho lần tải hoặc xem trước tiếp theo. Khi tải theo cùng lựa chọn đã xem trước, file khớp số liệu và bố cục đã xem.</p>
@@ -499,11 +499,11 @@ Khi <span class="ui" lang="en">Source</span> để <span class="ui" lang="en">Al
 <tr><td>Lỗi tạo file tải</td><td>Người dùng bấm nút tải nhưng hệ thống không tạo được file hoàn chỉnh. Ví dụ, dừng khi tạo trang hoặc không lưu được file PDF.</td><td>Hiện <span class="ui" lang="en">Could not create PDF file</span>. <span class="ui" lang="en">Retry</span> thử tạo lại file với cùng lựa chọn nếu quyền vẫn hợp lệ. <span class="ui" lang="en">Download file</span> chỉ xuất hiện khi file đã sẵn sàng.</td></tr>
 </tbody></table></div>
 <h3 id="f-data-display">1.9. Vị trí và cách hiển thị dữ liệu</h3>
-<h4 id="display-overview">1.9.1. Dữ liệu trên Overview</h4>
+<h4 id="display-Dashboard">1.9.1. Dữ liệu trên Dashboard</h4>
 <p><b><a href="#uc-01">UC-01</a></b> dùng phạm vi mặc định. <b><a href="#uc-02">UC-02</a></b> cập nhật các số khi người dùng bấm <span class="ui" lang="en">Apply</span> thành công hoặc <span class="ui" lang="en">Refresh</span>. Các thẻ và biểu đồ trình bày số tổng hợp của cùng phạm vi.</p>
 <div class="table-wrap"><table class="display-table">
 <thead><tr><th scope="col">Dữ liệu</th><th scope="col">Use case và vị trí</th><th scope="col">Khi nào hiển thị</th><th scope="col">Dạng hiển thị</th><th scope="col" class="scope-cell">Phạm vi</th></tr></thead><tbody>
-<tr><th scope="row">Filter và <span class="ui" lang="en">Date range</span></th><td><a href="#uc-01">UC-01</a> và <a href="#uc-02">UC-02</a> · Đầu Overview</td><td>Ngay khi mở trang. <span class="ui" lang="en">Date range</span> cập nhật khi áp dụng hoặc đặt lại filter.</td><td>Filter có giá trị đang chọn. <span class="ui" lang="en">Date range</span> hiện <span class="ui" lang="en">Start date</span> và <span class="ui" lang="en">End date</span>.</td><td><span class="scope-codes"><a class="row-code" href="#P-01">P-01</a> <a class="row-code" href="#P-02">P-02</a> <a class="row-code" href="#P-03">P-03</a></span></td></tr>
+<tr><th scope="row">Filter và <span class="ui" lang="en">Date range</span></th><td><a href="#uc-01">UC-01</a> và <a href="#uc-02">UC-02</a> · Đầu Dashboard</td><td>Ngay khi mở trang. <span class="ui" lang="en">Date range</span> cập nhật khi áp dụng hoặc đặt lại filter.</td><td>Filter có giá trị đang chọn. <span class="ui" lang="en">Date range</span> hiện <span class="ui" lang="en">Start date</span> và <span class="ui" lang="en">End date</span>.</td><td><span class="scope-codes"><a class="row-code" href="#P-01">P-01</a> <a class="row-code" href="#P-02">P-02</a> <a class="row-code" href="#P-03">P-03</a></span></td></tr>
 <tr><th scope="row"><a href="#IN-01"><span class="ui" lang="en">Total CV</span></a></th><td><a href="#uc-01">UC-01</a> và <a href="#uc-02">UC-02</a> · Hàng thẻ đầu trang</td><td>Khi số liệu tải xong hoặc filter mới được áp dụng.</td><td>Một số tổng, đơn vị file CV.</td><td><span class="scope-codes"><a class="row-code" href="#P-01">P-01</a> <a class="row-code" href="#P-02">P-02</a> <a class="row-code" href="#P-03">P-03</a></span></td></tr>
 <tr><th scope="row"><a href="#PL-02"><span class="ui" lang="en">Total Candidates</span></a></th><td><a href="#uc-01">UC-01</a> và <a href="#uc-02">UC-02</a> · Hàng thẻ đầu trang</td><td>Khi số liệu tải xong hoặc filter mới được áp dụng.</td><td>Một số tổng, đơn vị người.</td><td><span class="scope-codes"><a class="row-code" href="#P-01">P-01</a> <a class="row-code" href="#P-02">P-02</a> <a class="row-code" href="#P-03">P-03</a></span></td></tr>
 <tr><th scope="row"><span class="ui" lang="en">Applications in progress</span></th><td><a href="#uc-01">UC-01</a> và <a href="#uc-02">UC-02</a> · Hàng thẻ đầu trang</td><td>Khi số liệu tải xong hoặc filter mới được áp dụng.</td><td>Một số tổng, đơn vị hồ sơ.</td><td><span class="scope-codes"><a class="row-code" href="#P-01">P-01</a> <a class="row-code" href="#P-02">P-02</a> <a class="row-code" href="#P-03">P-03</a></span></td></tr>
@@ -539,12 +539,12 @@ Khi <span class="ui" lang="en">Source</span> để <span class="ui" lang="en">Al
 <tr id="BR-01"><td class="id">BR-01</td><td>Phạm vi dữ liệu</td><td>Thẻ số và biểu đồ cập nhật theo filter sau khi bấm <span class="ui" lang="en">Apply</span>. Bản xuất kế thừa phạm vi đó trong quyền xem. <span class="ui" lang="en">Refresh</span> đưa tất cả filter về mặc định.</td><td><span class="scope-codes"><a class="row-code" href="#P-01">P-01</a> <a class="row-code" href="#P-02">P-02</a> <a class="row-code" href="#P-03">P-03</a></span><br><a href="#f-filter">filter</a> · <a href="#f-reset-filters">Giá trị mặc định</a></td></tr>
 <tr id="BR-02"><td class="id">BR-02</td><td><span class="ui" lang="en">Date range</span></td><td><span class="ui" lang="en">Date range</span> mặc định từ một tháng trước đến hôm nay (UTC +7). Chọn <span class="ui" lang="en">End date</span> từ <span class="ui" lang="en">Start date</span> đến hôm nay, tính cả hai ngày. Khi <span class="ui" lang="en">End date</span> là hôm nay, lấy dữ liệu đến lúc xem.</td><td><span class="scope-codes"><a class="row-code" href="#P-03">P-03</a></span><br><a href="#f-filter">Xem chi tiết</a></td></tr>
 <tr id="BR-03"><td class="id">BR-03</td><td>Đơn vị của chỉ số</td><td><span class="ui" lang="en">Total CV</span> đếm file đã tiếp nhận. <span class="ui" lang="en">Total Candidates</span> đếm người. Chỉ số hồ sơ đếm bản ghi ứng tuyển gắn người với một vị trí. Chỉ số offer đếm thư mời.</td><td><a href="#f-data-terms">Xem chi tiết</a></td></tr>
-<tr id="BR-04"><td class="id">BR-04</td><td><span class="ui" lang="en">Date range</span> của báo cáo</td><td>Bản xem trước và file tải dùng cùng <span class="ui" lang="en">Date range</span> đã áp dụng trên Overview.</td><td><span class="scope-codes"><a class="row-code" href="#P-03">P-03</a> <a class="row-code" href="#P-04">P-04</a></span><br><a href="#f-export-flow">Xem chi tiết</a></td></tr>
+<tr id="BR-04"><td class="id">BR-04</td><td><span class="ui" lang="en">Date range</span> của báo cáo</td><td>Bản xem trước và file tải dùng cùng <span class="ui" lang="en">Date range</span> đã áp dụng trên Dashboard.</td><td><span class="scope-codes"><a class="row-code" href="#P-03">P-03</a> <a class="row-code" href="#P-04">P-04</a></span><br><a href="#f-export-flow">Xem chi tiết</a></td></tr>
 </tbody></table></div>
 <h3 id="br-credit">2.2. Filter Recruiter và dữ liệu CV</h3>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Mã</th><th scope="col">Nội dung</th><th scope="col">Quy tắc</th><th scope="col">Tham chiếu</th></tr></thead><tbody>
-<tr id="BR-05"><td class="id">BR-05</td><td>Lọc theo recruiter phụ trách</td><td>Filter <span class="ui" lang="en">Recruiter</span> chọn vị trí theo người phụ trách. Khi chọn tài khoản cụ thể, <span class="ui" lang="en">Total CV</span> và <span class="ui" lang="en">CV sources</span> chỉ tính CV do các tài khoản đó tải lên trong các vị trí đã lọc. Overview và báo cáo áp dụng cùng quy tắc.</td><td><a href="#filter-recruiter"><span class="ui" lang="en">Recruiter</span></a></td></tr>
+<tr id="BR-05"><td class="id">BR-05</td><td>Lọc theo recruiter phụ trách</td><td>Filter <span class="ui" lang="en">Recruiter</span> chọn vị trí theo người phụ trách. Khi chọn tài khoản cụ thể, <span class="ui" lang="en">Total CV</span> và <span class="ui" lang="en">CV sources</span> chỉ tính CV do các tài khoản đó tải lên trong các vị trí đã lọc. Dashboard và báo cáo áp dụng cùng quy tắc.</td><td><a href="#filter-recruiter"><span class="ui" lang="en">Recruiter</span></a></td></tr>
 <tr id="BR-09"><td class="id">BR-06</td><td>Nguồn Referral</td><td>CV từ Referral được thống kê theo nguồn này trong <span class="ui" lang="en">CV sources</span>.</td><td><a href="#IN-03">Số CV theo nguồn</a></td></tr>
 </tbody></table></div>
 <h3 id="br-outcome">2.3. Kết quả tuyển và offer</h3>
@@ -553,19 +553,19 @@ Khi <span class="ui" lang="en">Source</span> để <span class="ui" lang="en">Al
 <tr id="BR-10"><td class="id">BR-07</td><td>Mốc thời gian của Pipeline</td><td>Số hồ sơ theo vòng và đang thử việc đều lấy từ <span class="ui" lang="en">Applications in progress</span> theo <a href="#P-03"><span class="ui" lang="en">Date range</span></a>. Số buổi đã phỏng vấn dùng ngày phỏng vấn trong khoảng đã chọn. Số qua thử việc dùng ngày ghi <span class="ui" lang="en">Passed</span> trong <span class="ui" lang="en">Date range</span>.</td><td><a href="#P-03">P-03</a> · <a href="#f-pipeline-metrics">Xem chi tiết</a></td></tr>
 <tr id="BR-11"><td class="id">BR-08</td><td>Số hồ sơ theo loại vòng</td><td><span class="ui" lang="en">Pipeline</span> chia số <a href="#f-applications-in-progress"><span class="ui" lang="en">Applications in progress</span></a> thành bốn cột theo <span class="ui" lang="en">Stage type</span>. Các vòng cùng loại dùng chung cột. Cả bốn cột có hộp chi tiết khi di chuột, kể cả cột có 0 hồ sơ.</td><td><a href="#f-pipeline-metrics">Bốn loại vòng</a></td></tr>
 <tr id="BR-12"><td class="id">BR-09</td><td>Kết luận phỏng vấn</td><td>Cột <span class="ui" lang="en">Interview result</span> lấy kết luận đã lưu của từng vòng phỏng vấn trong bảng chi tiết <span class="ui" lang="en">Pipeline</span>. Giá trị là <span class="ui" lang="en">Passed</span> hoặc <span class="ui" lang="en">Failed</span>. Ô để trống khi vòng chưa có kết luận.</td><td><a href="#QL-01"><span class="ui" lang="en">AI matching and interview results</span></a></td></tr>
-<tr id="BR-13"><td class="id">BR-10</td><td>Offer đã gửi và trạng thái</td><td>Chọn thư mời theo ngày gửi cho ứng viên trong <span class="ui" lang="en">Date range</span>. Mỗi thư được tính một lần vào tổng đã gửi và được xếp theo trạng thái hiện tại. Hộp chi tiết trên Overview hiện <span class="ui" lang="en">Sent</span>, <span class="ui" lang="en">Accepted</span> và <span class="ui" lang="en">Declined</span>. Báo cáo <span class="ui" lang="en">Offer</span> hiện tổng đã gửi và số của cả năm trạng thái.</td><td><a href="#OF-01"><span class="ui" lang="en">Offers by status</span></a></td></tr>
+<tr id="BR-13"><td class="id">BR-10</td><td>Offer đã gửi và trạng thái</td><td>Chọn thư mời theo ngày gửi cho ứng viên trong <span class="ui" lang="en">Date range</span>. Mỗi thư được tính một lần vào tổng đã gửi và được xếp theo trạng thái hiện tại. Hộp chi tiết trên Dashboard hiện <span class="ui" lang="en">Sent</span>, <span class="ui" lang="en">Accepted</span> và <span class="ui" lang="en">Declined</span>. Báo cáo <span class="ui" lang="en">Offer</span> hiện tổng đã gửi và số của cả năm trạng thái.</td><td><a href="#OF-01"><span class="ui" lang="en">Offers by status</span></a></td></tr>
 </tbody></table></div>
 <h3 id="br-quality">2.4. Nhóm điểm AI, thời gian và số tổng</h3>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Mã</th><th scope="col">Nội dung</th><th scope="col">Quy tắc</th><th scope="col">Tham chiếu</th></tr></thead><tbody>
 <tr id="BR-15"><td class="id">BR-11</td><td>AI matching</td><td>Mỗi hồ sơ trong phạm vi filter đã áp dụng được tính một lần vào nhóm <span class="ui" lang="en">Match band</span> của CV đang dùng.</td><td><a href="#QL-01"><span class="ui" lang="en">AI matching and interview results</span></a></td></tr>
 <tr id="BR-17"><td class="id">BR-12</td><td>Đơn vị thời gian</td><td>Chỉ số thời gian có đơn vị giờ hoặc ngày.</td><td><a href="#f-hiring-time">Xem chi tiết</a></td></tr>
-<tr id="BR-20"><td class="id">BR-13</td><td>Số 0 và dữ liệu thiếu</td><td>Trên Overview và trong bảng báo cáo có dữ liệu, số đếm đủ căn cứ và không có bản ghi khớp hiện 0. Chỉ số thiếu căn cứ hiện <span class="ui" lang="en">Insufficient data</span>.</td><td><a href="#f-export-state">Xem chi tiết</a></td></tr>
+<tr id="BR-20"><td class="id">BR-13</td><td>Số 0 và dữ liệu thiếu</td><td>Trên Dashboard và trong bảng báo cáo có dữ liệu, số đếm đủ căn cứ và không có bản ghi khớp hiện 0. Chỉ số thiếu căn cứ hiện <span class="ui" lang="en">Insufficient data</span>.</td><td><a href="#f-export-state">Xem chi tiết</a></td></tr>
 </tbody></table></div>
 <h3 id="br-experience">2.5. Xem chi tiết và kiểm tra quyền</h3>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Mã</th><th scope="col">Nội dung</th><th scope="col">Quy tắc</th><th scope="col">Tham chiếu</th></tr></thead><tbody>
-<tr id="BR-21"><td class="id">BR-14</td><td>Phân quyền</td><td>HR và Admin xem toàn bộ vị trí. Recruiter và Chapter Head xem vị trí được phân quyền. Overview, bản xem trước và file tải đều dùng phạm vi quyền xem. Khi mất quyền với một vị trí sẽ xuất, dừng xem trước hoặc tải và yêu cầu áp dụng lại filter theo phạm vi còn quyền.</td><td><span class="scope-codes"><a class="row-code" href="#P-01">P-01</a></span><br><a href="#f-permission">Xem chi tiết</a></td></tr>
+<tr id="BR-21"><td class="id">BR-14</td><td>Phân quyền</td><td>HR và Admin xem toàn bộ vị trí. Recruiter và Chapter Head xem vị trí được phân quyền. Dashboard, bản xem trước và file tải đều dùng phạm vi quyền xem. Khi mất quyền với một vị trí sẽ xuất, dừng xem trước hoặc tải và yêu cầu áp dụng lại filter theo phạm vi còn quyền.</td><td><span class="scope-codes"><a class="row-code" href="#P-01">P-01</a></span><br><a href="#f-permission">Xem chi tiết</a></td></tr>
 <tr id="BR-22"><td class="id">BR-15</td><td>Vị trí đóng và hồ sơ dừng</td><td>Vị trí đã đóng vẫn có thể xuất hiện trong phạm vi báo cáo. Hồ sơ đã kết thúc được thống kê ở <span class="ui" lang="en">Ended</span>, ngoài bốn cột của <span class="ui" lang="en">Pipeline</span>.</td><td><a href="#AC-05">Xem nghiệm thu</a></td></tr>
 </tbody></table></div>
 <h3 id="br-file">2.6. Xem trước và file xuất</h3>
@@ -588,32 +588,32 @@ Khi <span class="ui" lang="en">Source</span> để <span class="ui" lang="en">Al
 </section>
 <section role="tabpanel" id="panel-acceptance" aria-labelledby="tab-acceptance" hidden>
 <h2 id="acceptance">3. Tiêu chí nghiệm thu</h2>
-<p>Kiểm tra theo bốn use case và quyền xem theo vị trí. Kết quả nghiệm thu dựa trên phạm vi, nội dung, đơn vị hiển thị và sự nhất quán giữa Overview, bản xem trước và file tải.</p>
-<h3 id="ac-overview">3.1. Mở Overview — UC-01</h3>
+<p>Kiểm tra theo bốn use case và quyền xem theo vị trí. Kết quả nghiệm thu dựa trên phạm vi, nội dung, đơn vị hiển thị và sự nhất quán giữa Dashboard, bản xem trước và file tải.</p>
+<h3 id="ac-Dashboard">3.1. Mở Dashboard — UC-01</h3>
 <div class="table-wrap"><table class="acceptance-table">
 <thead><tr><th scope="col">Mã / Tình huống</th><th scope="col">Dữ liệu ban đầu</th><th scope="col">Hành động</th><th scope="col">Kết quả mong đợi</th><th scope="col">Tham chiếu</th></tr></thead><tbody>
-<tr id="AC-01"><td><b class="row-code">AC-01</b><br><span class="ui" lang="en">Total CV</span> và biểu đồ theo nguồn</td><td>Có CV được nhận trước và trong <span class="ui" lang="en">Date range</span> mặc định từ một tháng trước đến hôm nay. CV được nhận trong khoảng mặc định đến từ nhiều nguồn khác nhau.</td><td>Mở <span class="ui" lang="en">Overview</span> từ <span class="ui" lang="en">Position Management</span> và xem khu vực đầu trang.</td><td>Trang hiện ba thẻ, ba biểu đồ và các <a href="#uc-01-default-filters">filter mặc định</a> ngay khi mở. Thẻ <span class="ui" lang="en">Total CV</span> và <span class="ui" lang="en">CV sources</span> dùng cùng các bản ghi tiếp nhận file trong <span class="ui" lang="en">Date range</span> mặc định. Mỗi nguồn có CV trong phạm vi đang xem hiện một thanh ghi tên nguồn và số CV đã nhận từ nguồn đó. Tổng số CV trên tất cả các thanh bằng số trên thẻ <span class="ui" lang="en">Total CV</span>.</td><td class="small"><a href="#f-overview-cards">Thẻ số</a> · <a href="#f-overview-cv-sources">CV theo nguồn</a></td></tr>
-<tr id="AC-02"><td><b class="row-code">AC-02</b><br>Hồ sơ theo loại vòng</td><td>Có hồ sơ ở các vòng khác tên nhưng cùng <span class="ui" lang="en">Stage type</span>, và ở các vòng trùng tên nhưng khác <span class="ui" lang="en">Stage type</span>.</td><td>Xem <span class="ui" lang="en">Pipeline</span> trên Overview.</td><td>Biểu đồ có bốn cột <span class="ui" lang="en">None</span>, <span class="ui" lang="en">Allow schedule</span>, <span class="ui" lang="en">Offer</span> và <span class="ui" lang="en">Probation</span>. Các vòng khác tên nhưng cùng <span class="ui" lang="en">Stage type</span> được cộng chung một cột. Hai vòng trùng tên nhưng khác <span class="ui" lang="en">Stage type</span> được tính vào hai cột khác nhau.</td><td class="small"><a href="#f-pipeline-metrics">Loại vòng</a> · <a href="#BR-11">BR-11</a></td></tr>
-<tr id="AC-03"><td><b class="row-code">AC-03</b><br>Nhóm điểm AI</td><td>Tài khoản có quyền xem kết quả AI. Trong <span class="ui" lang="en">Date range</span> có nhiều hồ sơ thuộc các nhóm <span class="ui" lang="en">Match band</span> khác nhau.</td><td>Xem <span class="ui" lang="en">Match bands</span>.</td><td>Mỗi thanh ngang hiện tên nhóm bên trái và số hồ sơ bên phải. Số này đếm các hồ sơ trong <span class="ui" lang="en">Date range</span> có <span class="ui" lang="en">Match band</span> thuộc nhóm đó.</td><td class="small"><a href="#f-overview-charts">Biểu đồ chính</a> · <a href="#BR-15">BR-15</a></td></tr>
+<tr id="AC-01"><td><b class="row-code">AC-01</b><br><span class="ui" lang="en">Total CV</span> và biểu đồ theo nguồn</td><td>Có CV được nhận trước và trong <span class="ui" lang="en">Date range</span> mặc định từ một tháng trước đến hôm nay. CV được nhận trong khoảng mặc định đến từ nhiều nguồn khác nhau.</td><td>Mở <span class="ui" lang="en">Dashboard</span> từ <span class="ui" lang="en">Position Management</span> và xem khu vực đầu trang.</td><td>Trang hiện ba thẻ, ba biểu đồ và các <a href="#uc-01-default-filters">filter mặc định</a> ngay khi mở. Thẻ <span class="ui" lang="en">Total CV</span> và <span class="ui" lang="en">CV sources</span> dùng cùng các bản ghi tiếp nhận file trong <span class="ui" lang="en">Date range</span> mặc định. Mỗi nguồn có CV trong phạm vi đang xem hiện một thanh ghi tên nguồn và số CV đã nhận từ nguồn đó. Tổng số CV trên tất cả các thanh bằng số trên thẻ <span class="ui" lang="en">Total CV</span>.</td><td class="small"><a href="#f-Dashboard-cards">Thẻ số</a> · <a href="#f-Dashboard-cv-sources">CV theo nguồn</a></td></tr>
+<tr id="AC-02"><td><b class="row-code">AC-02</b><br>Hồ sơ theo loại vòng</td><td>Có hồ sơ ở các vòng khác tên nhưng cùng <span class="ui" lang="en">Stage type</span>, và ở các vòng trùng tên nhưng khác <span class="ui" lang="en">Stage type</span>.</td><td>Xem <span class="ui" lang="en">Pipeline</span> trên Dashboard.</td><td>Biểu đồ có bốn cột <span class="ui" lang="en">None</span>, <span class="ui" lang="en">Allow schedule</span>, <span class="ui" lang="en">Offer</span> và <span class="ui" lang="en">Probation</span>. Các vòng khác tên nhưng cùng <span class="ui" lang="en">Stage type</span> được cộng chung một cột. Hai vòng trùng tên nhưng khác <span class="ui" lang="en">Stage type</span> được tính vào hai cột khác nhau.</td><td class="small"><a href="#f-pipeline-metrics">Loại vòng</a> · <a href="#BR-11">BR-11</a></td></tr>
+<tr id="AC-03"><td><b class="row-code">AC-03</b><br>Nhóm điểm AI</td><td>Tài khoản có quyền xem kết quả AI. Trong <span class="ui" lang="en">Date range</span> có nhiều hồ sơ thuộc các nhóm <span class="ui" lang="en">Match band</span> khác nhau.</td><td>Xem <span class="ui" lang="en">Match bands</span>.</td><td>Mỗi thanh ngang hiện tên nhóm bên trái và số hồ sơ bên phải. Số này đếm các hồ sơ trong <span class="ui" lang="en">Date range</span> có <span class="ui" lang="en">Match band</span> thuộc nhóm đó.</td><td class="small"><a href="#f-Dashboard-charts">Biểu đồ chính</a> · <a href="#BR-15">BR-15</a></td></tr>
 <tr id="AC-04"><td><b class="row-code">AC-04</b><br>Tổng ứng viên và hồ sơ đang xử lý</td><td>Một người được thêm hồ sơ vào hai vị trí trong <span class="ui" lang="en">Date range</span> và cả hai hồ sơ vẫn đang xử lý. Có hồ sơ được thêm trước khoảng đã chọn vẫn đang xử lý và hồ sơ đã ở trạng thái <span class="ui" lang="en">Completed</span> hoặc <span class="ui" lang="en">Rejected</span>.</td><td>Xem hai thẻ <span class="ui" lang="en">Total Candidates</span> và <span class="ui" lang="en">Applications in progress</span>. Đối chiếu số hồ sơ đang xử lý với các cột trong <span class="ui" lang="en">Pipeline</span>.</td><td><span class="ui" lang="en">Total Candidates</span> tính người có hai hồ sơ trong <span class="ui" lang="en">Date range</span> một lần. Thẻ <span class="ui" lang="en">Applications in progress</span> chỉ tính ba hồ sơ còn trong quy trình. <span class="ui" lang="en">Pipeline</span> phân ba hồ sơ đó vào các cột theo loại vòng. Cộng bốn cột được đúng số trên thẻ.</td><td class="small"><a href="#uc-01-metrics">Dữ liệu từng thẻ</a> · <a href="#f-applications-in-progress">Trạng thái hồ sơ</a></td></tr>
-<tr id="AC-05"><td><b class="row-code">AC-05</b><br>Vị trí mở và vị trí đã đóng</td><td>Tài khoản có quyền xem một vị trí đang mở và một vị trí đã đóng có dữ liệu tuyển trong <span class="ui" lang="en">Date range</span>.</td><td>Mở <span class="ui" lang="en">Overview</span> rồi xem các lựa chọn trong filter <span class="ui" lang="en">Position</span>.</td><td>Cả hai vị trí xuất hiện trong filter. Ở phạm vi mặc định, các số trên Overview có dữ liệu của cả hai vị trí trong <span class="ui" lang="en">Date range</span>.</td><td class="small"><a href="#f-filter">filter vị trí</a> · <a href="#BR-22">BR-22</a></td></tr>
+<tr id="AC-05"><td><b class="row-code">AC-05</b><br>Vị trí mở và vị trí đã đóng</td><td>Tài khoản có quyền xem một vị trí đang mở và một vị trí đã đóng có dữ liệu tuyển trong <span class="ui" lang="en">Date range</span>.</td><td>Mở <span class="ui" lang="en">Dashboard</span> rồi xem các lựa chọn trong filter <span class="ui" lang="en">Position</span>.</td><td>Cả hai vị trí xuất hiện trong filter. Ở phạm vi mặc định, các số trên Dashboard có dữ liệu của cả hai vị trí trong <span class="ui" lang="en">Date range</span>.</td><td class="small"><a href="#f-filter">filter vị trí</a> · <a href="#BR-22">BR-22</a></td></tr>
 <tr id="AC-06"><td><b class="row-code">AC-06</b><br>Số chi tiết khi di chuột vào Pipeline</td><td>Có hồ sơ ở hai vòng loại None, buổi phỏng vấn đã thực hiện, offer đã gửi có phản hồi và hồ sơ đã qua thử việc. Cột Probation có 0 hồ sơ đang xử lý vì các hồ sơ đã qua thử việc đều đã hoàn tất quy trình tuyển dụng.</td><td>Lần lượt di chuột vào cột <span class="ui" lang="en">None</span>, <span class="ui" lang="en">Allow schedule</span>, <span class="ui" lang="en">Offer</span> và nhãn cột <span class="ui" lang="en">Probation</span> rồi di ra ngoài biểu đồ.</td><td>Hộp tự hiện cho từng cột. <span class="ui" lang="en">None</span> hiện số theo tên vòng đã lưu. <span class="ui" lang="en">Allow schedule</span> hiện <span class="ui" lang="en">Completed interviews</span>. <span class="ui" lang="en">Offer</span> hiện <span class="ui" lang="en">Sent</span>, <span class="ui" lang="en">Accepted</span> và <span class="ui" lang="en">Declined</span>. <span class="ui" lang="en">Probation</span> hiện <span class="ui" lang="en">In progress</span> và <span class="ui" lang="en">Passed</span> dù cột có 0 hồ sơ. Hộp cập nhật khi di sang cột khác và ẩn khi di ra ngoài.</td><td class="small"><a href="#f-pipeline-format">Cách hiển thị</a> · <a href="#BR-10">BR-10</a> · <a href="#BR-13">BR-13</a></td></tr>
 </tbody></table></div>
 <h3 id="ac-filters">3.2. Áp dụng filter — UC-02</h3>
 <div class="table-wrap"><table class="acceptance-table">
 <thead><tr><th scope="col">Mã / Tình huống</th><th scope="col">Dữ liệu ban đầu</th><th scope="col">Hành động</th><th scope="col">Kết quả mong đợi</th><th scope="col">Tham chiếu</th></tr></thead><tbody>
 <tr id="AC-07"><td><b class="row-code">AC-07</b><br>Kết hợp chapter, vị trí và loại tuyển</td><td>Có vị trí ở nhiều chapter, cả Full-time và Internship. Một vị trí thuộc hai chapter.</td><td>Chọn các <span class="ui" lang="en">Chapter</span>, chọn <span class="ui" lang="en">Internship</span> ở <span class="ui" lang="en">Job type</span>, chọn các <span class="ui" lang="en">Position</span> cần xem rồi bấm <span class="ui" lang="en">Apply</span>.</td><td>Thẻ số và biểu đồ chỉ dùng dữ liệu của các vị trí thỏa lựa chọn. Vị trí thuộc hai chapter được tính một lần.</td><td class="small"><a href="#f-filter">filter chung</a> · <a href="#BR-01">BR-01</a></td></tr>
-<tr id="AC-08"><td><b class="row-code">AC-08</b><br>Lọc theo recruiter phụ trách</td><td>Trong <span class="ui" lang="en">Date range</span>, vị trí Lan phụ trách có cả CV do Lan tải lên và CV do người khác tải lên. Lan cũng đã tải CV cho một vị trí khác ngoài nhóm vị trí Lan phụ trách.</td><td>Chọn Lan ở <span class="ui" lang="en">Recruiter</span> rồi bấm <span class="ui" lang="en">Apply</span>.</td><td>Overview lấy dữ liệu của vị trí Lan phụ trách. <span class="ui" lang="en">Total CV</span> và <span class="ui" lang="en">CV sources</span> chỉ đếm CV do Lan tải lên cho vị trí đó.</td><td class="small"><a href="#f-filter">Recruiter</a> · <a href="#BR-05">BR-05</a></td></tr>
+<tr id="AC-08"><td><b class="row-code">AC-08</b><br>Lọc theo recruiter phụ trách</td><td>Trong <span class="ui" lang="en">Date range</span>, vị trí Lan phụ trách có cả CV do Lan tải lên và CV do người khác tải lên. Lan cũng đã tải CV cho một vị trí khác ngoài nhóm vị trí Lan phụ trách.</td><td>Chọn Lan ở <span class="ui" lang="en">Recruiter</span> rồi bấm <span class="ui" lang="en">Apply</span>.</td><td>Dashboard lấy dữ liệu của vị trí Lan phụ trách. <span class="ui" lang="en">Total CV</span> và <span class="ui" lang="en">CV sources</span> chỉ đếm CV do Lan tải lên cho vị trí đó.</td><td class="small"><a href="#f-filter">Recruiter</a> · <a href="#BR-05">BR-05</a></td></tr>
 <tr id="AC-09"><td><b class="row-code">AC-09</b><br>Lọc theo nguồn</td><td>Một vị trí có CV nhận từ Referral và LinkedIn trong <span class="ui" lang="en">Date range</span>. Một hồ sơ được thêm trong <span class="ui" lang="en">Date range</span> đang xem và còn đang xử lý. Hồ sơ ghi nguồn Referral, còn file CV dùng cho hồ sơ ghi LinkedIn khi tiếp nhận.</td><td>Chọn Referral ở <span class="ui" lang="en">Source</span> rồi bấm <span class="ui" lang="en">Apply</span>.</td><td>Biểu đồ <span class="ui" lang="en">CV sources</span> chỉ hiện thanh Referral. Thẻ <span class="ui" lang="en">Total CV</span> và thanh Referral đếm các file nhận từ Referral. <span class="ui" lang="en">Total Candidates</span>, <span class="ui" lang="en">Applications in progress</span> và <span class="ui" lang="en">Pipeline</span> lấy hồ sơ ghi nguồn Referral khi hồ sơ đáp ứng điều kiện về <span class="ui" lang="en">Date range</span> của chỉ số.</td><td class="small"><a href="#f-filter">Source</a> · <a href="#BR-30">BR-30</a></td></tr>
-<tr id="AC-10"><td><b class="row-code">AC-10</b><br>Xem Pipeline theo khoảng trong quá khứ</td><td>Trong <span class="ui" lang="en">Date range</span> đang xem, có hồ sơ ở vòng loại <span class="ui" lang="en">None</span> trước khi chuyển sang vòng loại <span class="ui" lang="en">Allow schedule</span>.</td><td>Chọn <span class="ui" lang="en">Date range</span> trong quá khứ khi hồ sơ vẫn ở vòng <span class="ui" lang="en">None</span>, rồi bấm <span class="ui" lang="en">Apply</span>.</td><td>Overview hiển thị <span class="ui" lang="en">Date range</span> mới. <span class="ui" lang="en">Pipeline</span> tính hồ sơ vào cột <span class="ui" lang="en">None</span> vì hồ sơ chuyển vòng sau khoảng đã chọn.</td><td class="small"><a href="#P-03">P-03</a> · <a href="#BR-02">BR-02</a></td></tr>
-<tr id="AC-11"><td><b class="row-code">AC-11</b><br><span class="ui" lang="en">Date range</span> không hợp lệ</td><td>Overview đang hiển thị kết quả của <span class="ui" lang="en">Date range</span> hợp lệ.</td><td>Mở lịch <span class="ui" lang="en">End date</span> để kiểm tra ngày trước <span class="ui" lang="en">Start date</span> và ngày sau hôm nay. Thử nhập tay hai ngày ngoài khoảng hợp lệ rồi bấm <span class="ui" lang="en">Apply</span>.</td><td>Lịch chỉ cho chọn <span class="ui" lang="en">End date</span> từ <span class="ui" lang="en">Start date</span> đến hôm nay. Khi nhập sai, lỗi xuất hiện tại <span class="ui" lang="en">Date range</span>. Số liệu trước đó vẫn hiển thị và <span class="ui" lang="en">Export report</span> bị khóa đến khi áp dụng được <span class="ui" lang="en">Date range</span> hợp lệ.</td><td class="small"><a href="#f-filter">Quy tắc <span class="ui" lang="en">Date range</span></a></td></tr>
-<tr id="AC-12"><td><b class="row-code">AC-12</b><br>Xóa filter</td><td>Overview đang hiển thị theo các filter đã đổi khỏi giá trị mặc định.</td><td>Bấm <span class="ui" lang="en">Refresh</span> trên <span class="ui" lang="en">Overview</span>.</td><td>Tất cả filter về mặc định. <span class="ui" lang="en">Date range</span> về từ một tháng trước đến hôm nay. Thẻ số và biểu đồ hiện ngay theo mọi vị trí được phép xem và mọi nguồn.</td><td class="small"><a href="#f-reset-filters">Xóa filter</a> · <a href="#BR-01">BR-01</a></td></tr>
+<tr id="AC-10"><td><b class="row-code">AC-10</b><br>Xem Pipeline theo khoảng trong quá khứ</td><td>Trong <span class="ui" lang="en">Date range</span> đang xem, có hồ sơ ở vòng loại <span class="ui" lang="en">None</span> trước khi chuyển sang vòng loại <span class="ui" lang="en">Allow schedule</span>.</td><td>Chọn <span class="ui" lang="en">Date range</span> trong quá khứ khi hồ sơ vẫn ở vòng <span class="ui" lang="en">None</span>, rồi bấm <span class="ui" lang="en">Apply</span>.</td><td>Dashboard hiển thị <span class="ui" lang="en">Date range</span> mới. <span class="ui" lang="en">Pipeline</span> tính hồ sơ vào cột <span class="ui" lang="en">None</span> vì hồ sơ chuyển vòng sau khoảng đã chọn.</td><td class="small"><a href="#P-03">P-03</a> · <a href="#BR-02">BR-02</a></td></tr>
+<tr id="AC-11"><td><b class="row-code">AC-11</b><br><span class="ui" lang="en">Date range</span> không hợp lệ</td><td>Dashboard đang hiển thị kết quả của <span class="ui" lang="en">Date range</span> hợp lệ.</td><td>Mở lịch <span class="ui" lang="en">End date</span> để kiểm tra ngày trước <span class="ui" lang="en">Start date</span> và ngày sau hôm nay. Thử nhập tay hai ngày ngoài khoảng hợp lệ rồi bấm <span class="ui" lang="en">Apply</span>.</td><td>Lịch chỉ cho chọn <span class="ui" lang="en">End date</span> từ <span class="ui" lang="en">Start date</span> đến hôm nay. Khi nhập sai, lỗi xuất hiện tại <span class="ui" lang="en">Date range</span>. Số liệu trước đó vẫn hiển thị và <span class="ui" lang="en">Export report</span> bị khóa đến khi áp dụng được <span class="ui" lang="en">Date range</span> hợp lệ.</td><td class="small"><a href="#f-filter">Quy tắc <span class="ui" lang="en">Date range</span></a></td></tr>
+<tr id="AC-12"><td><b class="row-code">AC-12</b><br>Xóa filter</td><td>Dashboard đang hiển thị theo các filter đã đổi khỏi giá trị mặc định.</td><td>Bấm <span class="ui" lang="en">Refresh</span> trên <span class="ui" lang="en">Dashboard</span>.</td><td>Tất cả filter về mặc định. <span class="ui" lang="en">Date range</span> về từ một tháng trước đến hôm nay. Thẻ số và biểu đồ hiện ngay theo mọi vị trí được phép xem và mọi nguồn.</td><td class="small"><a href="#f-reset-filters">Xóa filter</a> · <a href="#BR-01">BR-01</a></td></tr>
 </tbody></table></div>
 <h3 id="ac-preview">3.3. Xem trước báo cáo — UC-03</h3>
 <div class="table-wrap"><table class="acceptance-table">
 <thead><tr><th scope="col">Mã / Tình huống</th><th scope="col">Dữ liệu ban đầu</th><th scope="col">Hành động</th><th scope="col">Kết quả mong đợi</th><th scope="col">Tham chiếu</th></tr></thead><tbody>
-<tr id="AC-13"><td><b class="row-code">AC-13</b><br>Phạm vi và nội dung mặc định</td><td>Overview đã hiển thị theo phạm vi mặc định hoặc đã áp dụng filter <span class="ui" lang="en">Recruiter</span>.</td><td>Bấm <span class="ui" lang="en">Export report</span> và kiểm tra các mục được chọn sẵn. Bấm <span class="ui" lang="en">Preview</span> với lựa chọn mặc định.</td><td>Tất cả nhóm được phép xem được chọn sẵn và <span class="ui" lang="en">Include details</span> mặc định tắt. Nút tải là <span class="ui" lang="en">Download PDF</span>. Bản xem trước có tiêu đề <span class="ui" lang="en">Recruitment report</span>, phần <span class="ui" lang="en">Report information</span> ghi đúng filter và vị trí trên Overview, tiếp theo là bảng số liệu hoặc trạng thái của từng phần đã chọn. Khi lọc theo <span class="ui" lang="en">Recruiter</span>, các vị trí trong báo cáo là những vị trí do recruiter đã chọn phụ trách. Các phần có số liệu CV dùng cùng tập CV với <span class="ui" lang="en">Total CV</span> và <span class="ui" lang="en">CV sources</span> trên Overview.</td><td class="small"><a href="#f-export-entry">Nội dung mặc định</a> · <a href="#BR-04">BR-04</a></td></tr>
-<tr id="AC-14"><td><b class="row-code">AC-14</b><br>Chọn nhóm số liệu</td><td>Overview đã lọc một chapter. Chapter đó có CV, thư mời được gửi trong <span class="ui" lang="en">Date range</span> với nhiều trạng thái và thư mời được gửi ngoài khoảng đã chọn.</td><td>Bấm <span class="ui" lang="en">Export report</span> và chỉ giữ hai nhóm <span class="ui" lang="en">Recruitment plan and results</span> và <span class="ui" lang="en">Offer</span>. Tắt <span class="ui" lang="en">Include details</span> rồi bấm <span class="ui" lang="en">Preview</span>.</td><td>Bản xem trước PDF dùng chapter đã lọc. Nhóm <span class="ui" lang="en">Recruitment plan and results</span> có <span class="ui" lang="en">Positions by status</span>, <span class="ui" lang="en">Total CV</span> và <span class="ui" lang="en">Total Candidates</span>. Bảng <span class="ui" lang="en">Offers by status</span> chỉ tính thư mời có ngày gửi trong <span class="ui" lang="en">Date range</span> và chia theo trạng thái hiện tại của từng thư.</td><td class="small"><a href="#f-export-content">Nhóm số liệu</a> · <a href="#BR-27">BR-27</a> · <a href="#OF-01"><span class="ui" lang="en">Offers by status</span></a></td></tr>
+<tr id="AC-13"><td><b class="row-code">AC-13</b><br>Phạm vi và nội dung mặc định</td><td>Dashboard đã hiển thị theo phạm vi mặc định hoặc đã áp dụng filter <span class="ui" lang="en">Recruiter</span>.</td><td>Bấm <span class="ui" lang="en">Export report</span> và kiểm tra các mục được chọn sẵn. Bấm <span class="ui" lang="en">Preview</span> với lựa chọn mặc định.</td><td>Tất cả nhóm được phép xem được chọn sẵn và <span class="ui" lang="en">Include details</span> mặc định tắt. Nút tải là <span class="ui" lang="en">Download PDF</span>. Bản xem trước có tiêu đề <span class="ui" lang="en">Recruitment report</span>, phần <span class="ui" lang="en">Report information</span> ghi đúng filter và vị trí trên Dashboard, tiếp theo là bảng số liệu hoặc trạng thái của từng phần đã chọn. Khi lọc theo <span class="ui" lang="en">Recruiter</span>, các vị trí trong báo cáo là những vị trí do recruiter đã chọn phụ trách. Các phần có số liệu CV dùng cùng tập CV với <span class="ui" lang="en">Total CV</span> và <span class="ui" lang="en">CV sources</span> trên Dashboard.</td><td class="small"><a href="#f-export-entry">Nội dung mặc định</a> · <a href="#BR-04">BR-04</a></td></tr>
+<tr id="AC-14"><td><b class="row-code">AC-14</b><br>Chọn nhóm số liệu</td><td>Dashboard đã lọc một chapter. Chapter đó có CV, thư mời được gửi trong <span class="ui" lang="en">Date range</span> với nhiều trạng thái và thư mời được gửi ngoài khoảng đã chọn.</td><td>Bấm <span class="ui" lang="en">Export report</span> và chỉ giữ hai nhóm <span class="ui" lang="en">Recruitment plan and results</span> và <span class="ui" lang="en">Offer</span>. Tắt <span class="ui" lang="en">Include details</span> rồi bấm <span class="ui" lang="en">Preview</span>.</td><td>Bản xem trước PDF dùng chapter đã lọc. Nhóm <span class="ui" lang="en">Recruitment plan and results</span> có <span class="ui" lang="en">Positions by status</span>, <span class="ui" lang="en">Total CV</span> và <span class="ui" lang="en">Total Candidates</span>. Bảng <span class="ui" lang="en">Offers by status</span> chỉ tính thư mời có ngày gửi trong <span class="ui" lang="en">Date range</span> và chia theo trạng thái hiện tại của từng thư.</td><td class="small"><a href="#f-export-content">Nhóm số liệu</a> · <a href="#BR-27">BR-27</a> · <a href="#OF-01"><span class="ui" lang="en">Offers by status</span></a></td></tr>
 <tr id="AC-15"><td><b class="row-code">AC-15</b><br>Phụ lục chi tiết của PDF</td><td>Nhóm <span class="ui" lang="en">CV sources</span> có CV từ Referral trong phạm vi được phép xuất.</td><td>Chỉ giữ <span class="ui" lang="en">CV sources</span>. Bấm <span class="ui" lang="en">Preview</span> khi <span class="ui" lang="en">Include details</span> tắt. Sau đó bật <span class="ui" lang="en">Include details</span>, xem trước lại và tải PDF.</td><td>Khi tắt, bản xem trước chỉ có thông tin báo cáo và bảng số CV theo nguồn. Khi bật, PDF có phụ lục <span class="ui" lang="en">Appendix</span> ở cuối file, sau bảng tổng hợp. Mỗi CV được phép xuất có một dòng ghi mã CV, vị trí, ngày nhận và nguồn. Số dòng Referral khớp số tổng khi toàn bộ các bản ghi được phép xuất.</td><td class="small"><a href="#f-pdf-appendix">Phụ lục PDF</a> · <a href="#BR-26">BR-26</a></td></tr>
 <tr id="AC-16"><td><b class="row-code">AC-16</b><br>Danh sách Offer trong phụ lục PDF</td><td>Nhóm <span class="ui" lang="en">Offer</span> có dữ liệu từng offer và người dùng có quyền xem các dòng chi tiết.</td><td>Chỉ chọn nhóm <span class="ui" lang="en">Offer</span>, bật <span class="ui" lang="en">Include details</span> và bấm <span class="ui" lang="en">Preview</span>. Sau đó tắt <span class="ui" lang="en">Include details</span> và bấm <span class="ui" lang="en">Preview</span> lại.</td><td>Khi bật <span class="ui" lang="en">Include details</span>, PDF có bảng số liệu <span class="ui" lang="en">Offer</span> và các dòng Offer được phép xuất trong <span class="ui" lang="en">Appendix</span>. Khi tắt, bản xem trước còn phần thông tin báo cáo và bảng số liệu <span class="ui" lang="en">Offer</span>.</td><td class="small"><a href="#f-offer-detail-fields">Các cột chi tiết Offer</a></td></tr>
 <tr id="AC-17"><td><b class="row-code">AC-17</b><br>Đổi lựa chọn sau khi xem trước</td><td>Đã xem trước PDF và vẫn có quyền xuất.</td><td>Chỉnh <span class="ui" lang="en">Report sections</span> hoặc <span class="ui" lang="en">Include details</span> rồi bấm <span class="ui" lang="en">Download PDF</span>.</td><td>Bản xem trước PDF cũ được ẩn. Nút <span class="ui" lang="en">Download PDF</span> dùng ngay được và file tạo ra theo các lựa chọn mới.</td><td class="small"><a href="#f-export-flow">Luồng xem trước</a> · <a href="#BR-23">BR-23</a></td></tr>
@@ -628,10 +628,10 @@ Khi <span class="ui" lang="en">Source</span> để <span class="ui" lang="en">Al
 <h3 id="ac-permission">3.5. Phân quyền theo vị trí</h3>
 <div class="table-wrap"><table class="acceptance-table">
 <thead><tr><th scope="col">Mã / Tình huống</th><th scope="col">Dữ liệu ban đầu</th><th scope="col">Hành động</th><th scope="col">Kết quả mong đợi</th><th scope="col">Tham chiếu</th></tr></thead><tbody>
-<tr id="AC-21"><td><b class="row-code">AC-21</b><br>HR và Admin</td><td>Có dữ liệu ở nhiều chapter và nhiều vị trí. Có tài khoản HR và Admin.</td><td>Lần lượt dùng từng tài khoản mở <span class="ui" lang="en">Overview</span> với phạm vi mặc định rồi tạo bản xem trước.</td><td>Filter <span class="ui" lang="en">Position</span> có toàn bộ vị trí. Số liệu mặc định và bản xem trước cùng dùng phạm vi đó.</td><td class="small"><a href="#f-permission">Bảng quyền</a> · <a href="#BR-21">BR-21</a></td></tr>
-<tr id="AC-22"><td><b class="row-code">AC-22</b><br>Recruiter và Chapter Head</td><td>Mỗi tài khoản được phân quyền một phần các vị trí. Có ứng viên ứng tuyển cả vị trí trong quyền và vị trí ngoài quyền.</td><td>Lần lượt dùng từng tài khoản mở <span class="ui" lang="en">Overview</span>, kiểm tra các lựa chọn ở <span class="ui" lang="en">Position</span> rồi bật <span class="ui" lang="en">Include details</span>, xem trước và tải báo cáo.</td><td>Filter, thẻ số, biểu đồ, bản xem trước và file tải chỉ chứa dữ liệu trong các vị trí được phân quyền. Danh sách trong báo cáo chỉ kèm hồ sơ thuộc vị trí được phép.</td><td class="small"><a href="#f-permission">Bảng quyền</a> · <a href="#BR-21">BR-21</a></td></tr>
+<tr id="AC-21"><td><b class="row-code">AC-21</b><br>HR và Admin</td><td>Có dữ liệu ở nhiều chapter và nhiều vị trí. Có tài khoản HR và Admin.</td><td>Lần lượt dùng từng tài khoản mở <span class="ui" lang="en">Dashboard</span> với phạm vi mặc định rồi tạo bản xem trước.</td><td>Filter <span class="ui" lang="en">Position</span> có toàn bộ vị trí. Số liệu mặc định và bản xem trước cùng dùng phạm vi đó.</td><td class="small"><a href="#f-permission">Bảng quyền</a> · <a href="#BR-21">BR-21</a></td></tr>
+<tr id="AC-22"><td><b class="row-code">AC-22</b><br>Recruiter và Chapter Head</td><td>Mỗi tài khoản được phân quyền một phần các vị trí. Có ứng viên ứng tuyển cả vị trí trong quyền và vị trí ngoài quyền.</td><td>Lần lượt dùng từng tài khoản mở <span class="ui" lang="en">Dashboard</span>, kiểm tra các lựa chọn ở <span class="ui" lang="en">Position</span> rồi bật <span class="ui" lang="en">Include details</span>, xem trước và tải báo cáo.</td><td>Filter, thẻ số, biểu đồ, bản xem trước và file tải chỉ chứa dữ liệu trong các vị trí được phân quyền. Danh sách trong báo cáo chỉ kèm hồ sơ thuộc vị trí được phép.</td><td class="small"><a href="#f-permission">Bảng quyền</a> · <a href="#BR-21">BR-21</a></td></tr>
 <tr id="AC-23"><td><b class="row-code">AC-23</b><br>Quyền thay đổi sau khi xem trước</td><td>Có bản xem trước chứa vị trí vừa bị thu hồi quyền.</td><td>Thử tải từ bản xem trước đang mở. Sau đó áp dụng lại phạm vi được phép và tải file mới.</td><td>Yêu cầu tải bản cũ bị từ chối. File mới chỉ có dữ liệu của phạm vi được phép hiện tại.</td><td class="small"><a href="#BR-21">BR-21</a> · <a href="#BR-23">BR-23</a></td></tr>
-<tr id="AC-24"><td><b class="row-code">AC-24</b><br>Vai trò ngoài phạm vi tính năng</td><td>Tài khoản chỉ có vai trò Interviewer hoặc Mentor.</td><td>Kiểm tra lối vào <span class="ui" lang="en">Overview</span> chung và thử mở trang.</td><td>Hệ thống chặn cả hai vai trò khi mở Overview chung. Hai vai trò không có quyền xuất báo cáo chung.</td><td class="small"><a href="#f-permission">Bảng quyền</a></td></tr>
+<tr id="AC-24"><td><b class="row-code">AC-24</b><br>Vai trò ngoài phạm vi tính năng</td><td>Tài khoản chỉ có vai trò Interviewer hoặc Mentor.</td><td>Kiểm tra lối vào <span class="ui" lang="en">Dashboard</span> chung và thử mở trang.</td><td>Hệ thống chặn cả hai vai trò khi mở Dashboard chung. Hai vai trò không có quyền xuất báo cáo chung.</td><td class="small"><a href="#f-permission">Bảng quyền</a></td></tr>
 <tr id="AC-25"><td><b class="row-code">AC-25</b><br>Kết quả AI và phỏng vấn trong báo cáo</td><td>Có vòng phỏng vấn đã ghi <span class="ui" lang="en">Passed</span>, vòng đã ghi <span class="ui" lang="en">Failed</span> và vòng chưa có kết quả. Có hồ sơ đã có kết quả AI và người dùng có quyền xem. Hồ sơ có ghi chú của interviewer hoặc thông tin riêng.</td><td>Chọn <span class="ui" lang="en">Pipeline</span>, bật <span class="ui" lang="en">Include details</span>, xem trước và tải báo cáo.</td><td>Kết quả AI của từng hồ sơ chỉ hiện tên nhóm ở cột <span class="ui" lang="en">Match band</span>. Cột <span class="ui" lang="en">Interview result</span> trên mỗi dòng vòng phỏng vấn hiện đúng <span class="ui" lang="en">Passed</span> hoặc <span class="ui" lang="en">Failed</span> đã lưu cho vòng đó. Ô để trống nếu vòng chưa có kết luận. Bản xem trước và file tải ẩn ghi chú của interviewer, thông tin liên hệ, lương, CV gốc và ghi chú riêng.</td><td class="small"><a href="#BR-12">BR-12</a> · <a href="#BR-26">BR-26</a></td></tr>
 </tbody></table></div>
 <h3 id="ac-report-states">3.6. Trạng thái khi xem trước và tải báo cáo — UC-03 và UC-04</h3>
@@ -642,18 +642,18 @@ Khi <span class="ui" lang="en">Source</span> để <span class="ui" lang="en">Al
 <tr id="AC-28"><td><b class="row-code">AC-28</b><br>Lỗi hiển thị bản xem trước</td><td>Filter hợp lệ, số liệu đã tải đủ và chỉ màn hình xem trước PDF bị lỗi.</td><td>Bấm <span class="ui" lang="en">Preview</span>. Sau khi báo lỗi hiển thị, bấm <span class="ui" lang="en">Download PDF</span>.</td><td>Hiện <span class="ui" lang="en">Could not generate preview</span>, giữ lựa chọn và hiện <span class="ui" lang="en">Retry</span> để xem trước lại. Nút <span class="ui" lang="en">Download PDF</span> vẫn dùng được và file tải có đủ nội dung đã chọn.</td><td class="small"><a href="#f-export-state">Trạng thái xuất</a></td></tr>
 <tr id="AC-29"><td><b class="row-code">AC-29</b><br>Thử lại khi danh sách chi tiết tải lỗi</td><td>Đã chọn nhóm <span class="ui" lang="en">Offer</span> và bật <span class="ui" lang="en">Include details</span>. Bảng số liệu đọc được, danh sách offer tải lỗi ở lần đầu.</td><td>Bấm <span class="ui" lang="en">Preview</span>. Sau khi sự cố được khắc phục, bấm <span class="ui" lang="en">Retry</span> rồi tải file khi bản xem trước sẵn sàng.</td><td>Khi danh sách tải lỗi, hệ thống giữ lựa chọn và khóa <span class="ui" lang="en">Download PDF</span>. Sau khi thử lại thành công, bản xem trước hiện cả bảng <span class="ui" lang="en">Offer</span> và các dòng chi tiết Offer trong <span class="ui" lang="en">Appendix</span>. Nút tải bật và file có đủ hai phần đã xem.</td><td class="small"><a href="#f-export-state">Trạng thái xuất</a></td></tr>
 <tr id="AC-30"><td><b class="row-code">AC-30</b><br>Tạo file tải thất bại</td><td>Filter và các phần đã chọn đều hợp lệ. Hệ thống tạo file thất bại ở lần thử đầu.</td><td>Bấm <span class="ui" lang="en">Download PDF</span>. Sau khi sự cố được khắc phục, bấm <span class="ui" lang="en">Retry</span>.</td><td>Hiện <span class="ui" lang="en">Could not create PDF file</span>. Hệ thống giữ lựa chọn. Khi tạo file thành công sau lần thử lại, hiện <span class="ui" lang="en">Download file</span> cho file PDF có đúng nội dung đã chọn.</td><td class="small"><a href="#f-export-state">Trạng thái xuất</a> · <a href="#BR-25">BR-25</a></td></tr>
-<tr id="AC-31"><td><b class="row-code">AC-31</b><br>Tải trực tiếp từ Export report</td><td>Filter Overview hợp lệ. Có ít nhất một phần số liệu và bản ghi chi tiết trong phạm vi được phép xuất.</td><td>Mở <span class="ui" lang="en">Export report</span>, chọn phần số liệu, bật <span class="ui" lang="en">Include details</span> và bấm ngay <span class="ui" lang="en">Download PDF</span>. Khi file sẵn sàng, bấm <span class="ui" lang="en">Download file</span> để kiểm tra.</td><td>Nút <span class="ui" lang="en">Download PDF</span> dùng được ngay với các lựa chọn hợp lệ. File tải có đúng phần mở rộng <code>.pdf</code>, filter và phần số liệu đã chọn. PDF có các dòng chi tiết ở phụ lục cuối file.</td><td class="small"><a href="#uc-04">UC-04</a> · <a href="#BR-23">BR-23</a> · <a href="#BR-26">BR-26</a></td></tr>
+<tr id="AC-31"><td><b class="row-code">AC-31</b><br>Tải trực tiếp từ Export report</td><td>Filter Dashboard hợp lệ. Có ít nhất một phần số liệu và bản ghi chi tiết trong phạm vi được phép xuất.</td><td>Mở <span class="ui" lang="en">Export report</span>, chọn phần số liệu, bật <span class="ui" lang="en">Include details</span> và bấm ngay <span class="ui" lang="en">Download PDF</span>. Khi file sẵn sàng, bấm <span class="ui" lang="en">Download file</span> để kiểm tra.</td><td>Nút <span class="ui" lang="en">Download PDF</span> dùng được ngay với các lựa chọn hợp lệ. File tải có đúng phần mở rộng <code>.pdf</code>, filter và phần số liệu đã chọn. PDF có các dòng chi tiết ở phụ lục cuối file.</td><td class="small"><a href="#uc-04">UC-04</a> · <a href="#BR-23">BR-23</a> · <a href="#BR-26">BR-26</a></td></tr>
 </tbody></table></div>
 </section>
 <section role="tabpanel" id="panel-diagrams" aria-labelledby="tab-diagrams" hidden>
 <h2 id="diagrams">4. Sơ đồ</h2>
-<p><a href="#diagram-overview">Mở Overview</a> · <a href="#diagram-filters">filter</a> · <a href="#diagram-metrics">Hiển thị số liệu</a> · <a href="#diagram-configuration">Cấu hình báo cáo</a> · <a href="#diagram-preview">Xem trước</a> · <a href="#diagram-download">Tải PDF</a></p>
-<h3 id="diagram-journey">Luồng tổng thể từ Overview đến tải file</h3>
-<p>Luồng bắt đầu ở <span class="ui" lang="en">Overview</span>, qua bước chọn phạm vi và nội dung, rồi tải ngay hoặc xem trước và tải.</p>
+<p><a href="#diagram-Dashboard">Mở Dashboard</a> · <a href="#diagram-filters">filter</a> · <a href="#diagram-metrics">Hiển thị số liệu</a> · <a href="#diagram-configuration">Cấu hình báo cáo</a> · <a href="#diagram-preview">Xem trước</a> · <a href="#diagram-download">Tải PDF</a></p>
+<h3 id="diagram-journey">Luồng tổng thể từ Dashboard đến tải file</h3>
+<p>Luồng bắt đầu ở <span class="ui" lang="en">Dashboard</span>, qua bước chọn phạm vi và nội dung, rồi tải ngay hoặc xem trước và tải.</p>
 <figure class="report-diagram">
 <div class="diagram-frame" role="group" aria-labelledby="diagram-journey" tabindex="0">
 <svg class="diagram-graphic" id="diagram-journey-graphic" role="img" aria-labelledby="diagram-journey" aria-describedby="diagram-journey-description" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 294.15 946.76" width="294.15" height="946.76" font-family="Be Vietnam Pro, system-ui, sans-serif" style="--diagram-min-width:265px">
-<desc id="diagram-journey-description">Mở Overview, áp dụng filter nếu cần, chọn cấu hình báo cáo rồi tải trực tiếp hoặc xem trước và tải.</desc>
+<desc id="diagram-journey-description">Mở Dashboard, áp dụng filter nếu cần, chọn cấu hình báo cáo rồi tải trực tiếp hoặc xem trước và tải.</desc>
 <rect width="100%" height="100%" fill="#FFFFFF"/>
 
 <defs>
@@ -690,10 +690,10 @@ Khi <span class="ui" lang="en">Source</span> để <span class="ui" lang="en">Al
   <rect x="104.99" y="18" width="85.67" height="36.9" rx="18.45" ry="18.45" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
   <text x="147.83" y="36.45" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Bắt đầu</text>
 </g>
-<g class="node" data-id="Open" data-label="Mở Overview
+<g class="node" data-id="Open" data-label="Mở Dashboard
 UC-01" data-shape="rectangle">
   <rect x="88.32" y="80.9" width="119.014" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
-  <text x="147.83" y="107.8" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="147.83" dy="-3.9">Mở Overview</tspan><tspan x="147.83" dy="16.9">UC-01</tspan></text>
+  <text x="147.83" y="107.8" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="147.83" dy="-3.9">Mở Dashboard</tspan><tspan x="147.83" dy="16.9">UC-01</tspan></text>
 </g>
 <g class="node" data-id="Filter" data-label="Đổi filter?" data-shape="diamond">
   <polygon points="147.83,160.7 207.11,219.98 147.83,279.261 88.55,219.98" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
@@ -733,7 +733,7 @@ Bấm Download file" data-shape="stadium">
 <figcaption><a href="#uc-01">UC-01</a> · <a href="#uc-02">UC-02</a> · <a href="#uc-03">UC-03</a> · <a href="#uc-04">UC-04</a></figcaption>
 <script class="mermaid-source" type="text/plain">
 flowchart TD
-  Start(["Bắt đầu"]) --> Open["Mở Overview<br/>UC-01"]
+  Start(["Bắt đầu"]) --> Open["Mở Dashboard<br/>UC-01"]
   Open --> Filter{"Đổi filter?"}
   Filter -->|Có| Apply["Đổi filter và bấm Apply<br/>UC-02"]
   Filter -->|Giữ mặc định| Config["Mở Export report<br/>Chọn các phần cần xuất"]
@@ -746,33 +746,33 @@ flowchart TD
 </script>
 </figure>
 
-<h3 id="diagram-overview">4.1. Mở Overview và kiểm tra quyền</h3>
-<p>Khi mở <span class="ui" lang="en">Overview</span>, hệ thống xác định các vị trí được xem rồi hiển thị số liệu theo filter mặc định.</p>
+<h3 id="diagram-Dashboard">4.1. Mở Dashboard và kiểm tra quyền</h3>
+<p>Khi mở <span class="ui" lang="en">Dashboard</span>, hệ thống xác định các vị trí được xem rồi hiển thị số liệu theo filter mặc định.</p>
 <figure class="report-diagram">
-<div class="diagram-frame" role="group" aria-labelledby="diagram-overview" tabindex="0">
-<svg class="diagram-graphic" id="diagram-overview-graphic" role="img" aria-labelledby="diagram-overview" aria-describedby="diagram-overview-description" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 611.47 873.38" width="611.47" height="873.38" font-family="Be Vietnam Pro, system-ui, sans-serif" style="--diagram-min-width:550px">
-<desc id="diagram-overview-description">Kiểm tra vai trò và phạm vi vị trí. Khi có vị trí được xem, áp dụng filter mặc định và hiển thị số liệu.</desc>
+<div class="diagram-frame" role="group" aria-labelledby="diagram-Dashboard" tabindex="0">
+<svg class="diagram-graphic" id="diagram-Dashboard-graphic" role="img" aria-labelledby="diagram-Dashboard" aria-describedby="diagram-Dashboard-description" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 611.47 873.38" width="611.47" height="873.38" font-family="Be Vietnam Pro, system-ui, sans-serif" style="--diagram-min-width:550px">
+<desc id="diagram-Dashboard-description">Kiểm tra vai trò và phạm vi vị trí. Khi có vị trí được xem, áp dụng filter mặc định và hiển thị số liệu.</desc>
 <rect width="100%" height="100%" fill="#FFFFFF"/>
 
 <defs>
-  <marker id="diagram-overview-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+  <marker id="diagram-Dashboard-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
     <polygon points="0 0, 8 2.5, 0 5" fill="#5B6B63" stroke="#5B6B63" stroke-width="0.75" stroke-linejoin="round" />
   </marker>
-  <marker id="diagram-overview-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+  <marker id="diagram-Dashboard-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
     <polygon points="8 0, 0 2.5, 8 5" fill="#5B6B63" stroke="#5B6B63" stroke-width="0.75" stroke-linejoin="round" />
   </marker>
 </defs>
-<path class="edge" data-from="Start" data-to="Role" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M232.75,54.9L232.75,80.9" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-overview-arrowhead)" />
-<path class="edge" data-from="Role" data-to="Block" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Không" d="M209.41,197.61L209.41,208.4C209.41,219.19,209.41,240.77,192.92,251.56C176.43,262.35,143.46,262.35,126.97,272.07C110.48,281.78,110.48,301.22,110.48,310.93L110.48,320.65" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-overview-arrowhead)" />
-<path class="edge" data-from="Role" data-to="Scope" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Có" d="M256.09,197.61L256.09,203.5C256.09,209.39,256.09,221.17,272.58,227.06C289.06,232.95,322.04,232.95,338.53,242.67C355.01,252.38,355.01,271.82,355.01,281.53L355.01,291.25" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-overview-arrowhead)" />
-<path class="edge" data-from="Scope" data-to="All" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="HR hoặc Admin" d="M312.33,328.15L312.33,330.48C312.33,332.82,312.33,337.48,303.3,339.82C294.26,342.15,276.19,342.15,267.16,351.87C258.13,361.58,258.13,381.02,258.13,390.73L258.13,400.45" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-overview-arrowhead)" />
-<path class="edge" data-from="Scope" data-to="Assigned" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Recruiter hoặc Chapter Head" d="M397.7,328.15L397.7,330.48C397.7,332.82,397.7,337.48,406.73,339.82C415.76,342.15,433.83,342.15,442.86,351.87C451.9,361.58,451.9,381.02,451.9,390.73L451.9,400.45" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-overview-arrowhead)" />
-<path class="edge" data-from="All" data-to="HasJobs" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M258.13,437.35L258.13,439.52C258.13,441.68,258.13,446.02,274.27,448.18C290.42,450.35,322.72,450.35,338.86,452.52C355.01,454.68,355.01,459.02,355.01,461.18L355.01,463.35" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-overview-arrowhead)" />
-<path class="edge" data-from="Assigned" data-to="HasJobs" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M451.9,437.35L451.9,439.52C451.9,441.68,451.9,446.02,435.75,448.18C419.6,450.35,387.31,450.35,371.16,452.52C355.01,454.68,355.01,459.02,355.01,461.18L355.01,463.35" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-overview-arrowhead)" />
-<path class="edge" data-from="HasJobs" data-to="Empty" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Không" d="M334.14,567.71L334.14,578.82C334.14,589.93,334.14,612.16,320.02,623.27C305.9,634.38,277.66,634.38,263.54,644.1C249.42,653.81,249.42,673.25,249.42,682.96L249.42,692.68" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-overview-arrowhead)" />
-<path class="edge" data-from="HasJobs" data-to="Defaults" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Có" d="M375.88,567.71L375.88,573.19C375.88,578.67,375.88,589.62,390,595.1C404.12,600.58,432.37,600.58,446.49,610.3C460.61,620.01,460.61,639.45,460.61,649.16L460.61,658.88" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-overview-arrowhead)" />
-<path class="edge" data-from="Defaults" data-to="Data" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M460.61,729.58L460.61,755.58" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-overview-arrowhead)" />
-<path class="edge" data-from="Data" data-to="Result" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M460.61,792.48L460.61,818.48" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-overview-arrowhead)" />
+<path class="edge" data-from="Start" data-to="Role" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M232.75,54.9L232.75,80.9" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-Dashboard-arrowhead)" />
+<path class="edge" data-from="Role" data-to="Block" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Không" d="M209.41,197.61L209.41,208.4C209.41,219.19,209.41,240.77,192.92,251.56C176.43,262.35,143.46,262.35,126.97,272.07C110.48,281.78,110.48,301.22,110.48,310.93L110.48,320.65" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-Dashboard-arrowhead)" />
+<path class="edge" data-from="Role" data-to="Scope" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Có" d="M256.09,197.61L256.09,203.5C256.09,209.39,256.09,221.17,272.58,227.06C289.06,232.95,322.04,232.95,338.53,242.67C355.01,252.38,355.01,271.82,355.01,281.53L355.01,291.25" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-Dashboard-arrowhead)" />
+<path class="edge" data-from="Scope" data-to="All" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="HR hoặc Admin" d="M312.33,328.15L312.33,330.48C312.33,332.82,312.33,337.48,303.3,339.82C294.26,342.15,276.19,342.15,267.16,351.87C258.13,361.58,258.13,381.02,258.13,390.73L258.13,400.45" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-Dashboard-arrowhead)" />
+<path class="edge" data-from="Scope" data-to="Assigned" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Recruiter hoặc Chapter Head" d="M397.7,328.15L397.7,330.48C397.7,332.82,397.7,337.48,406.73,339.82C415.76,342.15,433.83,342.15,442.86,351.87C451.9,361.58,451.9,381.02,451.9,390.73L451.9,400.45" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-Dashboard-arrowhead)" />
+<path class="edge" data-from="All" data-to="HasJobs" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M258.13,437.35L258.13,439.52C258.13,441.68,258.13,446.02,274.27,448.18C290.42,450.35,322.72,450.35,338.86,452.52C355.01,454.68,355.01,459.02,355.01,461.18L355.01,463.35" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-Dashboard-arrowhead)" />
+<path class="edge" data-from="Assigned" data-to="HasJobs" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M451.9,437.35L451.9,439.52C451.9,441.68,451.9,446.02,435.75,448.18C419.6,450.35,387.31,450.35,371.16,452.52C355.01,454.68,355.01,459.02,355.01,461.18L355.01,463.35" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-Dashboard-arrowhead)" />
+<path class="edge" data-from="HasJobs" data-to="Empty" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Không" d="M334.14,567.71L334.14,578.82C334.14,589.93,334.14,612.16,320.02,623.27C305.9,634.38,277.66,634.38,263.54,644.1C249.42,653.81,249.42,673.25,249.42,682.96L249.42,692.68" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-Dashboard-arrowhead)" />
+<path class="edge" data-from="HasJobs" data-to="Defaults" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Có" d="M375.88,567.71L375.88,573.19C375.88,578.67,375.88,589.62,390,595.1C404.12,600.58,432.37,600.58,446.49,610.3C460.61,620.01,460.61,639.45,460.61,649.16L460.61,658.88" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-Dashboard-arrowhead)" />
+<path class="edge" data-from="Defaults" data-to="Data" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M460.61,729.58L460.61,755.58" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-Dashboard-arrowhead)" />
+<path class="edge" data-from="Data" data-to="Result" data-style="solid" data-arrow-start="false" data-arrow-end="true" d="M460.61,792.48L460.61,818.48" fill="none" stroke="#5B6B63" stroke-width="1.4" marker-end="url(#diagram-Dashboard-arrowhead)" />
 <g class="edge-label" data-from="Role" data-to="Block" data-label="Không">
   <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="110.25" y="284.5" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Không</text>
 </g>
@@ -791,14 +791,14 @@ flowchart TD
 <g class="edge-label" data-from="HasJobs" data-to="Defaults" data-label="Có">
   <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="460.46" y="622.73" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Có</text>
 </g>
-<g class="node" data-id="Start" data-label="Mở Overview trong Position Management" data-shape="stadium">
+<g class="node" data-id="Start" data-label="Mở Dashboard trong Position Management" data-shape="stadium">
   <rect x="93.21" y="18" width="279.07" height="36.9" rx="18.45" ry="18.45" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
-  <text x="232.75" y="36.45" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Mở Overview trong Position Management</text>
+  <text x="232.75" y="36.45" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Mở Dashboard trong Position Management</text>
 </g>
 <g class="node" data-id="Role" data-label="Có quyền mở
-Overview?" data-shape="diamond">
+Dashboard?" data-shape="diamond">
   <polygon points="232.75,80.9 302.772,150.925 232.75,220.95 162.72,150.925" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
-  <text x="232.75" y="150.925" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="232.75" dy="-3.9">Có quyền mở</tspan><tspan x="232.75" dy="16.9">Overview?</tspan></text>
+  <text x="232.75" y="150.925" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="232.75" dy="-3.9">Có quyền mở</tspan><tspan x="232.75" dy="16.9">Dashboard?</tspan></text>
 </g>
 <g class="node" data-id="Block" data-label="Dừng truy cập
 Interviewer hoặc Mentor" data-shape="rectangle">
@@ -844,7 +844,7 @@ Date range từ một tháng trước
 <figcaption><a href="#uc-01">UC-01</a> · <a href="#P-01">P-01</a> · <a href="#uc-01-default-filters">Sáu filter mặc định</a> · <a href="#ac-permission">Nghiệm thu phân quyền</a></figcaption>
 <script class="mermaid-source" type="text/plain">
 flowchart TD
-  Start(["Mở Overview trong Position Management"]) --> Role{"Có quyền mở<br/>Overview?"}
+  Start(["Mở Dashboard trong Position Management"]) --> Role{"Có quyền mở<br/>Dashboard?"}
   Role -->|Không| Block["Dừng truy cập<br/>Interviewer hoặc Mentor"]
   Role -->|Có| Scope["Xác định các vị trí trong quyền xem"]
   Scope -->|HR hoặc Admin| All["Toàn bộ vị trí"]
@@ -904,9 +904,9 @@ flowchart TD
 <g class="edge-label" data-from="Check" data-to="Records" data-label="Có">
   <text paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" x="524.335" y="770.938" text-anchor="middle" font-size="11" font-weight="400" fill="#142F21" dy="3.85">Có</text>
 </g>
-<g class="node" data-id="Start" data-label="Overview đang hiển thị số liệu" data-shape="stadium">
+<g class="node" data-id="Start" data-label="Dashboard đang hiển thị số liệu" data-shape="stadium">
   <rect x="90.32" y="18" width="217.57" height="36.9" rx="18.45" ry="18.45" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
-  <text x="199.1" y="36.45" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Overview đang hiển thị số liệu</text>
+  <text x="199.1" y="36.45" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Dashboard đang hiển thị số liệu</text>
 </g>
 <g class="node" data-id="Action" data-label="Chọn filter" data-shape="diamond">
   <polygon points="199.1,80.9 271.35,153.15 199.1,225.4 126.86,153.15" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
@@ -964,10 +964,10 @@ Export report dùng filter đã áp dụng" data-shape="rectangle">
 </g>
 </svg>
 </div>
-<figcaption><a href="#uc-02">UC-02</a> · <a href="#f-filter">Sáu filter</a> · <a href="#BR-05">BR-05</a> · <a href="#ac-filters">Nghiệm thu filter</a><p>Trong lúc người dùng chỉnh filter, Overview giữ số liệu đã áp dụng gần nhất.</p></figcaption>
+<figcaption><a href="#uc-02">UC-02</a> · <a href="#f-filter">Sáu filter</a> · <a href="#BR-05">BR-05</a> · <a href="#ac-filters">Nghiệm thu filter</a><p>Trong lúc người dùng chỉnh filter, Dashboard giữ số liệu đã áp dụng gần nhất.</p></figcaption>
 <script class="mermaid-source" type="text/plain">
 flowchart TD
-  Start(["Overview đang hiển thị số liệu"]) --> Action{"Chọn filter"}
+  Start(["Dashboard đang hiển thị số liệu"]) --> Action{"Chọn filter"}
   Action -->|Refresh| Reset["Đưa filter về mặc định<br/>Hiện lại số liệu mặc định"]
   Action -->|Apply| Dates{"Date range<br/>hợp lệ?"}
   Dates -->|Không| Error["Báo lỗi Date range<br/>Giữ số cũ, khóa Export report"]
@@ -1116,9 +1116,9 @@ flowchart TD
   <text x="247.94" y="212.34" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Đổi phạm vi?</text>
 </g>
 <g class="node" data-id="Back" data-label="Edit filters
-Về Overview, bấm Apply rồi mở lại" data-shape="rectangle">
+Về Dashboard, bấm Apply rồi mở lại" data-shape="rectangle">
   <rect x="18" y="597.78" width="234.61" height="53.8" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
-  <text x="135.3" y="624.68" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="135.3" dy="-3.9">Edit filters</tspan><tspan x="135.3" dy="16.9">Về Overview, bấm Apply rồi mở lại</tspan></text>
+  <text x="135.3" y="624.68" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21"><tspan x="135.3" dy="-3.9">Edit filters</tspan><tspan x="135.3" dy="16.9">Về Dashboard, bấm Apply rồi mở lại</tspan></text>
 </g>
 <g class="node" data-id="Options" data-label="Chọn Report sections
 Đặt Include details" data-shape="rectangle">
@@ -1154,7 +1154,7 @@ Khóa Preview và nút tải" data-shape="rectangle">
 flowchart TD
   Start(["Bấm Export report"]) --> Scope["Hiện filter và vị trí đang áp dụng"]
   Scope --> Edit{"Đổi phạm vi?"}
-  Edit -->|Có| Back["Edit filters<br/>Về Overview, bấm Apply rồi mở lại"]
+  Edit -->|Có| Back["Edit filters<br/>Về Dashboard, bấm Apply rồi mở lại"]
   Edit -->|Dùng phạm vi này| Options["Chọn Report sections<br/>Đặt Include details"]
   Options --> Valid{"Đã chọn phần<br/>số liệu?"}
   Valid -->|Bỏ chọn hết| Disabled["Select at least one report section<br/>Khóa Preview và nút tải"]
@@ -1345,9 +1345,9 @@ thành công?" data-shape="diamond">
   <rect x="187.13" y="706.017" width="145.69" height="36.9" rx="0" ry="0" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
   <text x="259.98" y="724.47" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Bấm Download file</text>
 </g>
-<g class="node" data-id="Close" data-label="Bấm Close để về Overview" data-shape="stadium">
+<g class="node" data-id="Close" data-label="Bấm Close để về Dashboard" data-shape="stadium">
   <rect x="161.94" y="777.367" width="196.078" height="36.9" rx="18.45" ry="18.45" fill="#EEF7F1" stroke="#075F32" stroke-width="0.75" />
-  <text x="259.98" y="795.817" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Bấm Close để về Overview</text>
+  <text x="259.98" y="795.817" text-anchor="middle" font-size="13" font-weight="400" fill="#142F21" dy="4.55">Bấm Close để về Dashboard</text>
 </g>
 <g class="node" data-id="Retry" data-label="Could not create PDF file
 Giữ lựa chọn, cho bấm Retry" data-shape="rectangle">
@@ -1366,14 +1366,14 @@ flowchart TD
   Pdf --> Status{"Tạo file<br/>thành công?"}
   Status -->|Có| Ready["Hiện Download file"]
   Ready --> Save["Bấm Download file"]
-  Save --> Close(["Bấm Close để về Overview"])
+  Save --> Close(["Bấm Close để về Dashboard"])
   Status -->|Không| Retry["Could not create PDF file<br/>Giữ lựa chọn, cho bấm Retry"]
 </script>
 </figure>
 </section>
 <section role="tabpanel" id="panel-implementation-plan" aria-labelledby="tab-implementation-plan" hidden>
 <h2 id="implementation-plan">5. Implementation plan</h2>
-<p><a href="#implementation-current-code">Hiện trạng code và dữ liệu</a> · <a href="#implementation-overview">Overview và filter</a> · <a href="#implementation-metrics">Các nhóm số liệu</a> · <a href="#implementation-export">Preview và xuất file</a> · <a href="#implementation-tests">Kiểm thử</a></p>
+<p><a href="#implementation-current-code">Hiện trạng code và dữ liệu</a> · <a href="#implementation-Dashboard">Dashboard và filter</a> · <a href="#implementation-metrics">Các nhóm số liệu</a> · <a href="#implementation-export">Preview và xuất file</a> · <a href="#implementation-tests">Kiểm thử</a></p>
 <h3 id="implementation-current-code">5.1. Hiện trạng source code và dữ liệu</h3>
 <h4 id="implementation-capabilities">5.1.1. Hệ thống đã đáp ứng tới đâu</h4>
 <div class="table-wrap"><table>
@@ -1385,9 +1385,9 @@ flowchart TD
 </tr>
 </thead>
 <tbody><tr>
-<td><span class="ui" lang="en">Overview</span> ở cấp Position Management</td>
-<td><a href="../../app/admin/position-management-2/jobs-app.tsx"><code>JobsPage</code></a> tải danh sách qua <a href="../../app/admin/position-management-2/api.ts"><code>fetchPositions</code></a>. Trong trang chi tiết, <a href="../../app/admin/position-management-2/overview.tsx"><code>OverviewTab</code></a> nhận <code>job</code>, <code>cands</code> và <code>stages</code> của vị trí đang mở.</td>
-<td>Thêm Overview cạnh danh sách vị trí trong <code>JobsPage</code>. Backend trả ba số tổng gồm Total CV, Total Candidates và Applications in progress, cùng dữ liệu cho ba biểu đồ CV sources, Pipeline và Match bands. Các số được tính trên những vị trí thuộc quyền xem và khớp filter. <a href="#implementation-overview">Xem mục 5.2</a>.</td>
+<td><span class="ui" lang="en">Dashboard</span> ở cấp Position Management</td>
+<td><a href="../../app/admin/position-management-2/jobs-app.tsx"><code>JobsPage</code></a> tải danh sách qua <a href="../../app/admin/position-management-2/api.ts"><code>fetchPositions</code></a>. Trong trang chi tiết, <a href="../../app/admin/position-management-2/Dashboard.tsx"><code>DashboardTab</code></a> nhận <code>job</code>, <code>cands</code> và <code>stages</code> của vị trí đang mở.</td>
+<td>Thêm Dashboard cạnh danh sách vị trí trong <code>JobsPage</code>. Backend trả ba số tổng gồm Total CV, Total Candidates và Applications in progress, cùng dữ liệu cho ba biểu đồ CV sources, Pipeline và Match bands. Các số được tính trên những vị trí thuộc quyền xem và khớp filter. <a href="#implementation-Dashboard">Xem mục 5.2</a>.</td>
 </tr>
 <tr>
 <td>Filter</td>
@@ -1397,7 +1397,7 @@ flowchart TD
 <tr>
 <td>Phân quyền</td>
 <td><a href="../../lib/admin/profile-access.ts"><code>getStaffProfileAccess</code></a> trả <code>StaffProfileAccess</code>, gồm <code>role</code>, <code>isHr</code>, <code>isAdmin</code>, <code>chapterIds</code> và <code>headedChapterIds</code>. <a href="../../lib/authz/job-access.ts"><code>jobAclVisibleSql</code></a> kiểm tra quyền cấp trực tiếp qua <code>job_allowed_profiles</code> hoặc vai trò <code>head</code> của chapter được cấp quyền qua <code>job_allowed_chapters</code> và <code>profile_chapters</code>.</td>
-<td>Dùng vai trò từ <code>getStaffProfileAccess</code> để xác định ai được vào Overview và xuất báo cáo. HR và Admin xem mọi vị trí trong Position Management 2. Recruiter xem vị trí được cấp trực tiếp. Chapter Head xem vị trí được cấp trực tiếp hoặc được cấp cho chapter mình phụ trách. Backend kiểm tra lại quyền vị trí khi xem trước hoặc tải PDF. <a href="#P-01">Xem P-01</a>.</td>
+<td>Dùng vai trò từ <code>getStaffProfileAccess</code> để xác định ai được vào Dashboard và xuất báo cáo. HR và Admin xem mọi vị trí trong Position Management 2. Recruiter xem vị trí được cấp trực tiếp. Chapter Head xem vị trí được cấp trực tiếp hoặc được cấp cho chapter mình phụ trách. Backend kiểm tra lại quyền vị trí khi xem trước hoặc tải PDF. <a href="#P-01">Xem P-01</a>.</td>
 </tr>
 <tr>
 <td>Tải PDF</td>
@@ -1410,14 +1410,14 @@ flowchart TD
 <td>Thêm hộp <span lang="en">Export report</span> với <span lang="en">Report sections</span> và <span lang="en">Include details</span>. <span lang="en">Preview</span> hiển thị từng trang PDF. Nếu bộ lọc và lựa chọn nội dung vẫn khớp, trả đúng PDF đã xem sau khi kiểm tra lại quyền. Người dùng có thể bấm <span lang="en">Download PDF</span> ngay khi cấu hình hợp lệ. <a href="#implementation-export">Xem mục 5.4</a>.</td>
 </tr>
 </tbody></table></div>
-<h5 id="implementation-filter-data">Dữ liệu có sẵn cho từng filter của Overview</h5>
+<h5 id="implementation-filter-data">Dữ liệu có sẵn cho từng filter của Dashboard</h5>
 <div class="table-wrap"><table>
-<thead><tr><th scope="col">Filter</th><th scope="col">Dữ liệu trong code</th><th scope="col">Cách dùng trên Overview</th></tr></thead>
+<thead><tr><th scope="col">Filter</th><th scope="col">Dữ liệu trong code</th><th scope="col">Cách dùng trên Dashboard</th></tr></thead>
 <tbody>
 <tr>
 <th scope="row" lang="en">Chapter</th>
 <td><code>job_allowed_chapters.job_id</code>, <code>job_allowed_chapters.chapter_id</code> và <code>chapters.name</code>. <a href="../../lib/db/job-permissions.ts"><code>listAllowedChaptersForJobs</code></a> trả các chapter theo vị trí.</td>
-<td>Lấy các chapter có vị trí trong quyền xem. API danh sách hiện nhận một <code>chapterId</code>. Overview dùng các mã chapter đã chọn và tính một lần cho mỗi vị trí khớp.</td>
+<td>Lấy các chapter có vị trí trong quyền xem. API danh sách hiện nhận một <code>chapterId</code>. Dashboard dùng các mã chapter đã chọn và tính một lần cho mỗi vị trí khớp.</td>
 </tr>
 <tr>
 <th scope="row" lang="en">Position</th>
@@ -1431,7 +1431,7 @@ flowchart TD
 </tr>
 <tr>
 <th scope="row" lang="en">Source</th>
-<td><code>file_uploads.file_source</code> cho CV. <code>campaign_applied.source</code> và <code>campaign_applied.source_other</code> cho hồ sơ. <a href="../../app/admin/position-management-2/overview.tsx"><code>UploadsTab</code></a> đã có filter Source ở lịch sử upload của từng vị trí.</td>
+<td><code>file_uploads.file_source</code> cho CV. <code>campaign_applied.source</code> và <code>campaign_applied.source_other</code> cho hồ sơ. <a href="../../app/admin/position-management-2/Dashboard.tsx"><code>UploadsTab</code></a> đã có filter Source ở lịch sử upload của từng vị trí.</td>
 <td>Lấy các nguồn đã ghi trên CV hoặc hồ sơ trong quyền xem. Dùng trường của CV để tính số CV và trường của hồ sơ để tính số liệu hồ sơ. Ví dụ, Referral có thể nằm ở <code>source_other</code> khi <code>source</code> là <code>Other</code>.</td>
 </tr>
 <tr>
@@ -1506,13 +1506,13 @@ flowchart TD
 </tr>
 </thead>
 <tbody><tr>
-<td>Mở <span lang="en">Overview</span>, <span lang="en">Apply</span>, <span lang="en">Refresh</span></td>
+<td>Mở <span lang="en">Dashboard</span>, <span lang="en">Apply</span>, <span lang="en">Refresh</span></td>
 <td>Vị trí, quyền, CV, hồ sơ, lịch sử tuyển dụng và kết quả liên quan.</td>
 <td>Trạng thái filter đang chọn và số liệu hiển thị trong UI. Truy vấn tuyển dụng chạy ở chế độ đọc.</td>
 </tr>
 <tr>
 <td><span lang="en">Preview</span>, tạo PDF</td>
-<td>Cùng nguồn dữ liệu và quyền xem như Overview. Chỉ lấy các cột chi tiết nằm trong phạm vi xuất.</td>
+<td>Cùng nguồn dữ liệu và quyền xem như Dashboard. Chỉ lấy các cột chi tiết nằm trong phạm vi xuất.</td>
 <td>Dữ liệu cần giữ cho lần xem trước và file tạo ra trong vùng lưu trữ riêng của báo cáo theo đề xuất ở <a href="#implementation-export">mục 5.4</a>. Trạng thái tạo file và chủ sở hữu thuộc lần xuất.</td>
 </tr>
 <tr>
@@ -1527,16 +1527,16 @@ flowchart TD
 </tr>
 </tbody></table></div>
 <p>Đối với tính năng này, quyền <span lang="en">Export report</span> là quyền đọc dữ liệu tuyển dụng để tổng hợp. Thay đổi trạng thái ứng tuyển, sửa nguồn CV, thay quyền vị trí hoặc sửa kết quả đánh giá vẫn đi qua các luồng nghiệp vụ hiện có.</p>
-<h3 id="implementation-overview">5.2. Triển khai Overview, quyền và filter</h3>
-<p><b>Use case và phạm vi.</b> <a href="#uc-01">UC-01</a> mở Overview với số liệu mặc định. <a href="#uc-02">UC-02</a> áp dụng hoặc đặt lại sáu filter. Hai luồng dùng <a href="#P-01">P-01</a> để giới hạn vị trí trong quyền xem, <a href="#P-02">P-02</a> để lọc vị trí, CV và hồ sơ, và <a href="#P-03">P-03</a> để xác định khoảng thời gian của từng chỉ số. Các lựa chọn đã áp dụng được chuyển sang <a href="#implementation-export">luồng xuất PDF</a>.</p>
-<h4 id="implementation-overview-ui">Giao diện</h4>
+<h3 id="implementation-Dashboard">5.2. Triển khai Dashboard, quyền và filter</h3>
+<p><b>Use case và phạm vi.</b> <a href="#uc-01">UC-01</a> mở Dashboard với số liệu mặc định. <a href="#uc-02">UC-02</a> áp dụng hoặc đặt lại sáu filter. Hai luồng dùng <a href="#P-01">P-01</a> để giới hạn vị trí trong quyền xem, <a href="#P-02">P-02</a> để lọc vị trí, CV và hồ sơ, và <a href="#P-03">P-03</a> để xác định khoảng thời gian của từng chỉ số. Các lựa chọn đã áp dụng được chuyển sang <a href="#implementation-export">luồng xuất PDF</a>.</p>
+<h4 id="implementation-Dashboard-ui">Giao diện</h4>
 <ol>
-<li>Thêm điểm vào <span class="ui" lang="en">Overview</span> bên cạnh danh sách vị trí trong <a href="../../app/admin/position-management-2/jobs-app.tsx">JobsPage</a>. Dùng các thành phần UI của Position Management cho thanh filter, thẻ số, biểu đồ và hộp xuất. Tách adapter gọi Overview và report trong <a href="../../app/admin/position-management-2/api.ts">api.ts</a> để UI nhận kiểu dữ liệu rõ ràng.</li>
+<li>Thêm điểm vào <span class="ui" lang="en">Dashboard</span> bên cạnh danh sách vị trí trong <a href="../../app/admin/position-management-2/jobs-app.tsx">JobsPage</a>. Dùng các thành phần UI của Position Management cho thanh filter, thẻ số, biểu đồ và hộp xuất. Tách adapter gọi Dashboard và report trong <a href="../../app/admin/position-management-2/api.ts">api.ts</a> để UI nhận kiểu dữ liệu rõ ràng.</li>
 <li>Giữ hai bộ giá trị. Bộ đang chỉnh điều khiển các ô filter. Bộ đã áp dụng điều khiển thẻ số, biểu đồ và <span lang="en">Export report</span>. Khi mở trang, API trả về sáu giá trị mặc định và số liệu tương ứng.</li>
 <li>Khi bấm <span lang="en">Apply</span>, gửi cùng lúc toàn bộ lựa chọn, gồm cả trường nhiều giá trị. Khi thay đổi Chapter, Job type hoặc Recruiter khiến vị trí đã chọn lệch phạm vi, hiển thị vị trí cần chọn lại. Với Date range sai, hiển thị lỗi ngay ở trường ngày, giữ số đang xem và khóa <span lang="en">Export report</span> đến khi <span lang="en">Apply</span> thành công.</li>
-<li><span lang="en">Refresh</span> nạp lại giá trị mặc định. Khi có nhiều yêu cầu Apply hoặc Refresh nối tiếp, bỏ phản hồi của yêu cầu đã cũ để Overview và hộp xuất cùng dùng kết quả mới nhất.</li>
+<li><span lang="en">Refresh</span> nạp lại giá trị mặc định. Khi có nhiều yêu cầu Apply hoặc Refresh nối tiếp, bỏ phản hồi của yêu cầu đã cũ để Dashboard và hộp xuất cùng dùng kết quả mới nhất.</li>
 </ol>
-<h4 id="implementation-overview-backend">Backend</h4>
+<h4 id="implementation-Dashboard-backend">Backend</h4>
 <ol>
 <li>Xác thực ở Route Handler. Xác định quyền vào tính năng theo <a href="#f-permission">bảng tác nhân</a>, sau đó xác định tập ID vị trí ở server. HR và Admin lấy toàn bộ vị trí trong phạm vi tính năng. Recruiter và Chapter Head đi qua ACL theo lô, có thể dùng <code>jobAclVisibleSql</code> khi xác định phạm vi và <code>filterViewableJobIds</code> khi kiểm tra lại danh sách đã xuất. Tài khoản chỉ có vai trò Interviewer hoặc Mentor dừng ở bước quyền tính năng. So sánh phạm vi với danh sách Position Management 2, hiện có điều kiện <code>jobs.flow_version = 2</code>. Nếu cần tổng hợp vị trí cũ, chốt phạm vi và khả năng đọc dữ liệu trước khi mở rộng.</li>
 <li>Lọc vị trí bằng Chapter, Position, Job type và Recruiter. Dùng các trường trong <a href="#implementation-filter-data">bảng dữ liệu filter</a> và giữ một dòng theo <code>jobs.id</code> để tránh cộng trùng. Dùng cùng cách phân loại với <code>employmentToPositionType</code>. Khi chọn mọi recruiter, giữ cả vị trí chưa phân công. Khi chọn cụ thể, lấy các vị trí có recruiter được phân công và áp thêm <code>file_uploads.uploaded_by</code> cho chỉ số CV.</li>
@@ -1544,7 +1544,7 @@ flowchart TD
 <li>Tạo một tập CV theo <code>file_uploads.id</code>, <code>job_id</code>, <code>file_source</code>, <code>uploaded_by</code> và mốc tiếp nhận đã xác nhận ở <a href="#implementation-data">mục 5.1.2</a>. Dùng tập này để đếm tổng và nhóm theo nguồn. Trả <span class="ui" lang="en">Insufficient data</span> cho chỉ số chịu ảnh hưởng khi thiếu căn cứ. Khi có đủ dữ liệu, tổng số CV theo nguồn phải khớp <span class="ui" lang="en">Total CV</span>.</li>
 </ol>
 <h3 id="implementation-metrics">5.3. Tổng hợp số liệu theo từng nhóm</h3>
-<p>Tạo module tổng hợp ở server dưới <code>lib/position/</code>. Module trả số liệu, đơn vị và trạng thái đủ dữ liệu cho từng chỉ số. Overview, bản xem trước và file PDF gọi cùng module. Gộp theo tập vị trí trong cơ sở dữ liệu, đọc theo lô và đo truy vấn trên dữ liệu đại diện trước khi thêm index hoặc tối ưu.</p>
+<p>Tạo module tổng hợp ở server dưới <code>lib/position/</code>. Module trả số liệu, đơn vị và trạng thái đủ dữ liệu cho từng chỉ số. Dashboard, bản xem trước và file PDF gọi cùng module. Gộp theo tập vị trí trong cơ sở dữ liệu, đọc theo lô và đo truy vấn trên dữ liệu đại diện trước khi thêm index hoặc tối ưu.</p>
 <p>Mọi nhóm dùng <a href="#P-01">P-01</a> cho quyền xem và <a href="#P-02">P-02</a> cho dữ liệu theo filter. <a href="#P-03">P-03</a> xác định mốc của chỉ số có điều kiện thời gian. <a href="#P-04">P-04</a> quyết định phần số liệu và chi tiết được đưa vào PDF.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -1583,7 +1583,7 @@ flowchart TD
 <td><span class="ui" lang="en">Match bands</span>, <span class="ui" lang="en">Interview result</span></td>
 <td><a href="#uc-01">UC-01</a>, <a href="#uc-02">UC-02</a> · Biểu đồ Match bands (<a href="#P-01">P-01</a>–<a href="#P-03">P-03</a>).<br><a href="#uc-03">UC-03</a>, <a href="#uc-04">UC-04</a> · Cột Match band và Interview result khi bật Include details cho Pipeline (thêm <a href="#P-04">P-04</a>).</td>
 <td>Dùng phiên bản CV đang áp dụng và <a href="../../lib/position/list-position-candidates.ts">logic phân nhóm match</a>. Với kỳ quá khứ, chỉ dùng phiên bản và thời điểm ghi kết quả có thể truy vết. Trong bảng chi tiết Pipeline, lấy kết luận đã ghi từng vòng và trả nhãn <span class="ui" lang="en">Passed</span> hoặc <span class="ui" lang="en">Failed</span>.</td>
-<td>Overview hiển thị nhóm <span class="ui" lang="en">Match band</span>. Trong chi tiết Pipeline của PDF, ô <span class="ui" lang="en">Interview result</span> để trống khi chưa có kết luận. Kiểm tra quyền xem theo từng dữ liệu xuất.</td>
+<td>Dashboard hiển thị nhóm <span class="ui" lang="en">Match band</span>. Trong chi tiết Pipeline của PDF, ô <span class="ui" lang="en">Interview result</span> để trống khi chưa có kết luận. Kiểm tra quyền xem theo từng dữ liệu xuất.</td>
 </tr>
 <tr>
 <td><span class="ui" lang="en">Recruitment timing</span></td>
@@ -1603,9 +1603,9 @@ flowchart TD
 <p><b>Use case và phạm vi.</b> <a href="#uc-03">UC-03</a> chuẩn bị PDF và hiển thị bản xem trước. <a href="#uc-04">UC-04</a> tạo file PDF và cho tải trực tiếp hoặc tải theo bản đã xem. Cả hai kiểm tra quyền vị trí (<a href="#P-01">P-01</a>), dùng filter và thời gian đã áp dụng (<a href="#P-02">P-02</a>, <a href="#P-03">P-03</a>), rồi dùng Report sections và Include details để xác định nội dung (<a href="#P-04">P-04</a>).</p>
 <h4 id="implementation-export-ui">Giao diện</h4>
 <ol>
-<li>Mở hộp <span lang="en">Export report</span> với vị trí và filter đã áp dụng. Hiện <span lang="en">Report sections</span> và <span lang="en">Include details</span> theo mặc định của đặc tả. Bỏ chọn hết phần thì khóa <span lang="en">Preview</span> và nút tải. <span lang="en">Edit filters</span> đưa người dùng về Overview.</li>
+<li>Mở hộp <span lang="en">Export report</span> với vị trí và filter đã áp dụng. Hiện <span lang="en">Report sections</span> và <span lang="en">Include details</span> theo mặc định của đặc tả. Bỏ chọn hết phần thì khóa <span lang="en">Preview</span> và nút tải. <span lang="en">Edit filters</span> đưa người dùng về Dashboard.</li>
 <li><span lang="en">Preview</span> hiện PDF theo từng trang. Đổi filter đã áp dụng, phần số liệu hoặc tùy chọn chi tiết sẽ ẩn preview hiện tại. Cấu hình hợp lệ vẫn cho tải trực tiếp.</li>
-<li><span lang="en">Download PDF</span> bắt đầu tạo file. Trong lúc chờ, hiển thị <span class="ui" lang="en">Exporting…</span> và chặn thao tác gửi lặp. Khi server báo sẵn sàng, hiện <span lang="en">Download file</span>. <span lang="en">Close</span> quay về Overview với filter đã áp dụng.</li>
+<li><span lang="en">Download PDF</span> bắt đầu tạo file. Trong lúc chờ, hiển thị <span class="ui" lang="en">Exporting…</span> và chặn thao tác gửi lặp. Khi server báo sẵn sàng, hiện <span lang="en">Download file</span>. <span lang="en">Close</span> quay về Dashboard với filter đã áp dụng.</li>
 </ol>
 <h4 id="implementation-export-backend">Backend và tạo PDF</h4>
 <ol>
@@ -1625,10 +1625,10 @@ flowchart TD
 </tr>
 </thead>
 <tbody><tr>
-<td><code>POST /api/admin/positions/overview</code></td>
+<td><code>POST /api/admin/positions/Dashboard</code></td>
 <td><a href="#uc-01">UC-01</a>, <a href="#uc-02">UC-02</a> · <a href="#P-01">P-01</a>–<a href="#P-03">P-03</a></td>
 <td>Sáu filter hoặc yêu cầu mặc định</td>
-<td>Filter thực tế đã áp dụng, vị trí và lựa chọn trong quyền xem, số liệu Overview và trạng thái dữ liệu.</td>
+<td>Filter thực tế đã áp dụng, vị trí và lựa chọn trong quyền xem, số liệu Dashboard và trạng thái dữ liệu.</td>
 </tr>
 <tr>
 <td><code>POST /api/admin/positions/reports/previews</code></td>
@@ -1679,7 +1679,7 @@ flowchart TD
 </tr>
 <tr>
 <td>Luồng người dùng</td>
-<td>Mở Overview → Apply → Export report → tải ngay hoặc Preview → Download file. Kiểm tra đổi cấu hình, Retry, thay đổi quyền sau preview và số mới phát sinh giữa preview và lúc tải.</td>
+<td>Mở Dashboard → Apply → Export report → tải ngay hoặc Preview → Download file. Kiểm tra đổi cấu hình, Retry, thay đổi quyền sau preview và số mới phát sinh giữa preview và lúc tải.</td>
 </tr>
 </tbody></table></div>
 <p>Với <span class="ui" lang="en">Total CV</span> và <span class="ui" lang="en">CV sources</span>, kiểm tra số trên thẻ, các thanh theo nguồn, bản xem trước và file khớp cho cùng dữ liệu kiểm thử. Đối chiếu từng nhóm số liệu với dữ liệu gốc và các ca trong <a href="#acceptance">Tiêu chí nghiệm thu</a>. Khi triển khai code, chạy kiểm thử Vitest theo module và kiểm tra type/lint cho các phần đã sửa.</p>
