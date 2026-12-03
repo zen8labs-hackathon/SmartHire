@@ -13,11 +13,7 @@ import {
 import { type Role } from "./data";
 import { Badge, Banner, Button, Input, Select } from "./ext";
 import { ST_TONE } from "./list";
-import {
-  CvSourcesCard,
-  MatchBandsCard,
-  type MatchBandKey,
-} from "./overview";
+import { CvSourcesCard, MatchBandsCard, type MatchBandKey } from "./overview";
 
 const SOURCE_OPTIONS = [
   "LinkedIn",
@@ -28,13 +24,7 @@ const SOURCE_OPTIONS = [
   "Other",
 ];
 
-const FUNNEL_COLORS = [
-  "#0F7656",
-  "#239B7E",
-  "#54B399",
-  "#87CCB7",
-  "#A9DACB",
-];
+const FUNNEL_COLORS = ["#0F7656", "#239B7E", "#54B399", "#87CCB7", "#A9DACB"];
 
 const BAND_ORDER: MatchBandKey[] = [
   "strong",
@@ -112,8 +102,14 @@ function DashboardSkeleton() {
         {Array.from({ length: 5 }).map((_, i) => (
           <div key={i} className="db-kpi">
             <span className="jb-skel" style={{ width: 90, height: 14 }} />
-            <span className="jb-skel" style={{ width: 64, height: 30, marginTop: 4 }} />
-            <span className="jb-skel" style={{ width: 110, height: 12, marginTop: 6 }} />
+            <span
+              className="jb-skel"
+              style={{ width: 64, height: 30, marginTop: 4 }}
+            />
+            <span
+              className="jb-skel"
+              style={{ width: 110, height: 12, marginTop: 6 }}
+            />
           </div>
         ))}
       </div>
@@ -170,14 +166,18 @@ function KpiCard({
 export function DashboardTab({ user }: { user: Role }) {
   const [start, setStart] = React.useState(() => getVNDate(-3));
   const [end, setEnd] = React.useState(() => getVNDate(0));
-  const [jobType, setJobType] = React.useState<"all" | "full_time" | "internship">("all");
+  const [jobType, setJobType] = React.useState<
+    "all" | "full_time" | "internship"
+  >("all");
   const [chapterId, setChapterId] = React.useState("");
   const [positionId, setPositionId] = React.useState("");
   const [recruiterId, setRecruiterId] = React.useState("");
   const [source, setSource] = React.useState("");
 
   const [chapters, setChapters] = React.useState<ChapterOption[]>([]);
-  const [positions, setPositions] = React.useState<{ id: string; title: string }[]>([]);
+  const [positions, setPositions] = React.useState<
+    { id: string; title: string }[]
+  >([]);
   const [people, setPeople] = React.useState<PersonChoice[]>([]);
 
   const [data, setData] = React.useState<DashboardOverviewResult | null>(null);
@@ -191,15 +191,21 @@ export function DashboardTab({ user }: { user: Role }) {
     Promise.all([
       fetchChapters(ac.signal).catch(() => null),
       fetchPositions(ac.signal).catch(() => null),
-      user.key !== "rc" ? fetchPeople("", ac.signal).catch(() => []) : Promise.resolve([]),
+      user.key !== "rc"
+        ? fetchPeople("", ac.signal).catch(() => [])
+        : Promise.resolve([]),
     ]).then(([chInfo, posRes, ppl]) => {
       if (ac.signal.aborted) return;
       if (chInfo) setChapters(chInfo.chapters);
       if (posRes) {
         setPositions(
           posRes.jobs
-            .map((j) => ({ id: posRes.uuidById.get(j.id) ?? "", title: j.title }))
-            .filter((p) => p.id !== ""),
+            .filter((job) => job.status !== "Draft")
+            .map((job) => ({
+              id: posRes.uuidById.get(job.id) ?? "",
+              title: job.title,
+            }))
+            .filter((position) => position.id !== ""),
         );
       }
       setPeople(ppl ?? []);
@@ -228,7 +234,9 @@ export function DashboardTab({ user }: { user: Role }) {
       .then(async (res) => {
         if (!res.ok) {
           const body = await res.json().catch(() => ({}));
-          throw new Error((body as { error?: string }).error || `HTTP ${res.status}`);
+          throw new Error(
+            (body as { error?: string }).error || `HTTP ${res.status}`,
+          );
         }
         return (await res.json()) as DashboardOverviewResult;
       })
@@ -243,7 +251,16 @@ export function DashboardTab({ user }: { user: Role }) {
       });
 
     return () => ac.abort();
-  }, [start, end, jobType, chapterId, positionId, recruiterId, source, reloadKey]);
+  }, [
+    start,
+    end,
+    jobType,
+    chapterId,
+    positionId,
+    recruiterId,
+    source,
+    reloadKey,
+  ]);
 
   const ready = useAnimatedReady([data]);
   const hasLoaded = data !== null;
@@ -378,7 +395,12 @@ export function DashboardTab({ user }: { user: Role }) {
       </div>
 
       {hasActiveFilters && (
-        <Button size="sm" variant="ghost" icon="rotate-ccw" onClick={resetFilters}>
+        <Button
+          size="sm"
+          variant="ghost"
+          icon="rotate-ccw"
+          onClick={resetFilters}
+        >
           Reset
         </Button>
       )}
@@ -436,25 +458,38 @@ export function DashboardTab({ user }: { user: Role }) {
   } = data;
 
   const maxFunnel = Math.max(1, pipeline[0]?.count ?? 0);
-  const rawMaxTime = Math.max(1, ...candidatesOverTime.map((m) => m.candidates));
+  const rawMaxTime = Math.max(
+    1,
+    ...candidatesOverTime.map((m) => m.candidates),
+  );
   const yMax = niceMax(rawMaxTime);
   const yTicks = [0, Math.round(yMax / 3), Math.round((2 * yMax) / 3), yMax];
 
-  const totalByType = candidatesByJobType.fullTime + candidatesByJobType.internship;
+  const totalByType =
+    candidatesByJobType.fullTime + candidatesByJobType.internship;
   const maxPosHc = Math.max(
     1,
-    ...positionBreakDown.map((r) => Math.max(r.headcount, r.hired, r.onboarded)),
+    ...positionBreakDown.map((r) =>
+      Math.max(r.headcount, r.hired, r.onboarded),
+    ),
   );
   const filteredTarget = positionBreakDown.reduce((s, r) => s + r.headcount, 0);
   const filteredHired = positionBreakDown.reduce((s, r) => s + r.hired, 0);
-  const filteredOnboarded = positionBreakDown.reduce((s, r) => s + r.onboarded, 0);
+  const filteredOnboarded = positionBreakDown.reduce(
+    (s, r) => s + r.onboarded,
+    0,
+  );
   const filteredMissing = Math.max(0, filteredTarget - filteredHired);
   const filteredPct =
     filteredTarget > 0
       ? Math.round((filteredHired / filteredTarget) * 1000) / 10
       : 0;
-  const filteredOpenCount = positionBreakDown.filter((r) => r.status === "Open").length;
-  const filteredClosedCount = positionBreakDown.filter((r) => r.status === "Closed").length;
+  const filteredOpenCount = positionBreakDown.filter(
+    (r) => r.status === "Open",
+  ).length;
+  const filteredClosedCount = positionBreakDown.filter(
+    (r) => r.status === "Closed",
+  ).length;
 
   // Map data to existing reusable CvSourcesCard & MatchBandsCard props from overview.tsx
   const cvSourceItems = cvSources.map((s) => ({
@@ -508,7 +543,8 @@ export function DashboardTab({ user }: { user: Role }) {
               ? Math.min(
                   100,
                   Math.round(
-                    (kpis.openPosition / Math.max(1, positions.length || kpis.openPosition)) *
+                    (kpis.openPosition /
+                      Math.max(1, positions.length || kpis.openPosition)) *
                       100,
                   ),
                 )
@@ -555,7 +591,9 @@ export function DashboardTab({ user }: { user: Role }) {
         <div className="db-completion__bar">
           <i
             style={{
-              width: overviewReady ? Math.min(100, completion.percentage) + "%" : "0%",
+              width: overviewReady
+                ? Math.min(100, completion.percentage) + "%"
+                : "0%",
             }}
           />
         </div>
@@ -582,427 +620,495 @@ export function DashboardTab({ user }: { user: Role }) {
           transition: "opacity 180ms ease",
         }}
       >
-
-      {/* Row 1: Pipeline + Candidates over time */}
-      <div className="db-grid2">
-        <section className="ov-card">
-          <header className="ov-card__h">
-            <div>
-              <h3>Pipeline</h3>
-              <span className="shx-small">
-                Số ứng viên theo stage ·{" "}
-                {positionId
-                  ? positions.find((p) => p.id === positionId)?.title ?? "Vị trí đã chọn"
-                  : "Tất cả vị trí"}
-              </span>
-            </div>
-          </header>
-          <div className="ov-card__b" style={{ gap: 12 }}>
-            <div className="db-funnel">
-              {pipeline.map((step, i) => {
-                const w = (step.count / maxFunnel) * 100;
-                return (
-                  <div key={step.stageType} className="db-funnel__row">
-                    <span className="db-funnel__label">{step.stage}</span>
-                    <span className="db-funnel__track">
-                      <i
-                        className="db-funnel__fill"
-                        style={{
-                          width: ready
-                            ? (step.count > 0 ? Math.max(2, w) : 0) + "%"
-                            : "0%",
-                          background: FUNNEL_COLORS[i] ?? "var(--green-700)",
-                        }}
-                      />
-                    </span>
-                    <span className="db-funnel__count">{step.count}</span>
-                    <span className="db-funnel__pct">
-                      {fmtPct(step.count, maxFunnel, 1).replace(".", ",")}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="db-pipe-stats">
-              <div className="db-pipe-stat">
-                <small>Đang xử lý</small>
-                <b>{pipelineSummary.inProgress.toLocaleString("vi-VN")}</b>
-                <div className="db-pipe-stat__bar">
-                  <i
-                    style={{
-                      width: ready ? fmtPct(pipelineSummary.inProgress, maxFunnel) : "0%",
-                      background: "var(--green-700)",
-                    }}
-                  />
-                </div>
-              </div>
-              <div className="db-pipe-stat">
-                <small>Đã loại</small>
-                <b>{pipelineSummary.rejected.toLocaleString("vi-VN")}</b>
-                <div className="db-pipe-stat__bar">
-                  <i
-                    style={{
-                      width: ready ? fmtPct(pipelineSummary.rejected, maxFunnel) : "0%",
-                      background: "#C26D2D",
-                    }}
-                  />
-                </div>
-              </div>
-              <div className="db-pipe-stat">
-                <small>Tỷ lệ tuyển / ứng viên</small>
-                <b>{String(pipelineSummary.hireRate).replace(".", ",")}%</b>
-                <div className="db-pipe-stat__bar">
-                  <i
-                    style={{
-                      width: ready ? Math.min(100, pipelineSummary.hireRate) + "%" : "0%",
-                      background: "#1F3A4D",
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="ov-card">
-          <header className="ov-card__h">
-            <h3>Ứng viên theo thời gian</h3>
-            <span className="ad-sp" />
-            <div className="db-tc__legend">
-              <span>
-                <i style={{ background: "#239B7E" }} />
-                Ứng viên
-              </span>
-              <span>
-                <i style={{ background: "#1F3A4D" }} />
-                Đã tuyển
-              </span>
-            </div>
-          </header>
-          <div className="ov-card__b">
-            {candidatesOverTime.length > 0 ? (
-              <div className="db-tc">
-                <div className="db-tc__y">
-                  {yTicks.map((t) => (
-                    <span key={t} style={{ bottom: (t / yMax) * 100 + "%" }}>
-                      {t}
-                    </span>
-                  ))}
-                </div>
-                <div className="db-tc__plot">
-                  {yTicks.slice(1).map((t) => (
-                    <div
-                      key={t}
-                      className="db-tc__grid"
-                      style={{ bottom: (t / yMax) * 100 + "%" }}
-                    />
-                  ))}
-                  <div className="db-tc__cols">
-                    {candidatesOverTime.map((m) => (
-                      <div key={m.month} className="db-tc__col">
-                        <div className="db-tc__barwrap">
-                          <span className="db-tc__val">{m.candidates}</span>
-                          <i
-                            className="db-tc__bar db-tc__bar--cand"
-                            style={{
-                              height: ready
-                                ? Math.max(
-                                    m.candidates ? 4 : 0,
-                                    Math.round((m.candidates / yMax) * 156),
-                                  ) + "px"
-                                : "0px",
-                            }}
-                          />
-                        </div>
-                        <div className="db-tc__barwrap">
-                          <span className="db-tc__val">{m.hired}</span>
-                          <i
-                            className="db-tc__bar db-tc__bar--hire"
-                            style={{
-                              height: ready
-                                ? Math.max(
-                                    m.hired ? 4 : 0,
-                                    Math.round((m.hired / yMax) * 156),
-                                  ) + "px"
-                                : "0px",
-                            }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="db-tc__x">
-                  {candidatesOverTime.map((m) => (
-                    <span key={m.month} className="db-tc__xlabel">
-                      {formatMonth(m.month)}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <div style={{ padding: "48px 0", textAlign: "center" }}>
+        {/* Row 1: Pipeline + Candidates over time */}
+        <div className="db-grid2">
+          <section className="ov-card">
+            <header className="ov-card__h">
+              <div>
+                <h3>Pipeline</h3>
                 <span className="shx-small">
-                  Chưa có dữ liệu ứng viên trong khoảng thời gian này.
+                  Số ứng viên theo stage ·{" "}
+                  {positionId
+                    ? (positions.find((p) => p.id === positionId)?.title ??
+                      "Vị trí đã chọn")
+                    : "Tất cả vị trí"}
                 </span>
               </div>
-            )}
-
-            <div className="db-tc__types">
-              <span className="db-tc__typehead">Ứng viên theo job type</span>
-              <div className="db-tc__type">
-                <span>Full-time</span>
-                <b>{candidatesByJobType.fullTime.toLocaleString("vi-VN")}</b>
-                <small>{fmtPct(candidatesByJobType.fullTime, totalByType)}</small>
-              </div>
-              <div className="db-tc__type">
-                <span>Intern</span>
-                <b>{candidatesByJobType.internship.toLocaleString("vi-VN")}</b>
-                <small>{fmtPct(candidatesByJobType.internship, totalByType)}</small>
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      {/* Row 2: Offer by state (left) + Reused CV sources & Match bands stacked (right) */}
-      <div className="db-grid-asym">
-        <section className="ov-card">
-          <header className="ov-card__h">
-            <div>
-              <h3>Offer by state</h3>
-              <span className="shx-small">Tỷ lệ chấp nhận offer</span>
-            </div>
-          </header>
-          <div className="ov-card__b">
-            <div className="db-offer">
-              <div>
-                <div className="db-offer__rate-num">
-                  {String(offerSummary.acceptanceRate).replace(".", ",")}%
-                </div>
-                <div className="db-offer__sub">
-                  {offerSummary.accepted} offer chấp nhận / {offerSummary.totalSent} offer đã gửi
-                </div>
-              </div>
-
-              <div className="db-offer__stacked">
-                <span
-                  className="db-offer__seg"
-                  style={{
-                    width: ready ? fmtPct(offerSummary.accepted, offerSummary.totalSent) : "0%",
-                    background: "var(--green-700)",
-                  }}
-                />
-                <span
-                  className="db-offer__seg"
-                  style={{
-                    width: ready ? fmtPct(offerSummary.declined, offerSummary.totalSent) : "0%",
-                    background: "#C26D2D",
-                  }}
-                />
-                <span
-                  className="db-offer__seg"
-                  style={{
-                    width: ready ? fmtPct(offerSummary.pending, offerSummary.totalSent) : "0%",
-                    background: "var(--neutral-300, #C5CEC9)",
-                  }}
-                />
-              </div>
-
-              <div className="db-offer__cols">
-                <div className="db-offer__col">
-                  <span className="db-offer__col-lbl">
-                    <i style={{ background: "var(--green-700)" }} />
-                    Chấp nhận
-                  </span>
-                  <span className="db-offer__col-val" style={{ color: "var(--green-700)" }}>
-                    {offerSummary.accepted}
-                  </span>
-                </div>
-                <div className="db-offer__col">
-                  <span className="db-offer__col-lbl">
-                    <i style={{ background: "#C26D2D" }} />
-                    Từ chối
-                  </span>
-                  <span className="db-offer__col-val" style={{ color: "#C26D2D" }}>
-                    {offerSummary.declined}
-                  </span>
-                </div>
-                <div className="db-offer__col">
-                  <span className="db-offer__col-lbl">
-                    <i style={{ background: "var(--neutral-400, #9CA3AF)" }} />
-                    Chờ phản hồi
-                  </span>
-                  <span className="db-offer__col-val" style={{ color: "var(--fg-2)" }}>
-                    {offerSummary.pending}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <div className="db-stack">
-          <CvSourcesCard
-            sources={cvSourceItems}
-            note="Passed = cleared the first stage or later"
-            ready={ready}
-            onSelect={(src) => setSource((prev) => (prev === src ? "" : src))}
-          />
-          <MatchBandsCard
-            bands={matchBandEntries}
-            unscored={unscoredEntries}
-            ready={ready}
-          />
-        </div>
-      </div>
-
-      {/* Row 3: Chi tiết tuyển dụng theo từng vị trí */}
-      <section className="ov-card">
-        <header className="ov-card__h">
-          <h3>Chi tiết tuyển dụng theo từng vị trí</h3>
-          <span className="ad-sp" />
-          <span className="shx-small sh-num">{positionBreakDown.length} vị trí</span>
-        </header>
-        <div className="ov-card__b">
-          {positionBreakDown.length > 0 ? (
-            <div className="db-breakdown">
-              <div className="db-breakdown__inner">
-                <div className="db-breakdown__head">
-                  <span>Vị trí / Chapter</span>
-                  <div className="db-breakdown__legend">
-                    <span>
-                      <i style={{ background: "#C5D0CD" }} />
-                      Cần tuyển
-                    </span>
-                    <span>
-                      <i style={{ background: "#1B8F6A" }} />
-                      Đã tuyển
-                    </span>
-                    <span>
-                      <i style={{ background: "#233B4D" }} />
-                      Đã onboard
-                    </span>
-                  </div>
-                  <span>Trạng thái</span>
-                  <span style={{ textAlign: "center" }}>Còn thiếu</span>
-                  <span>Hoàn thành</span>
-                </div>
-
-                {positionBreakDown.map((row) => {
-                  const [tone, icon] = ST_TONE[row.status];
-                  const totalSlots = Math.max(row.headcount, row.hired, row.onboarded);
-                  const segOnboard = row.onboarded;
-                  const segHiredOnly = Math.max(0, row.hired - row.onboarded);
-                  const segRemaining = Math.max(
-                    0,
-                    row.headcount - Math.max(row.hired, row.onboarded),
-                  );
-                  const barWidth =
-                    totalSlots > 0
-                      ? Math.max(4, Math.min(76, (totalSlots / maxPosHc) * 76))
-                      : 0;
+            </header>
+            <div className="ov-card__b" style={{ gap: 12 }}>
+              <div className="db-funnel">
+                {pipeline.map((step, i) => {
+                  const w = (step.count / maxFunnel) * 100;
                   return (
-                    <div key={row.jobId} className="db-breakdown__row">
-                      <div className="db-breakdown__pos">
-                        <b>{row.title}</b>
-                        <small>{row.chapter}</small>
-                      </div>
-
-                      <div className="db-breakdown__barrow">
-                        {totalSlots > 0 && (
-                          <span
-                            className="db-breakdown__singlebar"
-                            title={`Cần tuyển: ${row.headcount} · Đã tuyển: ${row.hired} · Đã onboard: ${row.onboarded}`}
-                            style={{ width: ready ? barWidth + "%" : "0%" }}
-                          >
-                            {segOnboard > 0 && (
-                              <i
-                                style={{
-                                  width: (segOnboard / totalSlots) * 100 + "%",
-                                  background: "#233B4D",
-                                }}
-                              />
-                            )}
-                            {segHiredOnly > 0 && (
-                              <i
-                                style={{
-                                  width: (segHiredOnly / totalSlots) * 100 + "%",
-                                  background: "#1B8F6A",
-                                }}
-                              />
-                            )}
-                            {segRemaining > 0 && (
-                              <i
-                                style={{
-                                  width: (segRemaining / totalSlots) * 100 + "%",
-                                  background: "#C5D0CD",
-                                }}
-                              />
-                            )}
-                          </span>
-                        )}
-                        <span
-                          className="db-breakdown__barnum"
-                          style={{ marginLeft: totalSlots > 0 ? 8 : 0 }}
-                        >
-                          <span style={{ color: "var(--muted)" }}>{row.headcount}</span>
-                          {" / "}
-                          <span style={{ color: "var(--green-700)" }}>{row.hired}</span>
-                          {" / "}
-                          <span style={{ color: "#233B4D" }}>{row.onboarded}</span>
-                        </span>
-                      </div>
-
-                      <span>
-                        <Badge tone={tone} icon={icon}>
-                          {row.status}
-                        </Badge>
+                    <div key={step.stageType} className="db-funnel__row">
+                      <span className="db-funnel__label">{step.stage}</span>
+                      <span className="db-funnel__track">
+                        <i
+                          className="db-funnel__fill"
+                          style={{
+                            width: ready
+                              ? (step.count > 0 ? Math.max(2, w) : 0) + "%"
+                              : "0%",
+                            background: FUNNEL_COLORS[i] ?? "var(--green-700)",
+                          }}
+                        />
                       </span>
-
-                      <span className="db-breakdown__missing">{row.remaining}</span>
-
-                      <div className="db-breakdown__done">
-                        <b>{row.completionPercentage}%</b>
-                        <div className="db-breakdown__prog">
-                          <i
-                            style={{
-                              width: ready
-                                ? Math.min(100, row.completionPercentage) + "%"
-                                : "0%",
-                            }}
-                          />
-                        </div>
-                      </div>
+                      <span className="db-funnel__count">{step.count}</span>
+                      <span className="db-funnel__pct">
+                        {fmtPct(step.count, maxFunnel, 1).replace(".", ",")}
+                      </span>
                     </div>
                   );
                 })}
+              </div>
 
-                <div className="db-breakdown__foot">
-                  <span>Tổng cộng</span>
-                  <span className="sh-num" style={{ fontSize: 12.5 }}>
-                    <span style={{ color: "var(--muted)" }}>{filteredTarget} cần tuyển</span>
-                    {" / "}
-                    <span style={{ color: "var(--green-700)" }}>{filteredHired} đã tuyển</span>
-                    {" / "}
-                    <span style={{ color: "#233B4D" }}>{filteredOnboarded} onboard</span>
-                  </span>
-                  <span className="sh-num" style={{ fontSize: 12.5 }}>
-                    {filteredOpenCount} mở / {filteredClosedCount} đóng
-                  </span>
-                  <span className="db-breakdown__missing">{filteredMissing}</span>
-                  <span className="sh-num" style={{ fontSize: 15, fontWeight: 700, color: "var(--green-700)" }}>
-                    {String(filteredPct).replace(".", ",")}%
-                  </span>
+              <div className="db-pipe-stats">
+                <div className="db-pipe-stat">
+                  <small>Đang xử lý</small>
+                  <b>{pipelineSummary.inProgress.toLocaleString("vi-VN")}</b>
+                  <div className="db-pipe-stat__bar">
+                    <i
+                      style={{
+                        width: ready
+                          ? fmtPct(pipelineSummary.inProgress, maxFunnel)
+                          : "0%",
+                        background: "var(--green-700)",
+                      }}
+                    />
+                  </div>
+                </div>
+                <div className="db-pipe-stat">
+                  <small>Đã loại</small>
+                  <b>{pipelineSummary.rejected.toLocaleString("vi-VN")}</b>
+                  <div className="db-pipe-stat__bar">
+                    <i
+                      style={{
+                        width: ready
+                          ? fmtPct(pipelineSummary.rejected, maxFunnel)
+                          : "0%",
+                        background: "#C26D2D",
+                      }}
+                    />
+                  </div>
+                </div>
+                <div className="db-pipe-stat">
+                  <small>Tỷ lệ tuyển / ứng viên</small>
+                  <b>{String(pipelineSummary.hireRate).replace(".", ",")}%</b>
+                  <div className="db-pipe-stat__bar">
+                    <i
+                      style={{
+                        width: ready
+                          ? Math.min(100, pipelineSummary.hireRate) + "%"
+                          : "0%",
+                        background: "#1F3A4D",
+                      }}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
-          ) : (
-            <span className="shx-small">Không có vị trí nào khớp với bộ lọc hiện tại.</span>
-          )}
+          </section>
+
+          <section className="ov-card">
+            <header className="ov-card__h">
+              <h3>Ứng viên theo thời gian</h3>
+              <span className="ad-sp" />
+              <div className="db-tc__legend">
+                <span>
+                  <i style={{ background: "#239B7E" }} />
+                  Ứng viên
+                </span>
+                <span>
+                  <i style={{ background: "#1F3A4D" }} />
+                  Đã tuyển
+                </span>
+              </div>
+            </header>
+            <div className="ov-card__b">
+              {candidatesOverTime.length > 0 ? (
+                <div className="db-tc">
+                  <div className="db-tc__y">
+                    {yTicks.map((t) => (
+                      <span key={t} style={{ bottom: (t / yMax) * 100 + "%" }}>
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="db-tc__plot">
+                    {yTicks.slice(1).map((t) => (
+                      <div
+                        key={t}
+                        className="db-tc__grid"
+                        style={{ bottom: (t / yMax) * 100 + "%" }}
+                      />
+                    ))}
+                    <div className="db-tc__cols">
+                      {candidatesOverTime.map((m) => (
+                        <div key={m.month} className="db-tc__col">
+                          <div className="db-tc__barwrap">
+                            <span className="db-tc__val">{m.candidates}</span>
+                            <i
+                              className="db-tc__bar db-tc__bar--cand"
+                              style={{
+                                height: ready
+                                  ? Math.max(
+                                      m.candidates ? 4 : 0,
+                                      Math.round((m.candidates / yMax) * 156),
+                                    ) + "px"
+                                  : "0px",
+                              }}
+                            />
+                          </div>
+                          <div className="db-tc__barwrap">
+                            <span className="db-tc__val">{m.hired}</span>
+                            <i
+                              className="db-tc__bar db-tc__bar--hire"
+                              style={{
+                                height: ready
+                                  ? Math.max(
+                                      m.hired ? 4 : 0,
+                                      Math.round((m.hired / yMax) * 156),
+                                    ) + "px"
+                                  : "0px",
+                              }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="db-tc__x">
+                    {candidatesOverTime.map((m) => (
+                      <span key={m.month} className="db-tc__xlabel">
+                        {formatMonth(m.month)}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <div style={{ padding: "48px 0", textAlign: "center" }}>
+                  <span className="shx-small">
+                    Chưa có dữ liệu ứng viên trong khoảng thời gian này.
+                  </span>
+                </div>
+              )}
+
+              <div className="db-tc__types">
+                <span className="db-tc__typehead">Ứng viên theo job type</span>
+                <div className="db-tc__type">
+                  <span>Full-time</span>
+                  <b>{candidatesByJobType.fullTime.toLocaleString("vi-VN")}</b>
+                  <small>
+                    {fmtPct(candidatesByJobType.fullTime, totalByType)}
+                  </small>
+                </div>
+                <div className="db-tc__type">
+                  <span>Intern</span>
+                  <b>
+                    {candidatesByJobType.internship.toLocaleString("vi-VN")}
+                  </b>
+                  <small>
+                    {fmtPct(candidatesByJobType.internship, totalByType)}
+                  </small>
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
-      </section>
+
+        {/* Row 2: Offer by state (left) + Reused CV sources & Match bands stacked (right) */}
+        <div className="db-grid-asym">
+          <section className="ov-card">
+            <header className="ov-card__h">
+              <div>
+                <h3>Offer by state</h3>
+                <span className="shx-small">Tỷ lệ chấp nhận offer</span>
+              </div>
+            </header>
+            <div className="ov-card__b">
+              <div className="db-offer">
+                <div>
+                  <div className="db-offer__rate-num">
+                    {String(offerSummary.acceptanceRate).replace(".", ",")}%
+                  </div>
+                  <div className="db-offer__sub">
+                    {offerSummary.accepted} offer chấp nhận /{" "}
+                    {offerSummary.totalSent} offer đã gửi
+                  </div>
+                </div>
+
+                <div className="db-offer__stacked">
+                  <span
+                    className="db-offer__seg"
+                    style={{
+                      width: ready
+                        ? fmtPct(offerSummary.accepted, offerSummary.totalSent)
+                        : "0%",
+                      background: "var(--green-700)",
+                    }}
+                  />
+                  <span
+                    className="db-offer__seg"
+                    style={{
+                      width: ready
+                        ? fmtPct(offerSummary.declined, offerSummary.totalSent)
+                        : "0%",
+                      background: "#C26D2D",
+                    }}
+                  />
+                  <span
+                    className="db-offer__seg"
+                    style={{
+                      width: ready
+                        ? fmtPct(offerSummary.pending, offerSummary.totalSent)
+                        : "0%",
+                      background: "var(--neutral-300, #C5CEC9)",
+                    }}
+                  />
+                </div>
+
+                <div className="db-offer__cols">
+                  <div className="db-offer__col">
+                    <span className="db-offer__col-lbl">
+                      <i style={{ background: "var(--green-700)" }} />
+                      Chấp nhận
+                    </span>
+                    <span
+                      className="db-offer__col-val"
+                      style={{ color: "var(--green-700)" }}
+                    >
+                      {offerSummary.accepted}
+                    </span>
+                  </div>
+                  <div className="db-offer__col">
+                    <span className="db-offer__col-lbl">
+                      <i style={{ background: "#C26D2D" }} />
+                      Từ chối
+                    </span>
+                    <span
+                      className="db-offer__col-val"
+                      style={{ color: "#C26D2D" }}
+                    >
+                      {offerSummary.declined}
+                    </span>
+                  </div>
+                  <div className="db-offer__col">
+                    <span className="db-offer__col-lbl">
+                      <i
+                        style={{ background: "var(--neutral-400, #9CA3AF)" }}
+                      />
+                      Chờ phản hồi
+                    </span>
+                    <span
+                      className="db-offer__col-val"
+                      style={{ color: "var(--fg-2)" }}
+                    >
+                      {offerSummary.pending}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div className="db-stack">
+            <CvSourcesCard
+              sources={cvSourceItems}
+              note="Passed = cleared the first stage or later"
+              ready={ready}
+              onSelect={(src) => setSource((prev) => (prev === src ? "" : src))}
+            />
+            <MatchBandsCard
+              bands={matchBandEntries}
+              unscored={unscoredEntries}
+              ready={ready}
+            />
+          </div>
+        </div>
+
+        {/* Row 3: Chi tiết tuyển dụng theo từng vị trí */}
+        <section className="ov-card">
+          <header className="ov-card__h">
+            <h3>Chi tiết tuyển dụng theo từng vị trí</h3>
+            <span className="ad-sp" />
+            <span className="shx-small sh-num">
+              {positionBreakDown.length} vị trí
+            </span>
+          </header>
+          <div className="ov-card__b">
+            {positionBreakDown.length > 0 ? (
+              <div className="db-breakdown">
+                <div className="db-breakdown__inner">
+                  <div className="db-breakdown__head">
+                    <span>Vị trí / Chapter</span>
+                    <div className="db-breakdown__legend">
+                      <span>
+                        <i style={{ background: "#C5D0CD" }} />
+                        Cần tuyển
+                      </span>
+                      <span>
+                        <i style={{ background: "#1B8F6A" }} />
+                        Đã tuyển
+                      </span>
+                      <span>
+                        <i style={{ background: "#233B4D" }} />
+                        Đã onboard
+                      </span>
+                    </div>
+                    <span>Trạng thái</span>
+                    <span style={{ textAlign: "center" }}>Còn thiếu</span>
+                    <span>Hoàn thành</span>
+                  </div>
+
+                  {positionBreakDown.map((row) => {
+                    const [tone, icon] = ST_TONE[row.status];
+                    const totalSlots = Math.max(
+                      row.headcount,
+                      row.hired,
+                      row.onboarded,
+                    );
+                    const segOnboard = row.onboarded;
+                    const segHiredOnly = Math.max(0, row.hired - row.onboarded);
+                    const segRemaining = Math.max(
+                      0,
+                      row.headcount - Math.max(row.hired, row.onboarded),
+                    );
+                    const barWidth =
+                      totalSlots > 0
+                        ? Math.max(
+                            4,
+                            Math.min(76, (totalSlots / maxPosHc) * 76),
+                          )
+                        : 0;
+                    return (
+                      <div key={row.jobId} className="db-breakdown__row">
+                        <div className="db-breakdown__pos">
+                          <b>{row.title}</b>
+                          <small>{row.chapter}</small>
+                        </div>
+
+                        <div className="db-breakdown__barrow">
+                          {totalSlots > 0 && (
+                            <span
+                              className="db-breakdown__singlebar"
+                              title={`Cần tuyển: ${row.headcount} · Đã tuyển: ${row.hired} · Đã onboard: ${row.onboarded}`}
+                              style={{ width: ready ? barWidth + "%" : "0%" }}
+                            >
+                              {segOnboard > 0 && (
+                                <i
+                                  style={{
+                                    width:
+                                      (segOnboard / totalSlots) * 100 + "%",
+                                    background: "#233B4D",
+                                  }}
+                                />
+                              )}
+                              {segHiredOnly > 0 && (
+                                <i
+                                  style={{
+                                    width:
+                                      (segHiredOnly / totalSlots) * 100 + "%",
+                                    background: "#1B8F6A",
+                                  }}
+                                />
+                              )}
+                              {segRemaining > 0 && (
+                                <i
+                                  style={{
+                                    width:
+                                      (segRemaining / totalSlots) * 100 + "%",
+                                    background: "#C5D0CD",
+                                  }}
+                                />
+                              )}
+                            </span>
+                          )}
+                          <span
+                            className="db-breakdown__barnum"
+                            style={{ marginLeft: totalSlots > 0 ? 8 : 0 }}
+                          >
+                            <span style={{ color: "var(--muted)" }}>
+                              {row.headcount}
+                            </span>
+                            {" / "}
+                            <span style={{ color: "var(--green-700)" }}>
+                              {row.hired}
+                            </span>
+                            {" / "}
+                            <span style={{ color: "#233B4D" }}>
+                              {row.onboarded}
+                            </span>
+                          </span>
+                        </div>
+
+                        <span>
+                          <Badge tone={tone} icon={icon}>
+                            {row.status}
+                          </Badge>
+                        </span>
+
+                        <span className="db-breakdown__missing">
+                          {row.remaining}
+                        </span>
+
+                        <div className="db-breakdown__done">
+                          <b>{row.completionPercentage}%</b>
+                          <div className="db-breakdown__prog">
+                            <i
+                              style={{
+                                width: ready
+                                  ? Math.min(100, row.completionPercentage) +
+                                    "%"
+                                  : "0%",
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+
+                  <div className="db-breakdown__foot">
+                    <span>Tổng cộng</span>
+                    <span className="sh-num" style={{ fontSize: 12.5 }}>
+                      <span style={{ color: "var(--muted)" }}>
+                        {filteredTarget} cần tuyển
+                      </span>
+                      {" / "}
+                      <span style={{ color: "var(--green-700)" }}>
+                        {filteredHired} đã tuyển
+                      </span>
+                      {" / "}
+                      <span style={{ color: "#233B4D" }}>
+                        {filteredOnboarded} onboard
+                      </span>
+                    </span>
+                    <span className="sh-num" style={{ fontSize: 12.5 }}>
+                      {filteredOpenCount} mở / {filteredClosedCount} đóng
+                    </span>
+                    <span className="db-breakdown__missing">
+                      {filteredMissing}
+                    </span>
+                    <span
+                      className="sh-num"
+                      style={{
+                        fontSize: 15,
+                        fontWeight: 700,
+                        color: "var(--green-700)",
+                      }}
+                    >
+                      {String(filteredPct).replace(".", ",")}%
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <span className="shx-small">
+                Không có vị trí nào khớp với bộ lọc hiện tại.
+              </span>
+            )}
+          </div>
+        </section>
       </div>
     </div>
   );

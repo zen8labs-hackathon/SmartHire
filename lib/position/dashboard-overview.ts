@@ -4,6 +4,7 @@ import { listAllowedChaptersForJobs } from "@/lib/db/job-permissions";
 import type { JobStatus } from "@/lib/db/jobs";
 import { applicationStoppedSql } from "./application-state";
 import { type DashboardFilter } from "./dashboard-filter-schema";
+import { DRAFT_SQL } from "./jd-state";
 import {
   type MatchBand,
   matchStatusToScoring,
@@ -13,6 +14,12 @@ import {
   jobToPositionStatus,
   type PositionStatus,
 } from "./list-with-enrichment";
+
+const DASHBOARD_JOB_CONDITIONS = [
+  "j.deleted_at IS NULL",
+  "j.flow_version = 2",
+  `${DRAFT_SQL} IS NOT TRUE`,
+];
 
 export type DashboardViewer = {
   userId: string;
@@ -121,8 +128,6 @@ export async function getDashboardOverview(
   filter: DashboardFilter,
   viewer: DashboardViewer,
 ): Promise<DashboardOverviewResult> {
-  // Query 0 (Fixed Overview): scoped ONLY by viewer RBAC, never affected by UI filters
-  // Query 1 (Filtered Jobs): scoped by viewer RBAC + UI filters for charts & breakdown table
   const jobScope = buildJobWhere(filter, viewer);
   const [overview, filteredJobsRes] = await Promise.all([
     fetchFixedOverview(db, viewer),
@@ -451,7 +456,7 @@ async function fetchFixedOverview(
   db: QueryExecutor,
   viewer: DashboardViewer,
 ): Promise<Pick<DashboardOverviewResult, "kpis" | "completion">> {
-  const conditions = ["j.deleted_at IS NULL", "j.flow_version = 2"];
+  const conditions = [...DASHBOARD_JOB_CONDITIONS];
   const values: unknown[] = [];
   if (!viewer.isHr) {
     values.push(viewer.userId);
@@ -460,7 +465,9 @@ async function fetchFixedOverview(
   const jobWhere = conditions.join(" AND ");
 
   const [jobsRes, candRes] = await Promise.all([
-    db.query<Pick<JobSummaryRow, "id" | "status" | "update_note" | "headcount">>(
+    db.query<
+      Pick<JobSummaryRow, "id" | "status" | "update_note" | "headcount">
+    >(
       `SELECT j.id, j.status, j.update_note, j.headcount
        FROM jobs j
        WHERE ${jobWhere}`,
@@ -560,7 +567,7 @@ function emptyFilteredResult(
 
 // Helper: builds WHERE clause for jobs filtered by RBAC and UI filters
 function buildJobWhere(filter: DashboardFilter, viewer: DashboardViewer) {
-  const conditions = ["j.deleted_at IS NULL", "j.flow_version = 2"];
+  const conditions = [...DASHBOARD_JOB_CONDITIONS];
   const values: unknown[] = [];
 
   if (!viewer.isHr) {
