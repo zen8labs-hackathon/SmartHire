@@ -27,12 +27,13 @@ export async function GET(request: NextRequest) {
   const start = searchParams.get("start")?.trim() || undefined;
   const end = searchParams.get("end")?.trim() || undefined;
   const jobType = searchParams.get("jobType")?.trim() || undefined;
+  const source = searchParams.get("source")?.trim() || undefined;
 
   const rawFilter = {
     chapterIds: parseListParam(searchParams, "chapterIds"),
     positionIds: parseListParam(searchParams, "positionIds"),
     recruiterIds: parseListParam(searchParams, "recruiterIds"),
-    sources: parseListParam(searchParams, "sources"),
+    sources: source ? [source] : parseListParam(searchParams, "sources"),
     jobType,
     dateRange:
       start !== undefined || end !== undefined ? { start, end } : undefined,
@@ -54,12 +55,15 @@ export async function GET(request: NextRequest) {
       await db.query(
         "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY",
       );
-      return getDashboardOverview(db, parsed.data, {
-        userId: auth.userId,
-        isHr: auth.access.isHr,
-        chapterHeadId: auth.access.headedChapterIds,
-      });
+      return getDashboardOverview(db, parsed.data, auth.access);
     });
+
+    if (!data) {
+      return NextResponse.json(
+        { error: "You don't have access to this dashboard." },
+        { status: 403, headers: { "Cache-Control": "no-store" } },
+      );
+    }
 
     return NextResponse.json(data, {
       headers: { "Cache-Control": "no-store" },
