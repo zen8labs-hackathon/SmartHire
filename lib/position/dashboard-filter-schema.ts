@@ -12,18 +12,42 @@ export const getVNDate = (monthsOffset = 0) => {
   return d.toISOString().slice(0, 10);
 };
 
+const IsoDateSchema = z.string().date();
+
 export const DateRangeSchema = z
   .object({
-    start: z.string().date(),
-    end: z.string().date(),
+    start: z.string("Enter a start date.")
+      .min(1, "Enter a start date.")
+      .date("Enter a valid start date."),
+    end: z.string("Enter an end date.")
+      .min(1, "Enter an end date.")
+      .date("Enter a valid end date."),
   })
-  .refine((d) => d.end <= getVNDate(0), {
-    message: "endDate must not higher than today",
-    path: ["end"],
-  })
-  .refine((d) => d.start <= d.end, {
-    message: "startDate must not over endDate",
-    path: ["start"],
+  .superRefine(({ start, end }, ctx) => {
+    const today = getVNDate(0);
+    const validStart = IsoDateSchema.safeParse(start).success;
+    const validEnd = IsoDateSchema.safeParse(end).success;
+    if (validStart && start > today) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["start"],
+        message: "Start date cannot be in the future.",
+      });
+    }
+    if (validEnd && end > today) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["end"],
+        message: "End date cannot be in the future.",
+      });
+    }
+    if (validStart && validEnd && start <= today && end <= today && end < start) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["end"],
+        message: "End date must be on or after the start date.",
+      });
+    }
   });
 
 export const DashboardFilterSchema = z.object({

@@ -2,13 +2,14 @@ import * as React from "react";
 import type { DashboardOverviewResult } from "@/lib/position/dashboard-overview";
 import type { DashboardFilters } from "./use-dashboard-filters";
 
-export function useDashboardOverview({
-  start, end, jobType, chapterId, positionId, recruiterId, source,
-}: DashboardFilters) {
+export function useDashboardOverview(
+  { start, end, jobType, chapterId, positionId, recruiterId, source }: DashboardFilters,
+  canFetch: boolean,
+) {
   const [data, setData] = React.useState<DashboardOverviewResult | null>(null);
   const [loadedRequestKey, setLoadedRequestKey] = React.useState<string | null>(null);
-  const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<{
+    requestKey: string;
     message: string;
     accessDenied?: boolean;
   } | null>(null);
@@ -16,15 +17,16 @@ export function useDashboardOverview({
   const requestKey = JSON.stringify([
     start, end, jobType, chapterId, positionId, recruiterId, source, reloadKey,
   ]);
+  const needsData = loadedRequestKey !== requestKey;
 
   React.useEffect(() => {
+    if (!canFetch || !needsData) return;
     const ac = new AbortController();
-    setLoading(true);
     setError(null);
 
     const params = new URLSearchParams();
-    if (start) params.set("start", start);
-    if (end) params.set("end", end);
+    params.set("start", start);
+    params.set("end", end);
     if (jobType !== "all") params.set("jobType", jobType);
     if (chapterId) params.set("chapterIds", chapterId);
     if (positionId) params.set("positionIds", positionId);
@@ -42,8 +44,8 @@ export function useDashboardOverview({
           if (res.status === 401 || res.status === 403) {
             if (!ac.signal.aborted) {
               setData(null);
-              setError({ message, accessDenied: true });
-              setLoading(false);
+              setLoadedRequestKey(null);
+              setError({ requestKey, message, accessDenied: true });
             }
             return null;
           }
@@ -55,16 +57,16 @@ export function useDashboardOverview({
         if (ac.signal.aborted || json === null) return;
         setData(json);
         setLoadedRequestKey(requestKey);
-        setLoading(false);
       })
       .catch((err: Error) => {
         if (ac.signal.aborted || err.name === "AbortError") return;
-        setError({ message: err.message || "Could not load dashboard data." });
-        setLoading(false);
+        setError({ requestKey, message: err.message || "Could not load dashboard data." });
       });
 
     return () => ac.abort();
   }, [
+    canFetch,
+    needsData,
     start,
     end,
     jobType,
@@ -75,8 +77,8 @@ export function useDashboardOverview({
     requestKey,
   ]);
 
-  const isCurrentData =
-    data !== null && !loading && !error && !!start && !!end && loadedRequestKey === requestKey;
+  const currentError = canFetch && error?.requestKey === requestKey ? error : null;
+  const isCurrentData = canFetch && data !== null && !currentError && !needsData;
 
-  return { data, loading, error, isCurrentData, retry: () => setReloadKey((key) => key + 1) };
+  return { data, error: currentError, isCurrentData, retry: () => setReloadKey((key) => key + 1) };
 }

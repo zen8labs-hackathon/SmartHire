@@ -9,6 +9,7 @@ import type { DashboardOverviewResult } from "./types";
 export function emptyFilteredResult(
   positionOptions: DashboardOverviewResult["positionOptions"],
   positionStatusCounts: DashboardOverviewResult["positionStatusCounts"],
+  candidatesOverTime: DashboardOverviewResult["candidatesOverTime"],
 ): DashboardOverviewResult {
   return {
     positionOptions,
@@ -46,7 +47,7 @@ export function emptyFilteredResult(
       rejected: 0,
       hireRate: 0,
     },
-    candidatesOverTime: [],
+    candidatesOverTime,
     candidatesByJobType: {
       fullTime: 0,
       internship: 0,

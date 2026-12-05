@@ -24,8 +24,8 @@ export async function GET(request: NextRequest) {
   if (!auth.ok) return auth.response;
 
   const { searchParams } = request.nextUrl;
-  const start = searchParams.get("start")?.trim() || undefined;
-  const end = searchParams.get("end")?.trim() || undefined;
+  const start = searchParams.get("start")?.trim();
+  const end = searchParams.get("end")?.trim();
   const jobType = searchParams.get("jobType")?.trim() || undefined;
   const source = searchParams.get("source")?.trim() || undefined;
 
@@ -41,9 +41,10 @@ export async function GET(request: NextRequest) {
 
   const parsed = DashboardFilterSchema.safeParse(rawFilter);
   if (!parsed.success) {
+    const dateError = parsed.error.issues.find(({ path }) => path[0] === "dateRange");
     return NextResponse.json(
       {
-        error: "Invalid dashboard filter params",
+        error: dateError?.message ?? "Invalid dashboard filter params",
         details: parsed.error.flatten().fieldErrors,
       },
       { status: 400 },

@@ -416,8 +416,9 @@ export function JobsList({
 
   return (
     <div
+      className={tab === "Dashboard" ? "jb-dashboard-list" : undefined}
       style={{
-        padding: "0 0 32px",
+        padding: tab === "Dashboard" ? 0 : "0 0 32px",
         display: "flex",
         flexDirection: "column",
         gap: 12,
@@ -439,7 +440,14 @@ export function JobsList({
         ]}
       />
       {tab === "Dashboard" ? (
-        <DashboardTab user={user} actionHost={dashboardActionHost} />
+        <div
+          className="jb-dashboard-scroll"
+          role="region"
+          aria-label="Dashboard content"
+          tabIndex={0}
+        >
+          <DashboardTab user={user} actionHost={dashboardActionHost} />
+        </div>
       ) : (
         <>
           <div

@@ -32,13 +32,13 @@ export function DashboardTab({
   const filters = useDashboardFilters();
   const { positionId, source } = filters.values;
   const { chapters, people } = useDashboardFilterOptions(user.key);
-  const { data, loading, error, isCurrentData, retry } = useDashboardOverview(
+  const { data, error, isCurrentData, retry } = useDashboardOverview(
     filters.values,
+    filters.isDateRangeReady,
   );
   const positions = data?.positionOptions ?? [];
-  const ready = useAnimatedReady([data]);
   const hasLoaded = data !== null;
-  const overviewReady = useAnimatedReady([hasLoaded]);
+  const ready = useAnimatedReady([hasLoaded]);
   const filterBar = (
     <DashboardFilterBar
       filters={filters}
@@ -52,42 +52,27 @@ export function DashboardTab({
     />
   );
 
-  if (loading && !data) {
+  if (!data) {
     return (
-      <div className="db-wrap">
-        {filterBar}
-        <DashboardSkeleton />
+      <div className="db-wrap" ref={dashboard}>
+        {!error?.accessDenied && filterBar}
+        {error ? (
+          <Banner
+            tone="warning"
+            icon="triangle-alert"
+            title={error.accessDenied ? "Dashboard access restricted" : "Could not load dashboard"}
+            action={
+              error.accessDenied ? undefined : (
+                <Button size="sm" onClick={retry}>Retry</Button>
+              )
+            }
+          >
+            {error.message}
+          </Banner>
+        ) : <DashboardSkeleton />}
       </div>
     );
   }
-
-  if (error && !data) {
-    return (
-      <div className="db-wrap">
-        {!error.accessDenied && filterBar}
-        <Banner
-          tone="warning"
-          icon="triangle-alert"
-          title={
-            error.accessDenied
-              ? "Dashboard access restricted"
-              : "Could not load dashboard"
-          }
-          action={
-            error.accessDenied ? undefined : (
-              <Button size="sm" onClick={retry}>
-                Retry
-              </Button>
-            )
-          }
-        >
-          {error.message}
-        </Banner>
-      </div>
-    );
-  }
-
-  if (!data) return null;
 
   const {
     kpis,
@@ -110,6 +95,7 @@ export function DashboardTab({
 
   return (
     <div className="db-wrap" ref={dashboard}>
+      {filterBar}
       {actionHost && (
         <DashboardReportExport
           actionHost={actionHost}
@@ -143,8 +129,6 @@ export function DashboardTab({
         </Banner>
       )}
 
-      {filterBar}
-
       <DashboardSummary
         kpis={kpis}
         completion={completion}
@@ -152,7 +136,7 @@ export function DashboardTab({
         positions={positions}
         hasLoaded={hasLoaded}
         ready={ready}
-        overviewReady={overviewReady}
+        overviewReady={ready}
       />
 
       <div
@@ -160,8 +144,6 @@ export function DashboardTab({
           display: "flex",
           flexDirection: "column",
           gap: 16,
-          opacity: loading ? 0.65 : 1,
-          transition: "opacity 180ms ease",
         }}
       >
         {/* Row 1: Pipeline + Candidates over time */}

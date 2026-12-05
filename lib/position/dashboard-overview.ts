@@ -55,8 +55,11 @@ export async function getDashboardOverview(
     ]);
 
   const jobRows = filteredJobsRes.rows;
+  const jobIds = jobRows.map((j) => j.id);
+  const caScope = buildCaWhere(jobIds, filter);
   if (jobRows.length === 0) {
-    return emptyFilteredResult(positionOptions, positionStatusCounts);
+    const { rows } = await getCandidatesOverTime(db, caScope);
+    return emptyFilteredResult(positionOptions, positionStatusCounts, rows);
   }
 
   // Activity on an older position still counts on the date it occurred.
@@ -72,9 +75,6 @@ export async function getDashboardOverview(
   const openPosition = positionsStartedInRange.filter(
     (job) => jobToPositionStatus(job) === "Open",
   ).length;
-  const jobIds = jobRows.map((j) => j.id);
-  const caScope = buildCaWhere(jobIds, filter);
-
   const [
     kpiRes,
     hiringTotalsRes,

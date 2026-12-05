@@ -491,6 +491,33 @@ textarea.shx-aif__box {
 .hpc__lab{align-self:center;display:inline-flex;align-items:center;gap:6px;margin-top:24px;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--foreground);padding:2px 6px;border-radius:6px;cursor:pointer}.hpc__lab:hover{background:var(--surface-subtle)}.hpc__lab i{width:8px;height:8px;border-radius:2px;background:var(--stc)}
 
 /* ===== Position Management 2: Dashboard Tab ===== */
+main:has(> div > .jb-root--embedded .jb-dashboard-list){
+  overflow-y:hidden;
+  scrollbar-gutter:auto;
+}
+main:has(> div > .jb-root--embedded .jb-dashboard-list) > div,
+.jb-root--embedded:has(.jb-dashboard-list){
+  height:100%;
+  min-height:0;
+}
+.jb-root--embedded:has(.jb-dashboard-list),
+.jb-root--embedded:has(.jb-dashboard-list) > main,
+.jb-dashboard-list{
+  display:flex;
+  flex-direction:column;
+}
+.jb-root--embedded:has(.jb-dashboard-list) > main,
+.jb-dashboard-list,
+.jb-dashboard-scroll{
+  flex:1;
+  min-height:0;
+}
+.jb-dashboard-list > [role="tablist"]{flex:none}
+.jb-dashboard-scroll{
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  scrollbar-gutter:stable;
+}
 .db-wrap{display:flex;flex-direction:column;gap:16px;padding:4px 0 32px}
 .jb-dashboard-action:empty{display:none}
 
@@ -528,6 +555,9 @@ textarea.shx-aif__box {
 .db-fgroup{display:flex;flex-direction:column;gap:4px}
 .db-fgroup__label{font-size:11px;color:var(--muted);font-weight:500}
 .db-fgroup__dates{display:inline-flex;align-items:center;gap:6px}
+.db-fgroup__dates .sh-input:has(input[aria-invalid="true"]){border-color:var(--danger)}
+.db-date-errors{display:flex;flex-basis:100%;flex-wrap:wrap;gap:4px 12px;color:var(--danger);font-size:12px}
+.db-date-errors:empty{position:absolute}
 
 /* Grids */
 .db-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -597,16 +627,18 @@ textarea.shx-aif__box {
 .db-pipe-stat__bar i{display:block;height:100%;border-radius:2px;transition:width 650ms cubic-bezier(0.2,0,0,1)}
 
 /* Candidates over time grouped vertical bar chart */
+.db-tc-scroll{min-width:0;overflow-x:auto;padding:20px 0 2px}
 .db-tc{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:8px;margin-top:4px}
-.db-tc__y{position:relative;height:184px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.db-tc__y{position:relative;height:156px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 .db-tc__y span{position:absolute;right:0;transform:translateY(50%)}
-.db-tc__plot{position:relative;height:184px;border-bottom:1px solid var(--border)}
+.db-tc__plot{position:relative;height:156px;border-bottom:1px solid var(--border)}
 .db-tc__grid{position:absolute;left:0;right:0;border-top:1px dashed var(--border)}
 .db-tc__cols{position:absolute;inset:0;display:flex;align-items:flex-end;gap:12px;padding:0 12px}
 .db-tc__col{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;gap:6px}
+.db-tc__empty-dot{width:5px;height:5px;margin-bottom:3px;border-radius:50%;background:var(--muted);opacity:.55}
 .db-tc__barwrap{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;width:32px;max-width:45%}
 .db-tc__val{font-size:11px;font-weight:600;color:var(--fg-2);margin-bottom:4px;font-variant-numeric:tabular-nums}
-.db-tc__bar{width:100%;border-radius:4px 4px 0 0;min-height:2px;transition:height 650ms cubic-bezier(0.2,0,0,1)}
+.db-tc__bar{width:100%;border-radius:4px 4px 0 0;transition:height 650ms cubic-bezier(0.2,0,0,1)}
 .db-tc__bar--cand{background:#239B7E}
 .db-tc__bar--hire{background:#1F3A4D;width:16px}
 .db-tc__x{grid-column:2;display:flex;gap:12px;padding:6px 12px 0}

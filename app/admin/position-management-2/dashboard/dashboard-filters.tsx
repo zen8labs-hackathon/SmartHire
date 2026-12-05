@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { Role } from "../data";
 import { Button, Input, Select } from "../ext";
 import type { DashboardFilterOptions } from "./use-dashboard-filter-options";
@@ -14,10 +15,13 @@ export function DashboardFilterBar({
 }) {
   const { start, end, jobType, chapterId, positionId, recruiterId, source } = filters.values;
   const {
-    today, hasActiveFilters, resetFilters, setStart, setEnd, setJobType,
+    today, dateErrors, hasActiveFilters, resetFilters, setStart, setEnd, setJobType,
     setChapterId, setPositionId, setRecruiterId, setSource,
   } = filters;
   const { chapters, people, positions, sourcesOptions } = options;
+  const dateErrorId = useId();
+  const startError = dateErrors?.start?.[0];
+  const endError = dateErrors?.end?.[0];
 
   return (
     <div className="db-filters">
@@ -28,8 +32,10 @@ export function DashboardFilterBar({
             size="sm"
             type="date"
             aria-label="Start date"
+            aria-invalid={!!startError || undefined}
+            aria-describedby={startError ? `${dateErrorId}-start` : undefined}
             value={start}
-            max={end || today}
+            max={end && end < today ? end : today}
             onChange={(e) => setStart(e.target.value)}
             style={{ width: 140 }}
           />
@@ -38,6 +44,8 @@ export function DashboardFilterBar({
             size="sm"
             type="date"
             aria-label="End date"
+            aria-invalid={!!endError || undefined}
+            aria-describedby={endError ? `${dateErrorId}-end` : undefined}
             value={end}
             min={start || undefined}
             max={today}
@@ -139,6 +147,10 @@ export function DashboardFilterBar({
           Reset
         </Button>
       )}
+      <div className="db-date-errors" role="status">
+        {startError && <span id={`${dateErrorId}-start`}>{startError}</span>}
+        {endError && <span id={`${dateErrorId}-end`}>{endError}</span>}
+      </div>
     </div>
   );
 }

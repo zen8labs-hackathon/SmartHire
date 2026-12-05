@@ -8,6 +8,15 @@ export type DashboardViewer = Pick<
   "userId" | "isHr" | "role" | "headedChapterIds"
 >;
 
+export type CandidateTimePeriod = {
+  granularity: "day" | "week" | "month";
+  startDate: string;
+  endDate: string;
+  partial: boolean;
+  candidates: number;
+  hired: number;
+};
+
 export type DashboardOverviewResult = {
   kpis: {
     headcount: number;
@@ -46,11 +55,7 @@ export type DashboardOverviewResult = {
     hireRate: number;
   };
 
-  candidatesOverTime: {
-    month: string;
-    candidates: number;
-    hired: number;
-  }[];
+  candidatesOverTime: CandidateTimePeriod[];
 
   candidatesByJobType: {
     fullTime: number;

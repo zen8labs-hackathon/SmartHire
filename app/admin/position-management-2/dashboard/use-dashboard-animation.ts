@@ -21,16 +21,20 @@ export function useAnimatedReady(deps: React.DependencyList): boolean {
 
 export function useCountUp(target: number, deps: React.DependencyList): number {
   const [val, setVal] = React.useState(0);
+  const displayedValue = React.useRef(0);
 
   React.useEffect(() => {
     let raf = 0;
     const start = performance.now();
     const duration = 450;
+    const from = displayedValue.current;
 
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
-      setVal(Math.round(target * eased));
+      const next = Math.round(from + (target - from) * eased);
+      displayedValue.current = next;
+      setVal(next);
       if (t < 1) raf = requestAnimationFrame(step);
     };
 

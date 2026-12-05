@@ -1,5 +1,7 @@
 import * as React from "react";
-import { getVNDate } from "@/lib/position/dashboard-filter-schema";
+import { DateRangeSchema, getVNDate } from "@/lib/position/dashboard-filter-schema";
+
+const DATE_RANGE_SETTLE_MS = 500;
 
 export type DashboardFilters = {
   start: string;
@@ -16,6 +18,7 @@ export function useDashboardFilters() {
   const today = getVNDate(0);
   const [start, setStart] = React.useState(defaultStart);
   const [end, setEnd] = React.useState(today);
+  const [settledDates, setSettledDates] = React.useState({ start: defaultStart, end: today });
   const [jobType, setJobType] = React.useState<
     "all" | "full_time" | "internship"
   >("all");
@@ -23,6 +26,17 @@ export function useDashboardFilters() {
   const [positionId, setPositionId] = React.useState("");
   const [recruiterId, setRecruiterId] = React.useState("");
   const [source, setSource] = React.useState("");
+  const parsedDates = DateRangeSchema.safeParse({ start, end });
+  const dateErrors = parsedDates.success ? null : parsedDates.error.flatten().fieldErrors;
+  const validDates = parsedDates.success;
+  const isDateRangeReady = validDates && start === settledDates.start && end === settledDates.end;
+
+  React.useEffect(() => {
+    if (!validDates || isDateRangeReady) return;
+    const timer = setTimeout(() => setSettledDates({ start, end }), DATE_RANGE_SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [start, end, validDates, isDateRangeReady]);
+
   const hasActiveFilters =
     start !== defaultStart ||
     end !== today ||
@@ -33,8 +47,9 @@ export function useDashboardFilters() {
     source !== "";
 
   const resetFilters = () => {
-    setStart(getVNDate(-3));
-    setEnd(getVNDate(0));
+    setStart(defaultStart);
+    setEnd(today);
+    setSettledDates({ start: defaultStart, end: today });
     setJobType("all");
     setChapterId("");
     setPositionId("");
@@ -49,6 +64,8 @@ export function useDashboardFilters() {
   return {
     values,
     today,
+    dateErrors,
+    isDateRangeReady,
     hasActiveFilters,
     resetFilters,
     setStart,
