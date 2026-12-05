@@ -12,8 +12,10 @@ export type DashboardFilters = {
 };
 
 export function useDashboardFilters() {
-  const [start, setStart] = React.useState(() => getVNDate(-3));
-  const [end, setEnd] = React.useState(() => getVNDate(0));
+  const defaultStart = getVNDate(-3);
+  const today = getVNDate(0);
+  const [start, setStart] = React.useState(defaultStart);
+  const [end, setEnd] = React.useState(today);
   const [jobType, setJobType] = React.useState<
     "all" | "full_time" | "internship"
   >("all");
@@ -21,9 +23,9 @@ export function useDashboardFilters() {
   const [positionId, setPositionId] = React.useState("");
   const [recruiterId, setRecruiterId] = React.useState("");
   const [source, setSource] = React.useState("");
-  const today = React.useMemo(() => getVNDate(0), []);
-
   const hasActiveFilters =
+    start !== defaultStart ||
+    end !== today ||
     jobType !== "all" ||
     chapterId !== "" ||
     positionId !== "" ||

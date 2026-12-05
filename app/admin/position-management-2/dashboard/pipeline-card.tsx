@@ -1,16 +1,21 @@
 import type { DashboardOverviewResult } from "@/lib/position/dashboard-overview";
 import { fmtPct, formatPipelineDetail } from "./format-dashboard-metric";
-
-const PIPELINE_COLORS = ["#0F7656", "#239B7E", "#54B399", "#87CCB7"];
+import { getPipelineStageDisplay } from "./pipeline-stage-display";
 
 export function PipelineCard({
-  pipeline, pipelineSummary, positionLabel, pipelineTooltipId, ready,
+  pipeline,
+  pipelineSummary,
+  positionLabel,
+  pipelineTooltipId,
+  ready,
 }: Pick<DashboardOverviewResult, "pipeline" | "pipelineSummary"> & {
   positionLabel: string;
   pipelineTooltipId: string;
   ready: boolean;
 }) {
-  const maxPipelineCount = Math.max(1, ...pipeline.map(({ count }) => count));
+  const visibleStages = pipeline.filter(
+    ({ stageType }) => stageType !== "none",
+  );
   const pipelineStatusScale = Math.max(
     pipelineSummary.inProgress,
     pipelineSummary.rejected,
@@ -22,15 +27,16 @@ export function PipelineCard({
         <div>
           <h3>Pipeline</h3>
           <span className="shx-small">
-            Applications by stage type ·{" "}
-            {positionLabel}
+            Interviews, probation and offers · {positionLabel}
           </span>
         </div>
       </header>
       <div className="ov-card__b" style={{ gap: 12 }}>
-        <ul className="db-pipeline" aria-label="Applications by stage type">
-          {pipeline.map(({ stage, stageType, count, details }, index) => {
-            const hasTooltip = stageType === "none" || details.length > 0;
+        <ul className="db-pipeline" aria-label="Interview, probation and offer breakdowns">
+          {visibleStages.map((stage) => {
+            const { stageType, details } = stage;
+            const { label, total, unit, segments } = getPipelineStageDisplay(stage);
+            const hasTooltip = details.length > 0;
             const tooltipId = `${pipelineTooltipId}-${stageType}`;
 
             return (
@@ -40,21 +46,26 @@ export function PipelineCard({
                 tabIndex={hasTooltip ? 0 : undefined}
                 aria-describedby={hasTooltip ? tooltipId : undefined}
               >
-                <span className="db-pipeline__label">{stage}</span>
+                <span className="db-pipeline__label">{label}</span>
                 <span className="db-pipeline__track" aria-hidden="true">
-                  <i
+                  <span
                     className="db-pipeline__fill"
-                    style={{
-                      width: ready
-                        ? `${(count / maxPipelineCount) * 100}%`
-                        : "0%",
-                      background:
-                        PIPELINE_COLORS[index] ?? "var(--green-700)",
-                    }}
-                  />
+                    style={{ width: ready && total > 0 ? "100%" : "0%" }}
+                  >
+                    {segments.map((segment) => (
+                      <i
+                        key={segment.label}
+                        className="db-pipeline__segment"
+                        data-tone={segment.tone}
+                        style={{
+                          width: ready ? fmtPct(segment.count, total, 2) : "0%",
+                        }}
+                      />
+                    ))}
+                  </span>
                 </span>
-                <span className="db-pipeline__count">
-                  {count.toLocaleString("en-US")}
+                <span className="db-pipeline__count" title={formatPipelineDetail(total, unit)}>
+                  {total.toLocaleString("en-US")}
                 </span>
                 {hasTooltip && (
                   <div
@@ -62,17 +73,22 @@ export function PipelineCard({
                     className="db-pipeline__tooltip"
                     role="tooltip"
                   >
-                    <strong>
-                      {stage} · {formatPipelineDetail(count)}
-                    </strong>
-                    {details.length === 0 && (
-                      <div>No applications in this stage type.</div>
-                    )}
-                    {details.map(({ label, count, unit }) => (
-                      <div key={label}>
-                        {label} · {formatPipelineDetail(count, unit)}
-                      </div>
-                    ))}
+                    <strong>{label}</strong>
+                    {details.map(({ label: detailLabel, count, unit }) => {
+                      const tone = segments.find(({ label }) => label === detailLabel)?.tone;
+                      return (
+                        <div key={detailLabel}>
+                          {tone && (
+                            <i
+                              className="db-pipeline__key"
+                              data-tone={tone}
+                              aria-hidden="true"
+                            />
+                          )}
+                          {detailLabel} · {formatPipelineDetail(count, unit)}
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </li>
@@ -94,10 +110,7 @@ export function PipelineCard({
               <i
                 style={{
                   width: ready
-                    ? fmtPct(
-                        pipelineSummary.inProgress,
-                        pipelineStatusScale,
-                      )
+                    ? fmtPct(pipelineSummary.inProgress, pipelineStatusScale)
                     : "0%",
                   background: "var(--green-700)",
                 }}
@@ -111,10 +124,7 @@ export function PipelineCard({
               <i
                 style={{
                   width: ready
-                    ? fmtPct(
-                        pipelineSummary.rejected,
-                        pipelineStatusScale,
-                      )
+                    ? fmtPct(pipelineSummary.rejected, pipelineStatusScale)
                     : "0%",
                   background: "#C26D2D",
                 }}

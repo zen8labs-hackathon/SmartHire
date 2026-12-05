@@ -1,19 +1,32 @@
 import { MATCH_BANDS_ORDER } from "./match-band-metrics";
-import { DASHBOARD_PIPELINE_STAGES, offerPipelineDetails } from "./pipeline-details";
-import type { DashboardOverviewResult, FixedDashboardOverview } from "./types";
+import {
+  DASHBOARD_PIPELINE_STAGES,
+  interviewPipelineDetails,
+  offerPipelineDetails,
+} from "./pipeline-details";
+import type { DashboardOverviewResult } from "./types";
 
 export function emptyFilteredResult(
-  overview: FixedDashboardOverview,
+  positionOptions: DashboardOverviewResult["positionOptions"],
+  positionStatusCounts: DashboardOverviewResult["positionStatusCounts"],
 ): DashboardOverviewResult {
   return {
-    ...overview,
-    kpis: { ...overview.kpis, totalCandidates: 0 },
+    positionOptions,
+    positionStatusCounts,
+    kpis: {
+      headcount: 0,
+      openPosition: 0,
+      totalCandidates: 0,
+      hired: 0,
+      onboarded: 0,
+    },
+    completion: { hired: 0, target: 0, percentage: 0, missing: 0 },
     pipeline: DASHBOARD_PIPELINE_STAGES.map((stage) => ({
       ...stage,
       count: 0,
       details:
         stage.stageType === "schedule"
-          ? [{ label: "Completed Interviews", count: 0, unit: "interviews" }]
+          ? interviewPipelineDetails()
           : stage.stageType === "probation"
             ? [
                 {

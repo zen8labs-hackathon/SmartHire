@@ -1,3 +1,4 @@
+import type { InterviewCounts } from "./interview-metrics";
 import type { OfferCounts } from "./offer-metrics";
 import type { getPipelineStageCounts } from "./pipeline-stage-counts";
 import type { DashboardOverviewResult } from "./types";
@@ -9,9 +10,28 @@ export const DASHBOARD_PIPELINE_STAGES = [
   { stage: "Offer", stageType: "offer" },
 ];
 
+export function interviewPipelineDetails(
+  counts: InterviewCounts = { total: 0, completed: 0 },
+): DashboardOverviewResult["pipeline"][number]["details"] {
+  return [
+    {
+      metric: "totalInterviews",
+      label: "Total interviews",
+      count: counts.total,
+      unit: "interviews",
+    },
+    {
+      metric: "completedInterviews",
+      label: "Completed interviews",
+      count: counts.completed,
+      unit: "interviews",
+    },
+  ];
+}
+
 export function buildPipelineDetails(
   rows: Awaited<ReturnType<typeof getPipelineStageCounts>>["rows"],
-  completedInterviews: number,
+  interviewCounts: InterviewCounts,
   probationPassed: number,
   offerCounts?: OfferCounts,
 ) {
@@ -31,13 +51,7 @@ export function buildPipelineDetails(
       stage.stageType === "none"
         ? noneDetails
         : stage.stageType === "schedule"
-          ? [
-              {
-                label: "Completed Interviews",
-                count: completedInterviews,
-                unit: "interviews" as const,
-              },
-            ]
+          ? interviewPipelineDetails(interviewCounts)
           : stage.stageType === "probation"
             ? [
                 {
@@ -54,10 +68,7 @@ export function buildPipelineDetails(
             : offerPipelineDetails(offerCounts),
   }));
   const inProgress = pipeline.reduce((total, { count }) => total + count, 0);
-  const pipelineTotal = rows.reduce(
-    (total, { count }) => total + count,
-    0,
-  );
+  const pipelineTotal = rows.reduce((total, { count }) => total + count, 0);
 
   return { pipeline, inProgress, unresolved: pipelineTotal - inProgress };
 }

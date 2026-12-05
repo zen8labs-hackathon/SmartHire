@@ -7,8 +7,12 @@ export type DashboardSqlScope = { where: string; values: unknown[] };
 export const SOURCE_LABEL_SQL =
   "CASE WHEN ca.source::text = 'Other' AND ca.source_other IS NOT NULL AND ca.source_other <> '' THEN ca.source_other ELSE ca.source::text END";
 
-export function buildJobWhere(filter: DashboardFilter, viewer: DashboardViewer): DashboardSqlScope {
-  const { conditions, values } = buildDashboardJobScope(viewer);
+export function buildJobWhere(
+  filter: DashboardFilter,
+  viewer: DashboardViewer,
+  options?: { includeDrafts?: boolean },
+): DashboardSqlScope {
+  const { conditions, values } = buildDashboardJobScope(viewer, options);
 
   if (filter.positionIds.length > 0) {
     values.push(filter.positionIds);

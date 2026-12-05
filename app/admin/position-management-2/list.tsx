@@ -209,6 +209,8 @@ function RowMenu({
 
 export function JobsList({
   user,
+  tab,
+  onTabChange,
   go,
   onCreate,
   onUpload,
@@ -219,8 +221,11 @@ export function JobsList({
   chapters,
   jobs,
   pool,
+  dashboardActionHost,
 }: {
   user: Role;
+  tab: string;
+  onTabChange: (tab: string) => void;
   go: Go;
   onCreate: () => void;
   onUpload: (id: JobId) => void;
@@ -231,8 +236,8 @@ export function JobsList({
   chapters?: string[];
   jobs: Job[];
   pool?: { candidates: number; attention: number } | null;
+  dashboardActionHost: HTMLSpanElement | null;
 }) {
-  const [tab, setTab] = React.useState("Dashboard");
   const [q, setQ] = React.useState("");
   const [type, setType] = React.useState("All types");
   const [chap, setChap] = React.useState("All chapters");
@@ -420,7 +425,7 @@ export function JobsList({
     >
       <Tabs
         value={tab}
-        onChange={setTab}
+        onChange={onTabChange}
         tabs={[
           { id: "Dashboard", label: "Dashboard" },
           ...(["Open", "Draft", "On hold", "Closed"] as const).map(
@@ -434,7 +439,7 @@ export function JobsList({
         ]}
       />
       {tab === "Dashboard" ? (
-        <DashboardTab user={user} />
+        <DashboardTab user={user} actionHost={dashboardActionHost} />
       ) : (
         <>
           <div

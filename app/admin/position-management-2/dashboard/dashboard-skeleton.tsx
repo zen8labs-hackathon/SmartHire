@@ -21,9 +21,10 @@ export function DashboardSkeleton() {
         <span className="jb-skel" style={{ width: "100%", height: 280 }} />
         <span className="jb-skel" style={{ width: "100%", height: 280 }} />
       </div>
-      <div className="db-grid-asym">
-        <span className="jb-skel" style={{ width: "100%", height: 320 }} />
-        <span className="jb-skel" style={{ width: "100%", height: 320 }} />
+      <div className="db-detail-grid">
+        {Array.from({ length: 4 }, (_, index) => (
+          <span key={index} className="jb-skel" style={{ minHeight: 280 }} />
+        ))}
       </div>
     </div>
   );

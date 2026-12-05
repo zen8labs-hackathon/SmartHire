@@ -1,4 +1,3 @@
-import type * as React from "react";
 import type { DashboardOverviewResult } from "@/lib/position/dashboard-overview";
 import { CvSourcesCard } from "../shared/cv-sources-card";
 import { MatchBandsCard, type MatchBandKey } from "../shared/match-bands-card";
@@ -12,10 +11,16 @@ const BAND_ORDER: MatchBandKey[] = [
 ];
 
 export function DashboardSignalCards({
-  cvSources, matchBands, scoringCounts, source, setSource, ready,
-}: Pick<DashboardOverviewResult, "cvSources" | "matchBands" | "scoringCounts"> & {
+  cvSources,
+  matchBands,
+  scoringCounts,
+  source,
+  ready,
+}: Pick<
+  DashboardOverviewResult,
+  "cvSources" | "matchBands" | "scoringCounts"
+> & {
   source: string;
-  setSource: React.Dispatch<React.SetStateAction<string>>;
   ready: boolean;
 }) {
   const cvSourceItems = cvSources.map((s) => ({
@@ -32,19 +37,18 @@ export function DashboardSignalCards({
   ] as const;
 
   return (
-    <div className="db-stack">
+    <>
       <CvSourcesCard
         sources={cvSourceItems}
         showPassed={false}
         ready={ready}
         emptyMessage={source ? `No CVs from ${source}.` : undefined}
-        onSelect={(src) => setSource((prev) => (prev === src ? "" : src))}
       />
       <MatchBandsCard
         bands={matchBandEntries}
         unscored={unscoredEntries}
         ready={ready}
       />
-    </div>
+    </>
   );
 }

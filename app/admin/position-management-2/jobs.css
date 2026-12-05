@@ -492,8 +492,7 @@ textarea.shx-aif__box {
 
 /* ===== Position Management 2: Dashboard Tab ===== */
 .db-wrap{display:flex;flex-direction:column;gap:16px;padding:4px 0 32px}
-.db-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.db-head h2{margin:0;font-size:16px;font-weight:600;color:var(--foreground)}
+.jb-dashboard-action:empty{display:none}
 
 /* KPI cards */
 .db-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
@@ -532,9 +531,17 @@ textarea.shx-aif__box {
 
 /* Grids */
 .db-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.db-grid-asym{display:grid;grid-template-columns:minmax(290px,1fr) minmax(0,1.85fr);gap:12px;align-items:stretch}
-.db-stack{display:flex;flex-direction:column;gap:12px;min-width:0}
-@media(max-width:1000px){.db-grid2,.db-grid-asym{grid-template-columns:minmax(0,1fr)}}
+.db-detail-grid{
+  display:grid;
+  grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+  grid-template-rows:repeat(2,1fr);
+  grid-auto-flow:column;
+  gap:12px;
+}
+@media(max-width:1000px){
+  .db-grid2,.db-detail-grid{grid-template-columns:minmax(0,1fr)}
+  .db-detail-grid{grid-template-rows:none;grid-auto-flow:row}
+}
 
 /* Animated bar inside reused .ov-bar / .ov-src */
 .db-wrap .ov-bar__t i{transition:width 650ms cubic-bezier(0.2,0,0,1)}
@@ -550,8 +557,14 @@ textarea.shx-aif__box {
   min-height:34px;
 }
 .db-pipeline__label{font-size:12px;color:var(--fg-2);overflow-wrap:anywhere}
-.db-pipeline__track{height:16px;background:var(--surface-subtle);border-radius:5px;overflow:hidden}
-.db-pipeline__fill{display:block;height:100%;border-radius:inherit;transition:width 450ms cubic-bezier(0.2,0,0,1)}
+.db-pipeline__track{height:16px;background:#E7F3ED;border-radius:5px;overflow:hidden}
+.db-pipeline__fill{display:flex;height:100%;transition:width 450ms cubic-bezier(0.2,0,0,1)}
+.db-pipeline__segment{min-width:0;transition:width 450ms cubic-bezier(0.2,0,0,1)}
+.db-pipeline__segment[data-tone="remaining"]{background:#E7F3ED}
+.db-pipeline__row [data-tone="active"]{background:#54B399}
+.db-pipeline__row [data-tone="success"]{background:var(--green-700)}
+.db-pipeline__row [data-tone="declined"]{background:#CF8D68}
+.db-pipeline__key{display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:2px}
 .db-pipeline__count{font-size:13px;font-weight:700;color:var(--foreground);font-variant-numeric:tabular-nums;text-align:right}
 .db-pipeline__tooltip {
   position: absolute;
@@ -608,9 +621,6 @@ textarea.shx-aif__box {
 .db-tc__type small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 
 /* Offer by state */
-.db-offer{
-  align-self:start;
-}
 .db-offer .ov-card__b{gap:16px}
 .db-offer__summary{display:grid;gap:5px}
 .db-offer__rate{color:var(--success);font-size:clamp(36px,4vw,48px);line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums}
@@ -623,6 +633,18 @@ textarea.shx-aif__box {
 .db-offer__results dt{display:flex;align-items:baseline;gap:6px;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
 .db-offer__results dd{margin:4px 0 0;color:var(--offer-value);font-size:clamp(22px,2.4vw,28px);line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .db-offer__swatch{flex:0 0 6px;height:6px;border-radius:1px;background:var(--offer-fill)}
+
+/* Positions by status */
+.db-position-status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;padding:0;list-style:none}
+.db-position-status__column{text-align:center;min-width:0}
+.db-position-status__plot{height:140px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;border-bottom:1px solid var(--border)}
+.db-position-status__plot strong{color:var(--foreground);font-size:13px;font-variant-numeric:tabular-nums}
+.db-position-status__bar{width:min(60%,48px);border-radius:4px 4px 0 0;background:var(--position-status-fill);transition:height 300ms ease}
+.db-position-status__column[data-status="Open"]{--position-status-fill:var(--success)}
+.db-position-status__column[data-status="Draft"]{--position-status-fill:#A6B5B1}
+.db-position-status__column[data-status="On hold"]{--position-status-fill:#C98D54}
+.db-position-status__column[data-status="Closed"]{--position-status-fill:#647A8B}
+.db-position-status__label{display:block;margin-top:6px;color:var(--fg-2);font-size:12px}
 
 /* Position breakdown table (3 stacked bars per row + Tổng cộng footer) */
 .db-breakdown{overflow-x:auto}

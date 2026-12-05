@@ -1,91 +1,114 @@
 import type { QueryExecutor } from "@/lib/db/config/client";
 import type { listAllowedChaptersForJobs } from "@/lib/db/job-permissions";
+import type { DashboardFilter } from "../dashboard-filter-schema";
+import { DRAFT_SQL } from "../jd-state";
 import { jobToPositionStatus, type PositionStatus } from "../list-with-enrichment";
+import { DASHBOARD_CV_SOURCE_SQL } from "./cv-intake-metrics";
 import { buildDashboardJobScope } from "./dashboard-access";
-import type { DashboardSqlScope } from "./dashboard-scope";
-import type { DashboardOverviewResult, DashboardViewer, FixedDashboardOverview, JobSummaryRow } from "./types";
+import { SOURCE_LABEL_SQL, type DashboardSqlScope } from "./dashboard-scope";
+import type { DashboardOverviewResult, DashboardViewer, JobSummaryRow } from "./types";
 
 export function getFilteredDashboardPositions(
   db: QueryExecutor,
   jobScope: DashboardSqlScope,
 ) {
   return db.query<JobSummaryRow>(
-    `SELECT j.id, j.position, j.status, j.update_note, j.employment_status, j.headcount
+    `SELECT j.id, j.position, j.status, j.update_note, j.employment_status, j.headcount,
+            TO_CHAR(j.start_date, 'YYYY-MM-DD') AS start_date
      FROM jobs j
      WHERE ${jobScope.where}`,
     jobScope.values,
   );
 }
 
-export async function fetchFixedOverview(
+export async function getDashboardPositionOptions(
   db: QueryExecutor,
   viewer: DashboardViewer,
-): Promise<FixedDashboardOverview> {
-  const { conditions, values } = buildDashboardJobScope(viewer);
-  const jobWhere = conditions.join(" AND ");
-
-  const [jobsRes, candRes] = await Promise.all([
-    db.query<
-      Pick<JobSummaryRow, "id" | "position" | "status" | "update_note" | "headcount">
-    >(
-      `SELECT j.id, j.position, j.status, j.update_note, j.headcount
-       FROM jobs j
-       WHERE ${jobWhere}
-       ORDER BY j.hiring_deadline ASC NULLS LAST, j.id DESC`,
-      values,
-    ),
-    db.query<{
-      hired: number;
-      onboarded: number;
-    }>(
-      `SELECT
-         COUNT(*) FILTER (WHERE ca.hired_at IS NOT NULL)::int AS hired,
-         COUNT(*) FILTER (
-           WHERE ps.stage_type = 'probation' AND pss.is_passed = true
-         )::int AS onboarded
-       FROM campaign_applied ca
-       JOIN jobs j ON j.id = ca.job_id AND ${jobWhere}
-       JOIN candidates c ON c.id = ca.candidate_id AND c.deleted_at IS NULL
-       LEFT JOIN job_stage_mappings jsm ON jsm.id = ca.current_job_stage_mapping_id
-       LEFT JOIN pipeline_stages ps ON ps.id = jsm.pipeline_stage_id
-       LEFT JOIN pipeline_sub_stages pss ON pss.id = ca.current_sub_state_id
-       WHERE ca.deleted_at IS NULL`,
-      values,
-    ),
-  ]);
-
-  const headcount = jobsRes.rows.reduce(
-    (sum, j) => sum + Number(j.headcount ?? 0),
-    0,
+): Promise<DashboardOverviewResult["positionOptions"]> {
+  const { conditions, values } = buildDashboardJobScope(viewer, { includeDrafts: true });
+  const { rows } = await db.query<DashboardOverviewResult["positionOptions"][number]>(
+    `SELECT j.id, j.position AS title
+     FROM jobs j
+     WHERE ${conditions.join(" AND ")}
+     ORDER BY j.hiring_deadline ASC NULLS LAST, j.id DESC`,
+    values,
   );
-  const openPosition = jobsRes.rows.filter(
-    (j) => jobToPositionStatus(j) === "Open",
-  ).length;
-  const c = candRes.rows[0];
-  const hired = c?.hired ?? 0;
-  const onboarded = c?.onboarded ?? 0;
-  const missing = Math.max(0, headcount - hired);
-  const percentage =
-    headcount > 0 ? Math.round((hired / headcount) * 1000) / 10 : 0;
+  return rows;
+}
 
-  return {
-    positionOptions: jobsRes.rows.map(({ id, position }) => ({
-      id,
-      title: position,
-    })),
-    kpis: {
-      headcount,
-      openPosition,
-      hired,
-      onboarded,
-    },
-    completion: {
-      hired,
-      target: headcount,
-      percentage,
-      missing,
-    },
-  };
+export async function getDashboardPositionStatusCounts(
+  db: QueryExecutor,
+  jobScope: DashboardSqlScope,
+  filter: DashboardFilter,
+): Promise<DashboardOverviewResult["positionStatusCounts"]> {
+  const values = [...jobScope.values, filter.dateRange.start, filter.dateRange.end];
+  const start = `$${values.length - 1}::date`;
+  const end = `$${values.length}::date`;
+  let sourceCondition = "";
+
+  if (filter.sources.length > 0) {
+    values.push(filter.sources);
+    sourceCondition = `AND EXISTS (
+      SELECT 1 FROM file_uploads fu
+      WHERE fu.job_id = j.id
+        AND ${DASHBOARD_CV_SOURCE_SQL} = ANY($${values.length}::text[])
+        AND fu.created_at >= (${start}::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')
+        AND fu.created_at < ((${end} + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')
+    )`;
+  }
+
+  const { rows } = await db.query<Pick<JobSummaryRow, "status" | "update_note">>(
+    `SELECT j.status, j.update_note
+     FROM jobs j
+     WHERE ${jobScope.where}
+       AND (CASE WHEN ${DRAFT_SQL}
+                 THEN (j.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
+                 ELSE j.start_date END) BETWEEN ${start} AND ${end}
+       ${sourceCondition}`,
+    values,
+  );
+  const counts = { Open: 0, Draft: 0, "On hold": 0, Closed: 0 };
+  for (const job of rows) counts[jobToPositionStatus(job)]++;
+  return counts;
+}
+
+export function getDashboardHiringTotals(
+  db: QueryExecutor,
+  jobIds: string[],
+  filter: DashboardFilter,
+  positionIdsStartedInRange: string[],
+) {
+  return db.query<{
+    hired_in_range: number;
+    hired_to_date: number;
+    onboarded: number;
+  }>(
+    `SELECT
+       COUNT(*) FILTER (
+         WHERE (ca.hired_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
+               BETWEEN $2::date AND $3::date
+           AND (cardinality($4::text[]) = 0 OR ${SOURCE_LABEL_SQL} = ANY($4::text[]))
+       )::int AS hired_in_range,
+       COUNT(*) FILTER (
+         WHERE ca.hired_at IS NOT NULL AND ca.job_id = ANY($5::uuid[])
+       )::int AS hired_to_date,
+       COUNT(*) FILTER (
+         WHERE ps.stage_type = 'probation' AND pss.is_passed = true
+       )::int AS onboarded
+     FROM campaign_applied ca
+     JOIN candidates c ON c.id = ca.candidate_id AND c.deleted_at IS NULL
+     LEFT JOIN job_stage_mappings jsm ON jsm.id = ca.current_job_stage_mapping_id
+     LEFT JOIN pipeline_stages ps ON ps.id = jsm.pipeline_stage_id
+     LEFT JOIN pipeline_sub_stages pss ON pss.id = ca.current_sub_state_id
+     WHERE ca.deleted_at IS NULL AND ca.job_id = ANY($1::uuid[])`,
+    [
+      jobIds,
+      filter.dateRange.start,
+      filter.dateRange.end,
+      filter.sources,
+      positionIdsStartedInRange,
+    ],
+  );
 }
 
 export function getPositionBreakdownRows(

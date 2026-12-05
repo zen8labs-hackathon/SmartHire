@@ -4,13 +4,14 @@ import * as React from "react";
 import type { Role } from "./data";
 import { Banner, Button } from "./ext";
 import { CandidatesOverTimeCard } from "./dashboard/candidates-over-time-card";
+import { DashboardReportExport } from "./dashboard/dashboard-report-export";
 import { DashboardFilterBar } from "./dashboard/dashboard-filters";
 import { DashboardSignalCards } from "./dashboard/dashboard-signal-cards";
 import { DashboardSkeleton } from "./dashboard/dashboard-skeleton";
 import { DashboardSummary } from "./dashboard/dashboard-summary";
-import { HiringProgressByPositionCard } from "./dashboard/hiring-progress-by-position-card";
 import { OfferByStateCard } from "./dashboard/offer-by-state-card";
 import { PipelineCard } from "./dashboard/pipeline-card";
+import { PositionStatusCard } from "./dashboard/position-status-card";
 import { useAnimatedReady } from "./dashboard/use-dashboard-animation";
 import {
   getDashboardSourceOptions,
@@ -19,12 +20,21 @@ import {
 import { useDashboardFilters } from "./dashboard/use-dashboard-filters";
 import { useDashboardOverview } from "./dashboard/use-dashboard-overview";
 
-export function DashboardTab({ user }: { user: Role }) {
+export function DashboardTab({
+  user,
+  actionHost,
+}: {
+  user: Role;
+  actionHost: HTMLSpanElement | null;
+}) {
   const pipelineTooltipId = React.useId();
+  const dashboard = React.useRef<HTMLDivElement>(null);
   const filters = useDashboardFilters();
   const { positionId, source } = filters.values;
   const { chapters, people } = useDashboardFilterOptions(user.key);
-  const { data, loading, error, retry } = useDashboardOverview(filters.values);
+  const { data, loading, error, isCurrentData, retry } = useDashboardOverview(
+    filters.values,
+  );
   const positions = data?.positionOptions ?? [];
   const ready = useAnimatedReady([data]);
   const hasLoaded = data !== null;
@@ -45,9 +55,6 @@ export function DashboardTab({ user }: { user: Role }) {
   if (loading && !data) {
     return (
       <div className="db-wrap">
-        <div className="db-head">
-          <h2>Overview</h2>
-        </div>
         {filterBar}
         <DashboardSkeleton />
       </div>
@@ -57,15 +64,14 @@ export function DashboardTab({ user }: { user: Role }) {
   if (error && !data) {
     return (
       <div className="db-wrap">
-        <div className="db-head">
-          <h2>Overview</h2>
-        </div>
         {!error.accessDenied && filterBar}
         <Banner
           tone="warning"
           icon="triangle-alert"
           title={
-            error.accessDenied ? "Dashboard access restricted" : "Could not load dashboard"
+            error.accessDenied
+              ? "Dashboard access restricted"
+              : "Could not load dashboard"
           }
           action={
             error.accessDenied ? undefined : (
@@ -94,7 +100,7 @@ export function DashboardTab({ user }: { user: Role }) {
     cvSources,
     matchBands,
     scoringCounts,
-    positionBreakDown,
+    positionStatusCounts,
   } = data;
   const offerDetails =
     pipeline.find(({ stageType }) => stageType === "offer")?.details ?? [];
@@ -103,10 +109,25 @@ export function DashboardTab({ user }: { user: Role }) {
     : "All Positions";
 
   return (
-    <div className="db-wrap">
-      <div className="db-head">
-        <h2>Overview</h2>
-      </div>
+    <div className="db-wrap" ref={dashboard}>
+      {actionHost && (
+        <DashboardReportExport
+          actionHost={actionHost}
+          data={data}
+          filters={filters.values}
+          chapters={chapters}
+          people={people}
+          enabled={isCurrentData}
+          onScopeChanged={retry}
+          onEditFilters={() =>
+            dashboard.current
+              ?.querySelector<HTMLInputElement>(
+                'input[aria-label="Start date"]',
+              )
+              ?.focus()
+          }
+        />
+      )}
 
       {error && (
         <Banner
@@ -159,22 +180,21 @@ export function DashboardTab({ user }: { user: Role }) {
           />
         </div>
 
-        <div className="db-grid-asym">
+        <div className="db-detail-grid">
           <OfferByStateCard offerDetails={offerDetails} />
+          <PositionStatusCard
+            counts={positionStatusCounts}
+            ready={ready}
+            source={source}
+          />
           <DashboardSignalCards
             cvSources={cvSources}
             matchBands={matchBands}
             scoringCounts={scoringCounts}
             source={source}
-            setSource={filters.setSource}
             ready={ready}
           />
         </div>
-
-        <HiringProgressByPositionCard
-          positionBreakDown={positionBreakDown}
-          ready={ready}
-        />
       </div>
     </div>
   );

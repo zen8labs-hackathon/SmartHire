@@ -8,6 +8,7 @@ export const BAND_L = {
   limited: "Limited",
   review: "Needs manual review",
 } as const;
+
 const BAND_C: Record<keyof typeof BAND_L, string> = {
   strong: "var(--green-700)",
   good: "var(--z8-green-500, #2E8B57)",

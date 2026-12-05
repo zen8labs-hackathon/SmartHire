@@ -6,7 +6,8 @@ function KpiCard({
   label,
   value,
   sub,
-  progressPct = 100,
+  progressPct,
+  progressLabel,
   variant = "default",
   ready,
   deps,
@@ -15,6 +16,7 @@ function KpiCard({
   value: number;
   sub?: string;
   progressPct?: number;
+  progressLabel?: string;
   variant?: "default" | "slate" | "accent";
   ready: boolean;
   deps: React.DependencyList;
@@ -32,15 +34,31 @@ function KpiCard({
       <span className="db-kpi__label">{label}</span>
       <span className="db-kpi__value">{display.toLocaleString("en-US")}</span>
       {sub && <span className="db-kpi__sub">{sub}</span>}
-      <div className="db-kpi__prog">
-        <i style={{ width: ready ? Math.min(100, progressPct) + "%" : "0%" }} />
-      </div>
+      {progressPct !== undefined && (
+        <div
+          className="db-kpi__prog"
+          role="progressbar"
+          aria-label={progressLabel}
+          aria-valuenow={Math.min(100, progressPct)}
+          title={progressLabel}
+        >
+          <i
+            style={{ width: ready ? Math.min(100, progressPct) + "%" : "0%" }}
+          />
+        </div>
+      )}
     </div>
   );
 }
 
 export function DashboardSummary({
-  kpis, completion, totalCv, positions, hasLoaded, ready, overviewReady,
+  kpis,
+  completion,
+  totalCv,
+  positions,
+  hasLoaded,
+  ready,
+  overviewReady,
 }: Pick<DashboardOverviewResult, "kpis" | "completion" | "totalCv"> & {
   positions: DashboardOverviewResult["positionOptions"];
   hasLoaded: boolean;
@@ -53,58 +71,55 @@ export function DashboardSummary({
         <KpiCard
           label="Headcount"
           value={kpis.headcount}
-          progressPct={100}
+          sub="Total hiring target for positions first opened in the selected date range."
           ready={overviewReady}
           deps={[hasLoaded]}
         />
         <KpiCard
           label="Open Position"
           value={kpis.openPosition}
-          progressPct={
-            kpis.openPosition > 0
-              ? Math.min(
-                  100,
-                  Math.round(
-                    (kpis.openPosition /
-                      Math.max(1, positions.length || kpis.openPosition)) *
-                      100,
-                  ),
-                )
-              : 0
-          }
+          sub="Positions first opened in the selected date range and still open today."
           ready={overviewReady}
           deps={[hasLoaded]}
         />
         <KpiCard
           label="Total CV"
           value={totalCv}
+          sub="CV files uploaded in the selected date range."
           ready={ready}
           deps={[hasLoaded]}
         />
         <KpiCard
           label="Total Candidates"
           value={kpis.totalCandidates}
+          sub="People with applications added in the selected date range."
           variant="slate"
-          progressPct={100}
           ready={ready}
           deps={[hasLoaded]}
         />
         <KpiCard
           label="Hired"
           value={kpis.hired}
+          sub="In selected date range"
           variant="accent"
           progressPct={completion.percentage}
+          progressLabel={`${completion.hired} of ${completion.target} hired to date for positions first opened in the selected date range`}
           ready={overviewReady}
           deps={[hasLoaded]}
         />
       </div>
 
-      {/* Fixed Completion Banner */}
       <div className="db-completion">
         <div className="db-completion__left">
-          <span className="db-completion__overline">Hiring target progress</span>
+          <span className="db-completion__overline">
+            Hiring target progress
+          </span>
           <span className="db-completion__label">
-            {completion.hired} of {completion.target} hired
+            {completion.hired} of {completion.target} hired to date
+          </span>
+          <span className="db-kpi__sub">
+            Counts all hires for positions first opened in the selected date
+            range.
           </span>
         </div>
         <div className="db-completion__bar">
@@ -117,9 +132,7 @@ export function DashboardSummary({
           />
         </div>
         <div className="db-completion__right">
-          <span className="db-completion__pct">
-            {completion.percentage}%
-          </span>
+          <span className="db-completion__pct">{completion.percentage}%</span>
           <span className="db-completion__note">
             {completion.missing} remaining
           </span>

@@ -25,6 +25,7 @@ export type DashboardOverviewResult = {
   };
 
   positionOptions: { id: string; title: string }[];
+  positionStatusCounts: Record<PositionStatus, number>;
 
   pipeline: {
     stage: string;
@@ -34,6 +35,7 @@ export type DashboardOverviewResult = {
       label: string;
       count: number;
       unit?: "interviews" | "applications" | "offers";
+      metric?: "totalInterviews" | "completedInterviews";
     }[];
   }[];
 
@@ -92,10 +94,5 @@ export type JobSummaryRow = {
   update_note: string | null;
   employment_status: string | null;
   headcount: number | null;
-};
-
-export type FixedDashboardOverview = {
-  kpis: Omit<DashboardOverviewResult["kpis"], "totalCandidates">;
-  completion: DashboardOverviewResult["completion"];
-  positionOptions: DashboardOverviewResult["positionOptions"];
+  start_date: string | null;
 };

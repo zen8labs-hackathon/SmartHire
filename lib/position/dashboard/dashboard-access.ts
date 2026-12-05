@@ -5,7 +5,6 @@ import type { DashboardViewer } from "./types";
 const DASHBOARD_JOB_CONDITIONS = [
   "j.deleted_at IS NULL",
   "j.flow_version = 2",
-  `${DRAFT_SQL} IS NOT TRUE`,
 ];
 
 export async function canOpenDashboard(db: QueryExecutor, viewer: DashboardViewer) {
@@ -25,9 +24,13 @@ export async function canOpenDashboard(db: QueryExecutor, viewer: DashboardViewe
   return rows[0]?.granted === true;
 }
 
-export function buildDashboardJobScope(viewer: DashboardViewer) {
+export function buildDashboardJobScope(
+  viewer: DashboardViewer,
+  { includeDrafts = false } = {},
+) {
   const conditions = [...DASHBOARD_JOB_CONDITIONS];
   const values: unknown[] = [];
+  if (!includeDrafts) conditions.push(`${DRAFT_SQL} IS NOT TRUE`);
 
   if (!viewer.isHr) {
     values.push(viewer.userId);

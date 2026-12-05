@@ -6,12 +6,16 @@ export function useDashboardOverview({
   start, end, jobType, chapterId, positionId, recruiterId, source,
 }: DashboardFilters) {
   const [data, setData] = React.useState<DashboardOverviewResult | null>(null);
+  const [loadedRequestKey, setLoadedRequestKey] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<{
     message: string;
     accessDenied?: boolean;
   } | null>(null);
   const [reloadKey, setReloadKey] = React.useState(0);
+  const requestKey = JSON.stringify([
+    start, end, jobType, chapterId, positionId, recruiterId, source, reloadKey,
+  ]);
 
   React.useEffect(() => {
     const ac = new AbortController();
@@ -50,6 +54,7 @@ export function useDashboardOverview({
       .then((json) => {
         if (ac.signal.aborted || json === null) return;
         setData(json);
+        setLoadedRequestKey(requestKey);
         setLoading(false);
       })
       .catch((err: Error) => {
@@ -67,8 +72,11 @@ export function useDashboardOverview({
     positionId,
     recruiterId,
     source,
-    reloadKey,
+    requestKey,
   ]);
 
-  return { data, loading, error, retry: () => setReloadKey((key) => key + 1) };
+  const isCurrentData =
+    data !== null && !loading && !error && !!start && !!end && loadedRequestKey === requestKey;
+
+  return { data, loading, error, isCurrentData, retry: () => setReloadKey((key) => key + 1) };
 }

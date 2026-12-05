@@ -41,6 +41,7 @@ function roleFromInfo(info: ChapterInfo | null): Role {
 
 export function JobsPage({ embedded = false }: { embedded?: boolean } = {}) {
   const [chInfo, setChInfo] = React.useState<ChapterInfo | null>(null);
+  const [dashboardActionHost, setDashboardActionHost] = React.useState<HTMLSpanElement | null>(null);
   const [exportingReport, setExportingReport] = React.useState(false);
   const [pipelineChoices, setPipelineChoices] = React.useState<PipelineChoice[]>([]);
   const user = React.useMemo(() => roleFromInfo(chInfo), [chInfo]);
@@ -50,6 +51,7 @@ export function JobsPage({ embedded = false }: { embedded?: boolean } = {}) {
   const seg = pathname.startsWith(BASE + "/") ? decodeURIComponent(pathname.slice(BASE.length + 1).split("/")[0]) : "";
   const candSeg = pathname.startsWith(BASE + "/") ? decodeURIComponent(pathname.slice(BASE.length + 1).split("/")[1] ?? "") : "";
   const [routeState, setRoute] = React.useState<Route>({ page: "jobs" });
+  const [listTab, setListTab] = React.useState("Dashboard");
   const [cands, setCands] = React.useState<Candidate[]>([]);
   const [candsFor, setCandsFor] = React.useState<number | null>(null);
   const [candidateCurrentOnly, setCandidateCurrentOnly] = React.useState(false);
@@ -495,11 +497,12 @@ export function JobsPage({ embedded = false }: { embedded?: boolean } = {}) {
     title = "Position Management";
     subtitle = user.allJobs ? "All Chapter" : user.chapter ? `Chapter ${user.chapter}` : "Shared with you";
     actions = <>
+      <span className="jb-dashboard-action" ref={setDashboardActionHost} />
       {user.key !== "iv" && <Button variant="secondary" icon="upload" onClick={() => setDlg({ k: "upload", dest: null })}>Upload CVs</Button>}
       {user.canCreate && <Button icon="plus" onClick={() => setDlg({ k: "create" })}>Open new position</Button>}
     </>;
     body = <>
-      <JobsList user={user} pool={pool} go={(id, tab, cand) => { go(id as number | "pool", tab ?? undefined); if (cand != null) setDrawer(cand, id === "pool" ? "pool" : uuidMap.current.get(id as number) ?? seg); }}
+      <JobsList user={user} pool={pool} dashboardActionHost={dashboardActionHost} tab={listTab} onTabChange={setListTab} go={(id, tab, cand) => { go(id as number | "pool", tab ?? undefined); if (cand != null) setDrawer(cand, id === "pool" ? "pool" : uuidMap.current.get(id as number) ?? seg); }}
       onCreate={() => setDlg({ k: "create" })} onUpload={(id) => legacyBlocked(id === "pool" ? undefined : visible.find((x) => x.id === id)) || setDlg({ k: "upload", dest: id as number | "pool" })} onCloseJob={(j) => legacyBlocked(j) || setDlg({ k: "close", job: j })} onRetry={(j) => void retryJd(j)} onHold={(j) => legacyBlocked(j) || setDlg({ k: "reason", job: j, to: "hold" })} onReopen={(j) => legacyBlocked(j) || setDlg({ k: "reason", job: j, to: "reopen" })} jobs={visible} chapters={chInfo?.chapters.map((c) => c.name)} />
     </>;
   } else {
