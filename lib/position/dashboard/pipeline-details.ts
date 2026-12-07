@@ -11,7 +11,7 @@ export const DASHBOARD_PIPELINE_STAGES = [
 ];
 
 export function interviewPipelineDetails(
-  counts: InterviewCounts = { total: 0, completed: 0 },
+  counts: InterviewCounts = { total: 0, completed: 0, notes: 0 },
 ): DashboardOverviewResult["pipeline"][number]["details"] {
   return [
     {
@@ -26,13 +26,18 @@ export function interviewPipelineDetails(
       count: counts.completed,
       unit: "interviews",
     },
+    {
+      label: "Interview notes",
+      count: counts.notes,
+      unit: "notes",
+    },
   ];
 }
 
 export function buildPipelineDetails(
   rows: Awaited<ReturnType<typeof getPipelineStageCounts>>["rows"],
-  interviewCounts: InterviewCounts,
-  probationPassed: number,
+  interviewCounts: InterviewCounts | undefined,
+  probationOutcomes: { passed: number; not_pass: number } | undefined,
   offerCounts?: OfferCounts,
 ) {
   const stageCounts = new Map<string | null, number>();
@@ -53,24 +58,24 @@ export function buildPipelineDetails(
         : stage.stageType === "schedule"
           ? interviewPipelineDetails(interviewCounts)
           : stage.stageType === "probation"
-            ? [
-                {
-                  label: "In progress",
-                  count: stageCounts.get(stage.stageType) ?? 0,
-                  unit: "applications" as const,
-                },
-                {
-                  label: "Passed",
-                  count: probationPassed,
-                  unit: "applications" as const,
-                },
-              ]
+            ? probationPipelineDetails(stageCounts.get(stage.stageType), probationOutcomes)
             : offerPipelineDetails(offerCounts),
   }));
   const inProgress = pipeline.reduce((total, { count }) => total + count, 0);
   const pipelineTotal = rows.reduce((total, { count }) => total + count, 0);
 
   return { pipeline, inProgress, unresolved: pipelineTotal - inProgress };
+}
+
+export function probationPipelineDetails(
+  inProgress = 0,
+  outcomes?: { passed: number; not_pass: number },
+): DashboardOverviewResult["pipeline"][number]["details"] {
+  return [
+    { label: "In progress", count: inProgress, unit: "applications" },
+    { label: "Passed", count: outcomes?.passed ?? 0, unit: "applications" },
+    { label: "Not pass", count: outcomes?.not_pass ?? 0, unit: "applications" },
+  ];
 }
 
 export function offerPipelineDetails(

@@ -16,8 +16,7 @@ export type DashboardFilters = {
 export function useDashboardFilters() {
   const defaultStart = getVNDate(-3);
   const today = getVNDate(0);
-  const [start, setStart] = React.useState(defaultStart);
-  const [end, setEnd] = React.useState(today);
+  const [{ start, end }, setDateRange] = React.useState({ start: defaultStart, end: today });
   const [settledDates, setSettledDates] = React.useState({ start: defaultStart, end: today });
   const [jobType, setJobType] = React.useState<
     "all" | "full_time" | "internship"
@@ -47,8 +46,7 @@ export function useDashboardFilters() {
     source !== "";
 
   const resetFilters = () => {
-    setStart(defaultStart);
-    setEnd(today);
+    setDateRange({ start: defaultStart, end: today });
     setSettledDates({ start: defaultStart, end: today });
     setJobType("all");
     setChapterId("");
@@ -68,8 +66,7 @@ export function useDashboardFilters() {
     isDateRangeReady,
     hasActiveFilters,
     resetFilters,
-    setStart,
-    setEnd,
+    setDateRange,
     setJobType,
     setChapterId,
     setPositionId,

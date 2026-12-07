@@ -1,0 +1,15 @@
+.indicator {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-inline-start: 2px;
+  color: var(--green-700);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.unavailable {
+  color: var(--muted);
+}

@@ -2,6 +2,7 @@ import type { StaffProfileAccess } from "@/lib/admin/profile-access";
 import type { JobStatus } from "@/lib/db/jobs";
 import type { MatchBand } from "../list-position-candidates";
 import type { PositionStatus } from "../list-with-enrichment";
+import type { RejectionReasonCount } from "./rejection-metrics";
 
 export type DashboardViewer = Pick<
   StaffProfileAccess,
@@ -15,6 +16,25 @@ export type CandidateTimePeriod = {
   partial: boolean;
   candidates: number;
   hired: number;
+};
+
+export type TimingSummary = {
+  average: number | null;
+  sampleCount: number;
+  missingDateCount: number;
+};
+
+export type StageTiming = TimingSummary & {
+  stageId: string;
+  stageLabel: string;
+};
+
+export type RecruitmentTiming = {
+  timeToHire: TimingSummary;
+  timeOpen: TimingSummary;
+  interviewFeedback: TimingSummary;
+  interviewScheduling: TimingSummary;
+  perStage: StageTiming[];
 };
 
 export type DashboardOverviewResult = {
@@ -35,6 +55,7 @@ export type DashboardOverviewResult = {
 
   positionOptions: { id: string; title: string }[];
   positionStatusCounts: Record<PositionStatus, number>;
+  recruitmentTiming: RecruitmentTiming;
 
   pipeline: {
     stage: string;
@@ -43,10 +64,26 @@ export type DashboardOverviewResult = {
     details: {
       label: string;
       count: number;
-      unit?: "interviews" | "applications" | "offers";
+      unit?: "interviews" | "applications" | "offers" | "notes";
       metric?: "totalInterviews" | "completedInterviews";
     }[];
   }[];
+
+  stageConversions: {
+    positionId: string;
+    fromStageId: string;
+    fromStageLabel: string;
+    fromStageType: string | null;
+    toStageId: string;
+    toStageLabel: string;
+    toStageType: string | null;
+    entered: number;
+    converted: number;
+    percentage: number | null;
+  }[];
+
+  rejectionReasons: RejectionReasonCount[];
+  offerDeclineReasons: RejectionReasonCount[];
 
   pipelineSummary: {
     inProgress: number;
@@ -67,6 +104,7 @@ export type DashboardOverviewResult = {
   cvSources: {
     source: string | null;
     received: number;
+    passed: number;
   }[];
 
   matchBands: {

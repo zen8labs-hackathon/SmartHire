@@ -26,6 +26,7 @@ export function DashboardSignalCards({
   const cvSourceItems = cvSources.map((s) => ({
     src: s.source,
     n: s.received,
+    p: s.passed,
   }));
   const bandMap = new Map(matchBands.map((b) => [b.band, b.count]));
   const matchBandEntries = BAND_ORDER.map(
@@ -40,7 +41,7 @@ export function DashboardSignalCards({
     <>
       <CvSourcesCard
         sources={cvSourceItems}
-        showPassed={false}
+        note="Passed = cleared the first stage of its position or reached a later stage."
         ready={ready}
         emptyMessage={source ? `No CVs from ${source}.` : undefined}
       />

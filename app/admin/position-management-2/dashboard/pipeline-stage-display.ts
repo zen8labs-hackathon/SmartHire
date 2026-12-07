@@ -18,54 +18,36 @@ export function getPipelineStageDisplay({
       return {
         label: "Interview",
         total,
-        unit: "interviews",
-        segments: [
-          { label: "Completed interviews", count: completed, tone: "success" },
-          {
-            label: "Other interviews",
-            count: Math.max(0, total - completed),
-            tone: "remaining",
-          },
-        ],
+        value: completed,
+        resultLabel: "Completed",
+        emptyLabel: "No interviews",
       };
     }
     case "probation": {
       const passed = detailCount("Passed");
       return {
         label: stage,
-        total: count + passed,
-        unit: "applications",
-        segments: [
-          { label: "In progress", count, tone: "active" },
-          { label: "Passed", count: passed, tone: "success" },
-        ],
+        total: count + passed + detailCount("Not pass"),
+        value: passed,
+        resultLabel: "Passed",
+        emptyLabel: "No probation applications",
       };
     }
-    case "offer": {
-      const total = detailCount("Sent");
-      const accepted = detailCount("Accepted");
-      const declined = detailCount("Declined");
+    case "offer":
       return {
         label: stage,
-        total,
-        unit: "offers",
-        segments: [
-          { label: "Accepted", count: accepted, tone: "success" },
-          { label: "Declined", count: declined, tone: "declined" },
-          {
-            label: "Other sent offers",
-            count: Math.max(0, total - accepted - declined),
-            tone: "remaining",
-          },
-        ],
+        total: detailCount("Sent"),
+        value: detailCount("Accepted"),
+        resultLabel: "Accepted",
+        emptyLabel: "No offers sent",
       };
-    }
     default:
       return {
         label: stage,
         total: count,
-        unit: "applications",
-        segments: [{ label: stage, count, tone: "active" }],
+        value: count,
+        resultLabel: "Applications",
+        emptyLabel: "No applications",
       };
   }
 }

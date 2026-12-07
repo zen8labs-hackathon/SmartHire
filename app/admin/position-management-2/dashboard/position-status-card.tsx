@@ -31,10 +31,12 @@ function piePoint(angle: number, radius: number) {
 
 export function PositionStatusCard({
   counts,
+  animationKey,
   ready,
   source,
 }: {
   counts: PositionStatusCounts;
+  animationKey: string | null;
   ready: boolean;
   source: string;
 }) {
@@ -86,7 +88,7 @@ export function PositionStatusCard({
               r={RADIUS}
               fill="var(--surface-subtle)"
             />
-            <g className="db-position-status__slices" data-ready={ready}>
+            <g key={animationKey} className={ready ? "db-circle-reveal" : undefined} visibility={ready ? "visible" : "hidden"}>
               {slices.map(({ status, count, share, color, path, label }) => (
                 <g key={status}>
                   <title>{`${status}: ${count.toLocaleString("en-US")} · ${PERCENT_FORMAT.format(share)}`}</title>

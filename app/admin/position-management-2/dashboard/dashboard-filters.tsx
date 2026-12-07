@@ -1,6 +1,9 @@
-import { useId } from "react";
+import { parseDate } from "@internationalized/date";
+import { useId, useMemo } from "react";
+import { DateRangePickerContext } from "react-aria-components/DateRangePicker";
+import { DateRangeCalendarField } from "@/components/admin/shell/date-range-calendar-field";
 import type { Role } from "../data";
-import { Button, Input, Select } from "../ext";
+import { Button, Select } from "../ext";
 import type { DashboardFilterOptions } from "./use-dashboard-filter-options";
 import type { useDashboardFilters } from "./use-dashboard-filters";
 
@@ -15,44 +18,44 @@ export function DashboardFilterBar({
 }) {
   const { start, end, jobType, chapterId, positionId, recruiterId, source } = filters.values;
   const {
-    today, dateErrors, hasActiveFilters, resetFilters, setStart, setEnd, setJobType,
+    today, dateErrors, hasActiveFilters, resetFilters, setDateRange, setJobType,
     setChapterId, setPositionId, setRecruiterId, setSource,
   } = filters;
   const { chapters, people, positions, sourcesOptions } = options;
   const dateErrorId = useId();
   const startError = dateErrors?.start?.[0];
   const endError = dateErrors?.end?.[0];
+  const dateError = startError ?? endError;
+  const dateRange = useMemo(
+    () => ({ start: parseDate(start), end: parseDate(end) }),
+    [start, end],
+  );
+  const maxDate = useMemo(() => parseDate(today), [today]);
 
   return (
     <div className="db-filters">
-      <div className="db-fgroup">
+      <div className="db-fgroup" data-dashboard-date-range>
         <span className="db-fgroup__label">Date range</span>
-        <div className="db-fgroup__dates">
-          <Input
-            size="sm"
-            type="date"
-            aria-label="Start date"
-            aria-invalid={!!startError || undefined}
-            aria-describedby={startError ? `${dateErrorId}-start` : undefined}
-            value={start}
-            max={end && end < today ? end : today}
-            onChange={(e) => setStart(e.target.value)}
-            style={{ width: 140 }}
+        <DateRangePickerContext.Provider
+          value={{
+            maxValue: maxDate,
+            validationBehavior: "aria",
+            "aria-describedby": dateError ? dateErrorId : undefined,
+          }}
+        >
+          <DateRangeCalendarField
+            ariaLabel="Date range"
+            className="w-[17.5rem] max-w-full"
+            dateFieldClassName="h-[30px] rounded-lg text-xs"
+            value={dateRange}
+            allowClear={false}
+            isInvalid={dateError ? true : undefined}
+            onChange={(range) => {
+              if (!range) return;
+              setDateRange({ start: range.start.toString(), end: range.end.toString() });
+            }}
           />
-          <span style={{ color: "var(--muted)" }}>–</span>
-          <Input
-            size="sm"
-            type="date"
-            aria-label="End date"
-            aria-invalid={!!endError || undefined}
-            aria-describedby={endError ? `${dateErrorId}-end` : undefined}
-            value={end}
-            min={start || undefined}
-            max={today}
-            onChange={(e) => setEnd(e.target.value)}
-            style={{ width: 140 }}
-          />
-        </div>
+        </DateRangePickerContext.Provider>
       </div>
 
       {user.key !== "rc" && (
@@ -148,8 +151,7 @@ export function DashboardFilterBar({
         </Button>
       )}
       <div className="db-date-errors" role="status">
-        {startError && <span id={`${dateErrorId}-start`}>{startError}</span>}
-        {endError && <span id={`${dateErrorId}-end`}>{endError}</span>}
+        {dateError && <span id={dateErrorId}>{dateError}</span>}
       </div>
     </div>
   );

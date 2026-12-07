@@ -107,6 +107,13 @@ export function DashboardSummary({
           ready={overviewReady}
           deps={[hasLoaded]}
         />
+        <KpiCard
+          label="Onboarded"
+          value={kpis.onboarded}
+          sub="Candidates whose probation start was confirmed in the selected date range."
+          ready={ready}
+          deps={[hasLoaded]}
+        />
       </div>
 
       <div className="db-completion">

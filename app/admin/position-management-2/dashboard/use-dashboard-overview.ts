@@ -80,5 +80,5 @@ export function useDashboardOverview(
   const currentError = canFetch && error?.requestKey === requestKey ? error : null;
   const isCurrentData = canFetch && data !== null && !currentError && !needsData;
 
-  return { data, error: currentError, isCurrentData, retry: () => setReloadKey((key) => key + 1) };
+  return { data, loadedRequestKey, error: currentError, isCurrentData, retry: () => setReloadKey((key) => key + 1) };
 }

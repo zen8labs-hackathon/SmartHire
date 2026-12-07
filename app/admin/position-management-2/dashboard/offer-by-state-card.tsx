@@ -1,10 +1,15 @@
 import type { DashboardOverviewResult } from "@/lib/position/dashboard-overview";
 import { fmtPct } from "./format-dashboard-metric";
+import { OutcomeReasons } from "./outcome-reasons";
 
 export function OfferByStateCard({
   offerDetails,
+  declineReasons,
+  animationKey,
 }: {
   offerDetails: DashboardOverviewResult["pipeline"][number]["details"];
+  declineReasons: DashboardOverviewResult["offerDeclineReasons"];
+  animationKey: string | null;
 }) {
   const sent = offerDetails.find(({ label }) => label === "Sent")?.count ?? 0;
   const accepted =
@@ -13,10 +18,13 @@ export function OfferByStateCard({
     offerDetails.find(({ label }) => label === "Declined")?.count ?? 0;
   const otherSent = Math.max(0, sent - accepted - declined);
   const outcomes = [
-    { state: "accepted", label: "Accepted", count: accepted },
-    { state: "declined", label: "Declined", count: declined },
-    { state: "other", label: "Other sent offers", count: otherSent },
-  ].filter(({ state, count }) => state !== "other" || count > 0);
+    { label: "Accepted", count: accepted, color: "var(--success)" },
+    { label: "Declined", count: declined, color: "var(--danger)" },
+    { label: "Other sent offers", count: otherSent, color: "var(--neutral-400)" },
+  ];
+  const acceptedEnd = fmtPct(accepted, sent, 4);
+  const declinedEnd = fmtPct(accepted + declined, sent, 4);
+  const ringBackground = `conic-gradient(${outcomes[0].color} 0% ${acceptedEnd}, ${outcomes[1].color} ${acceptedEnd} ${declinedEnd}, ${outcomes[2].color} ${declinedEnd} 100%)`;
 
   return (
     <section className="ov-card db-offer">
@@ -29,45 +37,41 @@ export function OfferByStateCard({
         </div>
       </header>
       <div className="ov-card__b">
-        {offerDetails.length === 0 ? (
-          <span className="shx-small">No offer data for the selected filters.</span>
+        {sent === 0 ? (
+          <div className="db-offer__empty shx-small">
+            No offers sent for the selected filters.
+          </div>
         ) : (
-          <>
-            <div className="db-offer__summary">
-              <span className="shx-small">Offer acceptance rate</span>
-              <strong className="db-offer__rate">
-                {sent > 0 ? fmtPct(accepted, sent, 1) : "—"}
-              </strong>
-              <span className="shx-small">
-                {accepted.toLocaleString("en-US")} accepted /{" "}
-                {sent.toLocaleString("en-US")} sent
-              </span>
-            </div>
-            <div className="db-offer__bar" aria-hidden="true">
-              {outcomes
-                .filter(({ count }) => count > 0)
-                .map(({ state, count }) => (
-                  <span
-                    key={state}
-                    className="db-offer__segment"
-                    data-state={state}
-                    style={{ flexGrow: count }}
-                  />
-                ))}
+          <div className="db-offer__chart">
+            <div className="db-offer__ring">
+              <div
+                key={animationKey}
+                className="db-offer__ring-fill db-circle-reveal"
+                style={{ background: ringBackground }}
+                aria-hidden="true"
+              />
+              <div className="db-offer__summary">
+                <span className="shx-small">Acceptance rate</span>
+                <strong className="db-offer__rate">{fmtPct(accepted, sent, 1)}</strong>
+                <span className="shx-small">
+                  {accepted.toLocaleString("en-US")} of {sent.toLocaleString("en-US")} offers accepted
+                </span>
+              </div>
             </div>
             <dl className="db-offer__results" aria-label="Sent offer breakdown">
-              {outcomes.map(({ state, label, count }) => (
-                <div key={state} data-state={state}>
+              {outcomes.map(({ label, count, color }) => (
+                <div key={label}>
                   <dt>
-                    <i className="db-offer__swatch" aria-hidden="true" />
+                    <i className="db-offer__swatch" style={{ background: color }} aria-hidden="true" />
                     {label}
                   </dt>
                   <dd>{count.toLocaleString("en-US")}</dd>
                 </div>
               ))}
             </dl>
-          </>
+          </div>
         )}
+        <OutcomeReasons heading="Decline reasons" reasons={declineReasons} />
       </div>
     </section>
   );

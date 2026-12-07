@@ -12,6 +12,7 @@ import { DashboardSummary } from "./dashboard/dashboard-summary";
 import { OfferByStateCard } from "./dashboard/offer-by-state-card";
 import { PipelineCard } from "./dashboard/pipeline-card";
 import { PositionStatusCard } from "./dashboard/position-status-card";
+import { RecruitmentTimingCard } from "./dashboard/recruitment-timing-card";
 import { useAnimatedReady } from "./dashboard/use-dashboard-animation";
 import {
   getDashboardSourceOptions,
@@ -32,7 +33,7 @@ export function DashboardTab({
   const filters = useDashboardFilters();
   const { positionId, source } = filters.values;
   const { chapters, people } = useDashboardFilterOptions(user.key);
-  const { data, error, isCurrentData, retry } = useDashboardOverview(
+  const { data, loadedRequestKey, error, isCurrentData, retry } = useDashboardOverview(
     filters.values,
     filters.isDateRangeReady,
   );
@@ -79,6 +80,9 @@ export function DashboardTab({
     completion,
     pipeline,
     pipelineSummary,
+    stageConversions,
+    rejectionReasons,
+    offerDeclineReasons,
     candidatesOverTime,
     candidatesByJobType,
     totalCv,
@@ -86,6 +90,7 @@ export function DashboardTab({
     matchBands,
     scoringCounts,
     positionStatusCounts,
+    recruitmentTiming,
   } = data;
   const offerDetails =
     pipeline.find(({ stageType }) => stageType === "offer")?.details ?? [];
@@ -107,8 +112,8 @@ export function DashboardTab({
           onScopeChanged={retry}
           onEditFilters={() =>
             dashboard.current
-              ?.querySelector<HTMLInputElement>(
-                'input[aria-label="Start date"]',
+              ?.querySelector<HTMLElement>(
+                '[data-dashboard-date-range] [role="spinbutton"]',
               )
               ?.focus()
           }
@@ -151,6 +156,8 @@ export function DashboardTab({
           <PipelineCard
             pipeline={pipeline}
             pipelineSummary={pipelineSummary}
+            stageConversions={stageConversions ?? []}
+            rejectionReasons={rejectionReasons ?? []}
             positionLabel={positionLabel}
             pipelineTooltipId={pipelineTooltipId}
             ready={ready}
@@ -163,9 +170,14 @@ export function DashboardTab({
         </div>
 
         <div className="db-detail-grid">
-          <OfferByStateCard offerDetails={offerDetails} />
+          <OfferByStateCard
+            offerDetails={offerDetails}
+            declineReasons={offerDeclineReasons ?? []}
+            animationKey={loadedRequestKey}
+          />
           <PositionStatusCard
             counts={positionStatusCounts}
+            animationKey={loadedRequestKey}
             ready={ready}
             source={source}
           />
@@ -177,6 +189,9 @@ export function DashboardTab({
             ready={ready}
           />
         </div>
+        {recruitmentTiming && (
+          <RecruitmentTimingCard timing={recruitmentTiming} hasSelectedPosition={!!positionId} />
+        )}
       </div>
     </div>
   );

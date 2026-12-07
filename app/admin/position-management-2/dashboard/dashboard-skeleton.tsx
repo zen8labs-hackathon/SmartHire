@@ -2,7 +2,7 @@ export function DashboardSkeleton() {
   return (
     <div className="db-wrap">
       <div className="db-kpis">
-        {Array.from({ length: 5 }).map((_, i) => (
+        {Array.from({ length: 6 }).map((_, i) => (
           <div key={i} className="db-kpi">
             <span className="jb-skel" style={{ width: 90, height: 14 }} />
             <span

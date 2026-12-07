@@ -3,8 +3,11 @@ import {
   DASHBOARD_PIPELINE_STAGES,
   interviewPipelineDetails,
   offerPipelineDetails,
+  probationPipelineDetails,
 } from "./pipeline-details";
 import type { DashboardOverviewResult } from "./types";
+import { emptyRejectionReasonCounts } from "./rejection-metrics";
+import { emptyRecruitmentTiming } from "./recruitment-timing";
 
 export function emptyFilteredResult(
   positionOptions: DashboardOverviewResult["positionOptions"],
@@ -14,6 +17,7 @@ export function emptyFilteredResult(
   return {
     positionOptions,
     positionStatusCounts,
+    recruitmentTiming: emptyRecruitmentTiming(),
     kpis: {
       headcount: 0,
       openPosition: 0,
@@ -29,18 +33,14 @@ export function emptyFilteredResult(
         stage.stageType === "schedule"
           ? interviewPipelineDetails()
           : stage.stageType === "probation"
-            ? [
-                {
-                  label: "In progress",
-                  count: 0,
-                  unit: "applications" as const,
-                },
-                { label: "Passed", count: 0, unit: "applications" as const },
-              ]
+            ? probationPipelineDetails()
             : stage.stageType === "offer"
               ? offerPipelineDetails()
               : [],
     })),
+    stageConversions: [],
+    rejectionReasons: emptyRejectionReasonCounts(),
+    offerDeclineReasons: emptyRejectionReasonCounts(),
     pipelineSummary: {
       inProgress: 0,
       unresolved: 0,
