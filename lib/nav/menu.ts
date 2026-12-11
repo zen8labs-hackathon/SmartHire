@@ -39,6 +39,7 @@ const ITEMS: Record<string, NavItem & { show: (v: NavViewer) => boolean }> = {
   calendar2: { id: "calendar2", label: "Calendar", href: "/admin/calendar-2", icon: "calendar", ready: true, show: () => true },
   candidates: { id: "candidates", label: "Candidates", href: "/admin/candidates", icon: "candidates", ready: true, show: (v) => v.isHr },
   candidates2: { id: "candidates2", label: "Talent Pool", href: "/admin/candidates-2", icon: "candidates", ready: true, show: (v) => v.isHr },
+  employees: { id: "employees", label: "Employees", href: "/admin/employees", icon: "users", ready: true, show: () => true },
   talent: { id: "talent", label: "Talent pool", href: "/admin/talent-pool", icon: "talent", ready: false, show: (v) => v.isHr },
   pipelines: { id: "pipelines", label: "Pipelines", href: "/admin/pipelines", icon: "pipelines", ready: true, show: (v) => v.isHr },
   pipelines2: { id: "pipelines2", label: "Pipelines 2", href: "/admin/pipelines-2", icon: "pipelines", ready: true, show: (v) => v.isHr },
@@ -50,7 +51,7 @@ const ITEMS: Record<string, NavItem & { show: (v: NavViewer) => boolean }> = {
 
 const GROUPS: { id: string; label: string; items: string[] }[] = [
   { id: "work", label: "Work", items: ["dashboard", "stats", "positions", "candidates", "talent", "pipelines", "probation"] },
-  { id: "work2", label: "Work 2", items: ["positions2", "calendar2", "pipelines2", "candidates2"] },
+  { id: "work2", label: "Work 2", items: ["positions2", "calendar2", "pipelines2", "candidates2", "employees"] },
   { id: "setup", label: "Setup", items: ["users", "chapters", "templates"] },
 ];
 

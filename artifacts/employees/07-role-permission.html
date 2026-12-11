@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vai trò × quyền — Employees | SmartHire BA</title>
+    <link rel="stylesheet" href="../calendar/tokens/fonts.css" />
+    <link rel="stylesheet" href="../calendar/tokens/colors.css" />
+    <link rel="stylesheet" href="../calendar/tokens/typography.css" />
+    <link rel="stylesheet" href="../calendar/tokens/spacing.css" />
+    <link rel="stylesheet" href="../calendar/ba-doc.css" />
+    <link rel="stylesheet" href="employees-doc.css" />
+  </head>
+  <body>
+    <doc-page margin="0.6in">
+      <nav class="ba-nav" aria-label="Tài liệu Employees">
+        <a class="home" href="index.html">← Mục lục</a>
+        <a href="01-functional-specification.html">01 Đặc tả chức năng</a>
+        <a href="02-business-rules.html">02 Business rules</a>
+        <a href="03-data-dictionary.html">03 Từ điển dữ liệu</a>
+        <a href="04-diagrams.html">04 Sơ đồ</a>
+        <a href="05-gap-log.html">05 Câu hỏi &amp; Gap</a>
+        <a href="06-traceability.html">06 Truy vết</a>
+        <a href="07-role-permission.html" class="on" aria-current="page"
+          >07 Vai trò × quyền</a
+        >
+        <a href="08-acceptance-criteria.html">08 Tiêu chí nghiệm thu</a>
+      </nav>
+      <main>
+        <h1>Vai trò × quyền — Employees</h1>
+        <p class="ba-sub">
+          Phạm vi xem, cập nhật hồ sơ cá nhân và xóa tài khoản.
+        </p>
+        <p class="ba-meta">
+          <span>Phiên bản <b>0.1</b></span
+          ><span>Ngày <b>11/12/2026</b></span
+          ><span>Trạng thái <b>Draft</b></span>
+        </p>
+
+        <h2 id="PERM-01">PERM-01 · Ma trận quyền</h2>
+        <p>
+          Quyền mở danh sách nhân viên và View Profile ở bảng dưới là phương án
+          đề xuất cho người đã đăng nhập bằng tài khoản công ty đủ điều kiện.
+          Role là vai trò phân quyền của tài khoản trong SmartHire.
+          Tài khoản mới được gán quyền truy cập khi đăng nhập thành công.
+          <a href="03-data-dictionary.html#DD-01">Từ điển dữ liệu</a>
+          <a href="05-gap-log.html#Q-01">Q-01</a>
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Thao tác</th>
+              <th>Admin</th>
+              <th>HR</th>
+              <th>Recruiter</th>
+              <th>Chapter Head</th>
+              <th>Employees</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                Mở Employees, đổi hiển thị danh sách theo Table/Card, lọc theo Chapter, Employment Type và Role
+              </td>
+              <td>Có</td>
+              <td>Có</td>
+              <td>Có</td>
+              <td>Có</td>
+              <td>Có</td>
+            </tr>
+            <tr>
+              <td>View Profile người trong danh sách nhân viên</td>
+              <td>Có</td>
+              <td>Có</td>
+              <td>Có</td>
+              <td>Có</td>
+              <td>Có</td>
+            </tr>
+            <tr>
+              <td>Edit thông tin cá nhân trong Profile Settings</td>
+              <td>Có (chỉ áp dụng cho hồ sơ của mình)</td>
+              <td>Có(chỉ áp dụng cho hồ sơ của mình)</td>
+              <td>Có (chỉ áp dụng cho hồ sơ của mình)</td>
+              <td>Có (chỉ áp dụng cho hồ sơ của mình)</td>
+              <td>Có (chỉ sửa hồ sơ của mình)</td>
+            </tr>
+            <tr>
+              <td>Edit hồ sơ người khác từ Employees</td>
+              <td>Không</td>
+              <td>Không</td>
+              <td>Không</td>
+              <td>Không</td>
+              <td>Không</td>
+            </tr>
+            <tr>
+              <td>Delete User</td>
+              <td>Có</td>
+              <td>Có</td>
+              <td>Không</td>
+              <td>Không</td>
+              <td>Không</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Chapter Head dùng vai trò <code>head</code> đã được gán cho tài khoản
+          trong Chapter của nhân viên. Quyền Delete User xét theo Role
+          trong SmartHire. Người có cả quyền HR/Admin và vai trò Chapter Head
+          được xét quyền xóa theo HR/Admin. 
+        </p>
+
+        <h2 id="PERM-02">PERM-02 · Quyền theo trường hồ sơ</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Dữ liệu</th>
+              <th>Profile Settings của mình</th>
+              <th>View Profile của người khác</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Avatar, About</td>
+              <td>View and Edit</td>
+              <td>Read-only</td>
+            </tr>
+            <tr>
+              <td>Birth Date, Phone</td>
+              <td>View and Edit</td>
+              <td>Read-only</td>
+            </tr>
+            <tr>
+              <td>Email, Role, Chapter Head</td>
+              <td>Read-only</td>
+              <td>Read-only</td>
+            </tr>
+            <tr>
+              <td>Username</td>
+              <td>View and Edit via Edit Name</td>
+              <td>Read-only</td>
+            </tr>
+            <tr>
+              <td>Mật khẩu và thông tin xác thực</td>
+              <td>Security có thao tác đổi mật khẩu như hệ thống hiện tai</td>
+              <td>Không hiển thị thông tin xác thực</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Người chưa đăng nhập được chuyển tới trang đăng nhập. Bấm ⋯ trên dòng hoặc thẻ của đồng nghiệp mở menu có View Profile. HR/Admin thấy thêm Delete User trong cùng menu.</p>
+      </main>
+    </doc-page>
+    <script src="../calendar/doc-page.js"></script>
+  </body>
+</html>

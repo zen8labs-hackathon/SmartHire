@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Truy vết — Employees | SmartHire BA</title>
+  <link rel="stylesheet" href="../calendar/tokens/fonts.css">
+  <link rel="stylesheet" href="../calendar/tokens/colors.css">
+  <link rel="stylesheet" href="../calendar/tokens/typography.css">
+  <link rel="stylesheet" href="../calendar/tokens/spacing.css">
+  <link rel="stylesheet" href="../calendar/ba-doc.css">
+  <link rel="stylesheet" href="employees-doc.css">
+</head>
+<body>
+<doc-page margin="0.6in">
+  <nav class="ba-nav" aria-label="Tài liệu Employees">
+    <a class="home" href="index.html">← Mục lục</a>
+    <a href="01-functional-specification.html">01 Đặc tả chức năng</a>
+    <a href="02-business-rules.html">02 Business rules</a>
+    <a href="03-data-dictionary.html">03 Từ điển dữ liệu</a>
+    <a href="04-diagrams.html">04 Sơ đồ</a>
+    <a href="05-gap-log.html">05 Câu hỏi &amp; Gap</a>
+    <a href="06-traceability.html" class="on" aria-current="page">06 Truy vết</a>
+    <a href="07-role-permission.html">07 Vai trò × quyền</a>
+    <a href="08-acceptance-criteria.html">08 Tiêu chí nghiệm thu</a>
+  </nav>
+  <main>
+  <h1>Truy vết — Employees</h1>
+  <p class="ba-sub">Đối chiếu yêu cầu, đặc tả, quy tắc, thao tác trên màn hình và ca nghiệm thu.</p>
+  <p class="ba-meta"><span>Phiên bản <b>0.1</b></span><span>Ngày <b>11/12/2026</b></span><span>Trạng thái <b>Draft</b></span></p>
+
+  <h2 id="matrix">Yêu cầu → đặc tả → nghiệm thu</h2>
+  <table>
+    <thead><tr><th>Yêu cầu</th><th>Hành vi và nguồn</th><th>Quy tắc</th><th>Tiêu chí nghiệm thu</th></tr></thead>
+    <tbody>
+      <tr id="TR-01"><td><a href="01-functional-specification.html#EMP-01">EMP-01</a></td><td>Thêm Employees vào điều hướng. Tài khoản mới được gán quyền truy cập và tự xuất hiện sau khi đăng nhập SmartHire thành công bằng tài khoản công ty.</td><td><a href="02-business-rules.html#BR-01-01">BR-01-01</a> đến <a href="02-business-rules.html#BR-01-03">BR-01-03</a></td><td><a href="08-acceptance-criteria.html#AC-01-01">AC-01-01</a> đến <a href="08-acceptance-criteria.html#AC-01-04">AC-01-04</a></td></tr>
+      <tr id="TR-02"><td><a href="01-functional-specification.html#EMP-02">EMP-02</a></td><td>Table theo ảnh 1, Card theo ảnh 2. Hai cách xem dùng cùng bộ lọc Chapter, Employment Type và Role. Card đặt Chapter dưới tên, tiếp theo là Email Address và Employment Type.</td><td><a href="02-business-rules.html#BR-02-01">BR-02-01</a> đến <a href="02-business-rules.html#BR-02-05">BR-02-05</a></td><td><a href="08-acceptance-criteria.html#AC-02-01">AC-02-01</a> đến <a href="08-acceptance-criteria.html#AC-02-07">AC-02-07</a></td></tr>
+      <tr id="TR-03"><td><a href="01-functional-specification.html#EMP-03">EMP-03</a></td><td>View Profile mở hộp thoại theo bố cục Profile Settings ở chế độ Read-only, hiện avatar, tên, email, Role, Chapter Head, Birth Date, About và Phone của người vừa chọn.</td><td><a href="02-business-rules.html#BR-03-01">BR-03-01</a>, <a href="02-business-rules.html#BR-03-02">BR-03-02</a></td><td><a href="08-acceptance-criteria.html#AC-03-01">AC-03-01</a> đến <a href="08-acceptance-criteria.html#AC-03-05">AC-03-05</a></td></tr>
+      <tr id="TR-04"><td><a href="01-functional-specification.html#EMP-04">EMP-04</a></td><td>Bổ sung Avatar, Birth Date, About, Phone. Tự điền email công ty khi đăng nhập. Email và Role Read-only. Đổi Assigned Chapters thành Chapter Head theo vai trò <code>head</code> hiện có.</td><td><a href="02-business-rules.html#BR-04-01">BR-04-01</a>, <a href="02-business-rules.html#BR-04-02">BR-04-02</a></td><td><a href="08-acceptance-criteria.html#AC-04-01">AC-04-01</a> đến <a href="08-acceptance-criteria.html#AC-04-05">AC-04-05</a></td></tr>
+      <tr id="TR-05"><td><a href="01-functional-specification.html#EMP-05">EMP-05</a></td><td>Delete User chỉ dành cho Admin/HR. Luồng có xác nhận và xử lý khi tài khoản đã thay đổi.</td><td><a href="02-business-rules.html#BR-05-01">BR-05-01</a> đến <a href="02-business-rules.html#BR-05-03">BR-05-03</a></td><td><a href="08-acceptance-criteria.html#AC-05-01">AC-05-01</a> đến <a href="08-acceptance-criteria.html#AC-05-05">AC-05-05</a></td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="evidence">Điểm kiểm tra trên giao diện</h2>
+  <ul><li>Đăng nhập bằng email HR đã tạo trước. Đối chiếu email và Role trong Profile Settings.</li>
+  <li>Chọn Chapter, Employment Type = Intern và Role = Employees, rồi đổi Table sang Card. So sánh tên và email trên hai danh sách.</li>
+  <li>Bấm ⋯ trên cùng nhân viên bằng tài khoản Recruiter và HR. Cả hai thấy View Profile. Chỉ HR thấy thêm Delete User trong ví dụ này.</li>
+  <li>Đổi About của mình, bấm Save. Nhờ một đồng nghiệp mở View Profile để kiểm tra nội dung vừa lưu.</li></ul>
+  </main>
+</doc-page>
+<script src="../calendar/doc-page.js"></script>
+</body>
+</html>

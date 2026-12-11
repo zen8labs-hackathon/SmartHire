@@ -11,35 +11,38 @@ describe("buildMenu", () => {
         "work:dashboard",
         "work:stats",
         "work:positions",
-        "work:positions2",
-        "work:calendar2",
         "work:candidates",
         "work:pipelines",
-        "work:pipelines2",
-        "work:migration",
+        "work2:positions2",
+        "work2:calendar2",
+        "work2:pipelines2",
+        "work2:candidates2",
+        "work2:employees",
         "setup:users",
         "setup:chapters",
         "setup:templates",
       ]
     `);
   });
-  it("chapter head sees positions only", () => {
+  it("chapter head sees Employees in Work 2", () => {
     expect(ids({ isHr: false, isChapterHead: true })).toMatchInlineSnapshot(`
       [
         "work:dashboard",
         "work:positions",
-        "work:positions2",
-        "work:calendar2",
+        "work2:positions2",
+        "work2:calendar2",
+        "work2:employees",
       ]
     `);
   });
-  it("recruiter sees positions only", () => {
+  it("recruiter sees Employees in Work 2", () => {
     expect(ids({ isHr: false, isChapterHead: false })).toMatchInlineSnapshot(`
       [
         "work:dashboard",
         "work:positions",
-        "work:positions2",
-        "work:calendar2",
+        "work2:positions2",
+        "work2:calendar2",
+        "work2:employees",
       ]
     `);
   });

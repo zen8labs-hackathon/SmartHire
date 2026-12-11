@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sơ đồ — Employees | SmartHire BA</title>
+  <link rel="stylesheet" href="../calendar/tokens/fonts.css">
+  <link rel="stylesheet" href="../calendar/tokens/colors.css">
+  <link rel="stylesheet" href="../calendar/tokens/typography.css">
+  <link rel="stylesheet" href="../calendar/tokens/spacing.css">
+  <link rel="stylesheet" href="../calendar/ba-doc.css">
+  <link rel="stylesheet" href="employees-doc.css">
+</head>
+<body>
+<doc-page margin="0.6in">
+  <nav class="ba-nav" aria-label="Tài liệu Employees">
+    <a class="home" href="index.html">← Mục lục</a>
+    <a href="01-functional-specification.html">01 Đặc tả chức năng</a>
+    <a href="02-business-rules.html">02 Business rules</a>
+    <a href="03-data-dictionary.html">03 Từ điển dữ liệu</a>
+    <a href="04-diagrams.html" class="on" aria-current="page">04 Sơ đồ</a>
+    <a href="05-gap-log.html">05 Câu hỏi &amp; Gap</a>
+    <a href="06-traceability.html">06 Truy vết</a>
+    <a href="07-role-permission.html">07 Vai trò × quyền</a>
+    <a href="08-acceptance-criteria.html">08 Tiêu chí nghiệm thu</a>
+  </nav>
+  <main>
+  <h1>Sơ đồ — Employees</h1>
+  <p class="ba-sub">Sơ đồ luồng thao tác của sáu use case, gồm luồng chính và các nhánh thay thế.</p>
+  <p class="ba-meta"><span>Phiên bản <b>0.1</b></span><span>Ngày <b>11/12/2026</b></span><span>Trạng thái <b>Draft</b></span></p>
+
+  <h2 id="D-01-1">UC-01-01 · Mở danh sách nhân viên</h2>
+  <figure class="fig">
+    <pre class="mermaid">flowchart TD
+  A(["Bấm Employees trong menu"]) --&gt; B["Trang hiển thị trạng thái đang tải"]
+  B --&gt; C{"Kết quả tải?"}
+  C --&gt;|Có nhân viên| D["Hiện Table với All chapters, All types và All roles"]
+  D --&gt; E["Bấm Card để đổi cách hiển thị"]
+  E --&gt; F(["Hiện cùng danh sách dưới dạng thẻ"])
+  C --&gt;|Danh sách trống| G(["No employees yet"])
+  C --&gt;|Tải lỗi| H["Couldn’t load employees"]
+  H --&gt;|Bấm Retry| B</pre>
+    <figcaption class="cap"><a href="01-functional-specification.html#UC-01-01">Đặc tả UC-01-01</a></figcaption>
+  </figure>
+  <h2 id="D-01">UC-01-02 · Đăng nhập lần đầu bằng email công ty</h2>
+  <figure class="fig">
+    <pre class="mermaid">flowchart TD
+  A(["Bấm đăng nhập bằng tài khoản công ty"]) --&gt; B["Chọn email công ty"]
+  B --&gt; C{"Đăng nhập thành công?"}
+  C --&gt;|Không| D(["Về trang đăng nhập. Nhân viên chưa xuất hiện trong Employees"])
+  C --&gt;|Có| E["Mở Profile Settings"]
+  E --&gt; F{"HR/Admin đã tạo tài khoản bằng đúng email?"}
+  F --&gt;|Có| G["Hiện email công ty và Role đã gán trước"]
+  F --&gt;|Không| H["Hiện email công ty và Role được gán khi đăng nhập"]
+  G --&gt; I["Mở Employees"]
+  H --&gt; I
+  I --&gt; J(["Thấy một mục mang username và email của mình"])</pre>
+    <figcaption class="cap"><a href="01-functional-specification.html#UC-01-02">Đặc tả UC-01-02</a></figcaption>
+  </figure>
+  <h2 id="D-02">UC-02-01 · Lọc danh sách và chuyển Table/Card</h2>
+  <figure class="fig">
+    <pre class="mermaid">flowchart TD
+  A(["Đang mở Employees"]) --&gt; B{"Chọn thao tác"}
+  B --&gt;|Chapter| C["Chọn một Chapter hoặc All chapters"]
+  B --&gt;|Employment Type| D["Chọn Full-time, Intern hoặc All types"]
+  B --&gt;|Role| E["Chọn Employees, Recruiter, HR, Admin hoặc All roles"]
+  C --&gt; F{"Có người khớp mọi điều kiện đang chọn?"}
+  D --&gt; F
+  E --&gt; F
+  F --&gt;|Có| G["Hiện các nhân viên khớp"]
+  F --&gt;|Không| H["No employees match your filters"]
+  G --&gt;|Đổi điều kiện| B
+  H --&gt;|Đổi điều kiện| B
+  B --&gt;|Table hoặc Card| I(["Đổi bố cục và giữ cả ba lựa chọn"])
+  B --&gt;|Reset| J(["Về All chapters, All types và All roles"])
+  H --&gt;|Bấm Reset| J</pre>
+    <figcaption class="cap"><a href="01-functional-specification.html#UC-02-01">Đặc tả UC-02-01</a></figcaption>
+  </figure>
+  <h2 id="D-03">UC-03-01 · Mở View Profile từ menu ⋯</h2>
+  <figure class="fig">
+    <pre class="mermaid">flowchart TD
+  A(["Bấm ⋯ trên dòng Table hoặc thẻ Card"]) --&gt; B{"HR hoặc Admin đang xem tài khoản khác?"}
+  B --&gt;|Có| C["Menu hiện View Profile và Delete User"]
+  B --&gt;|Không| D["Menu hiện View Profile"]
+  C --&gt; E["Bấm View Profile"]
+  D --&gt; E
+  E --&gt; F{"Mở được hồ sơ?"}
+  F --&gt;|Có| G["Mở hộp thoại Read-only theo bố cục Profile Settings"]
+  G --&gt; H["Hiện avatar, username, email, Birth Date, About, Phone, Role và Chapter Head"]
+  H --&gt; I["Birth Date, About hoặc Phone còn trống hiện Not provided"]
+  F --&gt;|Hồ sơ đã bị xóa| J["This profile is no longer available"]
+  F --&gt;|Tải lỗi| K["Hiện Retry"]
+  K --&gt;|Bấm Retry| F
+  I --&gt;|Bấm Close| L(["Trở về danh sách với bộ lọc đang dùng"])
+  J --&gt;|Bấm Close| L</pre>
+    <figcaption class="cap"><a href="01-functional-specification.html#UC-03-01">Đặc tả UC-03-01</a></figcaption>
+  </figure>
+  <h2 id="D-05">UC-04-01 · Cập nhật Profile Settings</h2>
+  <figure class="fig">
+    <pre class="mermaid">flowchart TD
+  A(["Bấm avatar của mình rồi chọn Profile Settings"]) --&gt; B{"Nội dung cần cập nhật"}
+  B --&gt;|Avatar| C["Chọn ảnh mới hoặc gỡ ảnh để dùng avatar chữ cái"]
+  B --&gt;|Thông tin cá nhân| D["Nhập hoặc xóa Birth Date, About và Phone"]
+  B --&gt;|Username| E["Chọn Edit Name và nhập username"]
+  C --&gt; F["Bấm Save"]
+  D --&gt; F
+  E --&gt; F
+  F --&gt; G{"Lưu thành công?"}
+  G --&gt;|Có| H(["Hiện giá trị đã lưu trong Profile Settings và View Profile"])
+  G --&gt;|Dữ liệu sai hoặc lưu lỗi| I["Hiện lỗi và giữ nội dung đang nhập"]
+  I --&gt;|Sửa rồi bấm Save| F</pre>
+    <figcaption class="cap"><a href="01-functional-specification.html#UC-04-01">Đặc tả UC-04-01</a></figcaption>
+  </figure>
+  <h2 id="D-04">UC-05-01 · Xác nhận hoặc hủy Delete User</h2>
+  <figure class="fig">
+    <pre class="mermaid">flowchart TD
+  A(["Bấm ⋯ trên dòng hoặc thẻ"]) --&gt; B{"HR hoặc Admin đang thao tác trên tài khoản khác được phép xóa?"}
+  B --&gt;|Không| C(["Menu hiện View Profile"])
+  B --&gt;|Có| D["Chọn Delete User trong cùng menu với View Profile"]
+  D --&gt; E["Hộp thoại hiển thị username và email của nhân viên"]
+  E --&gt; F{"Chọn nút nào?"}
+  F --&gt;|Cancel| G(["Đóng hộp thoại. Nhân viên vẫn có trong danh sách"])
+  F --&gt;|Delete User| H["Tạm khóa nút xác nhận trong lúc chờ"]
+  H --&gt; I{"Kết quả?"}
+  I --&gt;|Thành công| J(["Đóng hộp thoại, báo thành công và bỏ nhân viên khỏi Table và Card"])
+  I --&gt;|Đã bị xóa trước đó| K(["Báo tài khoản không còn trong danh sách"])</pre>
+    <figcaption class="cap"><a href="01-functional-specification.html#UC-05-01">Đặc tả UC-05-01</a></figcaption>
+  </figure>
+  </main>
+</doc-page>
+<script src="../calendar/doc-page.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+  if (window.mermaid) {
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'base',
+      securityLevel: 'strict',
+      fontFamily: 'Be Vietnam Pro, system-ui, sans-serif',
+      themeVariables: {
+        primaryColor: '#EEF7F1',
+        primaryBorderColor: '#A8CDB6',
+        primaryTextColor: '#142F21',
+        lineColor: '#597567',
+        edgeLabelBackground: '#ffffff'
+      }
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Từ điển dữ liệu — Employees | SmartHire BA</title>
+  <link rel="stylesheet" href="../calendar/tokens/fonts.css">
+  <link rel="stylesheet" href="../calendar/tokens/colors.css">
+  <link rel="stylesheet" href="../calendar/tokens/typography.css">
+  <link rel="stylesheet" href="../calendar/tokens/spacing.css">
+  <link rel="stylesheet" href="../calendar/ba-doc.css">
+  <link rel="stylesheet" href="employees-doc.css">
+</head>
+<body>
+<doc-page margin="0.6in">
+  <nav class="ba-nav" aria-label="Tài liệu Employees">
+    <a class="home" href="index.html">← Mục lục</a>
+    <a href="01-functional-specification.html">01 Đặc tả chức năng</a>
+    <a href="02-business-rules.html">02 Business rules</a>
+    <a href="03-data-dictionary.html" class="on" aria-current="page">03 Từ điển dữ liệu</a>
+    <a href="04-diagrams.html">04 Sơ đồ</a>
+    <a href="05-gap-log.html">05 Câu hỏi &amp; Gap</a>
+    <a href="06-traceability.html">06 Truy vết</a>
+    <a href="07-role-permission.html">07 Vai trò × quyền</a>
+    <a href="08-acceptance-criteria.html">08 Tiêu chí nghiệm thu</a>
+  </nav>
+  <main>
+  <h1>Từ điển dữ liệu — Employees</h1>
+  <p class="ba-sub">Dữ liệu hiện có, dữ liệu bổ sung và cách hiển thị.</p>
+  <p class="ba-meta"><span>Phiên bản <b>0.1</b></span><span>Ngày <b>11/12/2026</b></span><span>Trạng thái <b>Draft</b></span></p>
+
+  <h2 id="DD-01">DD-01 · Dữ liệu tài khoản và danh sách nhân viên</h2>
+  <table>
+    <thead><tr><th>Trường</th><th>Thông tin trên màn hình</th><th>Quy tắc hiển thị và sử dụng</th></tr></thead>
+    <tbody>
+      <tr><td class="id">Email</td><td>Tài khoản công ty</td><td>Email tự điền khi đăng nhập. Người xem đọc email ở Table, Card và hộp thoại hồ sơ.</td></tr>
+      <tr><td class="id">Display Name</td><td>Profile Settings</td><td>Tên hiển thị cạnh avatar. Người dùng đổi username của mình qua Edit Name.</td></tr>
+      <tr><td class="id">Role</td><td>Quyền trong SmartHire</td><td>Hiển thị vai trò đã gán trong SmartHire: Employees, Recruiter, HR hoặc Admin. Employees là vai trò của nhân viên công ty. Trường Read-only trong hồ sơ. Bộ lọc Role dùng đúng các giá trị hiển thị này.</td></tr>
+      <tr><td class="id">Chapter</td><td>Chapter của nhân viên</td><td>Hiển thị tên một Chapter hoặc None assigned. Chọn tên Chapter trong bộ lọc để chỉ thấy người thuộc Chapter đó.</td></tr>
+      <tr><td class="id">Chapter Head</td><td>Vai trò trong Chapter</td><td>Hiện tên Chapter người này đứng đầu. Nếu không đứng đầu Chapter nào, hiện “No chapter head assignments”.</td></tr>
+      <tr><td class="id">Employment Type</td><td>Loại hình làm việc</td><td>Hiện Full-time, Intern hoặc Not specified khi chưa phân loại.</td></tr>
+      <tr><td class="id">Added Date</td><td>Ngày tạo tài khoản</td><td>Cột trên Table hiển thị ngày tài khoản được tạo trong SmartHire theo đề xuất ở Q-05.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="DD-02">DD-02 · Dữ liệu hồ sơ mới</h2>
+  <p>Người dùng bổ sung các trường này trong Profile Settings. Đồng nghiệp xem giá trị đã lưu bằng View Profile.</p>
+  <table>
+    <thead><tr><th>Trường</th><th>Giá trị</th><th>Kiểm tra và hiển thị</th></tr></thead>
+    <tbody>
+      <tr><td class="id">Avatar</td><td>Ảnh tùy chọn</td><td>Cho phép tải lên, thay và gỡ ảnh. Đề xuất JPEG, PNG, WebP và giới hạn 5 MB. Thiếu ảnh hoặc ảnh không tải được dùng avatar chữ cái. <a href="05-gap-log.html#Q-09">Q-09</a></td></tr>
+      <tr><td class="id">Birth Date</td><td>Ngày lịch tùy chọn, không có giờ</td><td>Ngày hợp lệ trong quá khứ. Trống hiển thị “Not provided”.</td></tr>
+      <tr><td class="id">About</td><td>Văn bản thuần tùy chọn</td><td>Bỏ khoảng trắng ở hai đầu, cho phép xuống dòng, giữ tiếng Việt. Giới hạn đề xuất 500 ký tự. Chuỗi chỉ có khoảng trắng được coi là trống.</td></tr>
+      <tr><td class="id">Phone</td><td>Chuỗi tùy chọn</td><td>Cho phép số nội địa hoặc quốc tế. Giữ số 0 đầu và dấu + nếu có. Phương án đề xuất hỗ trợ khoảng trắng, dấu ngoặc và gạch nối khi nhập. Trống hiển thị “Not provided”.</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Ảnh Card minh họa mã nhân viên, chức danh và ngày gia nhập. Danh sách nhân viên bản đầu dùng username, Role và Added Date theo dữ liệu hiện có.</p>
+  </main>
+</doc-page>
+<script src="../calendar/doc-page.js"></script>
+</body>
+</html>

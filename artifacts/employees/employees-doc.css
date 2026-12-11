@@ -1,0 +1,30 @@
+:root { color-scheme: light; }
+doc-page:not(:defined) {
+  display: block;
+  max-width: 8.5in;
+  margin: 0 auto;
+  padding: 2rem clamp(1rem, 5vw, 0.6in);
+}
+:target { scroll-margin-top: 24px; }
+tr:target > td, h2:target, h3:target {
+  background: var(--highlight-soft, #FEF7EA);
+  box-shadow: inset 3px 0 0 var(--z8-gold-400, #F3B44A);
+}
+.ba-nav .home { font-weight: 600; }
+doc-page td { overflow-wrap: anywhere; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.doc-card {
+  border: 1px solid var(--border, #DDE3E0);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.doc-card { display: grid; gap: 3px; color: inherit; text-decoration: none; }
+.doc-card:hover { background: var(--surface-subtle, #F6F8F7); }
+.doc-card span { color: var(--muted, #5B6B63); }
+.doc-card:focus-visible { outline: 2px solid var(--focus-ring, #075F32); }
+.fig .cap { margin-bottom: 0; }
+.fig .mermaid { overflow-x: auto; }
+@media (max-width: 550px) {
+  .cards { grid-template-columns: 1fr; }
+  .uc dl { grid-template-columns: auto 1fr; }
+}

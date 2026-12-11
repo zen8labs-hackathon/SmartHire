@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Câu hỏi &amp; Gap — Employees | SmartHire BA</title>
+  <link rel="stylesheet" href="../calendar/tokens/fonts.css">
+  <link rel="stylesheet" href="../calendar/tokens/colors.css">
+  <link rel="stylesheet" href="../calendar/tokens/typography.css">
+  <link rel="stylesheet" href="../calendar/tokens/spacing.css">
+  <link rel="stylesheet" href="../calendar/ba-doc.css">
+  <link rel="stylesheet" href="employees-doc.css">
+</head>
+<body>
+<doc-page margin="0.6in">
+  <nav class="ba-nav" aria-label="Tài liệu Employees">
+    <a class="home" href="index.html">← Mục lục</a>
+    <a href="01-functional-specification.html">01 Đặc tả chức năng</a>
+    <a href="02-business-rules.html">02 Business rules</a>
+    <a href="03-data-dictionary.html">03 Từ điển dữ liệu</a>
+    <a href="04-diagrams.html">04 Sơ đồ</a>
+    <a href="05-gap-log.html" class="on" aria-current="page">05 Câu hỏi &amp; Gap</a>
+    <a href="06-traceability.html">06 Truy vết</a>
+    <a href="07-role-permission.html">07 Vai trò × quyền</a>
+    <a href="08-acceptance-criteria.html">08 Tiêu chí nghiệm thu</a>
+  </nav>
+  <main>
+  <h1>Câu hỏi &amp; Gap — Employees</h1>
+  <p class="ba-sub">Các lựa chọn nghiệp vụ cần duyệt trước triển khai.</p>
+  <p class="ba-meta"><span>Phiên bản <b>0.1</b></span><span>Ngày <b>11/12/2026</b></span><span>Trạng thái <b>Draft</b></span></p>
+
+  <h2 id="decisions">Các quyết định cần xác nhận</h2>
+  <p>Các đề xuất dưới đây giúp review hành vi của bản đầu. Những mục ghi “Cần chốt” vẫn mở.</p>
+  <table>
+    <thead><tr><th>ID</th><th>Hiện trạng và câu hỏi</th><th>Phương án đề xuất</th><th>Trạng thái</th></tr></thead>
+    <tbody>
+      <tr id="Q-01"><td class="id">Q-01</td><td>Ai được mở Employees và xem hồ sơ người khác? Điều hướng hiện có phân nhóm theo quyền.</td><td>Đề xuất cấp quyền View Employees cho mọi người dùng công ty đủ điều kiện. Đặt Employees cùng nhóm với Position Management 2, Calendar, Pipeline 2 và Talent Pool. </td><td>Cần chốt phạm vi xem</td></tr>
+      <tr id="Q-02"><td class="id">Q-02</td><td>Ai cập nhật Full-time hoặc Intern cho nhân viên?</td><td>Đề xuất HR/Admin cập nhật ở Users &amp; Access. Khi chưa phân loại, Table và Card hiện Not specified.</td><td>Cần chốt nơi cập nhật</td></tr>
+      <tr id="Q-03"><td class="id">Q-03</td><td>Người đã bị xóa có thể đăng nhập lại bằng tài khoản công ty và xuất hiện trong Employees không?</td><td>Chốt việc cho phép quay lại và ghi rõ kết quả trong hộp xác nhận Delete User.</td><td>Cần chốt hành vi đăng nhập lại</td></tr>
+      <tr id="Q-04"><td class="id">Q-04</td><td>Đồng nghiệp thấy gì trong View Profile?</td><td>Hồ sơ Read-only hiển thị ảnh, tên, email, Role, Chapter Head, ngày sinh, phần giới thiệu và số điện thoại của người được chọn. Trường tự khai chưa điền hiện Not provided.</td><td>Đã xác định theo yêu cầu</td></tr>
+      <tr id="Q-05"><td class="id">Q-05</td><td>Added Date trên Table sử dụng mốc ngày nào?</td><td>Đề xuất dùng ngày tạo tài khoản SmartHire cho Added Date.</td><td>Cần chốt nghĩa và nhãn</td></tr>
+      <tr id="Q-06"><td class="id">Q-06</td><td>Những email công ty nào được dùng để vào Employees?</td><td>Xác nhận tên miền với công ty. Một tài khoản HR tạo trước chỉ xuất hiện khi nhân viên đã đăng nhập thành công bằng chính email đó.</td><td>Cần xác nhận tên miền</td></tr>
+      <tr id="Q-07"><td class="id">Q-07</td><td>Mỗi nhân viên thuộc tối đa một Chapter. Khi lọc theo Chapter, có lấy cả thành viên thường? Vai trò <code>head</code> đã được dùng cho riêng mục Chapter Head.</td><td>Cột và bộ lọc Chapter dùng cả <code>member</code> và <code>head</code>. Profile Settings và View Profile hiển thị tên Chapter nhân viên đứng đầu trong mục Chapter Head.</td><td>Cần xác nhận cách hiểu cột và bộ lọc</td></tr>
+      <tr id="Q-08"><td class="id">Q-08</td><td>HR có được xóa tài khoản Admin khác?</td><td>Chặn tự xóa. Cần xác nhận quy tắc khi chọn một Admin khác, kể cả Admin cuối cùng.</td><td>Cần chốt tài khoản đích</td></tr>
+      <tr id="Q-09"><td class="id">Q-09</td><td>Chưa có quy định cho định dạng/dung lượng ảnh hoặc giới hạn About.</td><td>Đề xuất JPEG, PNG, WebP tối đa 5 MB, About tối đa 500 ký tự.</td><td>Đề xuất kiểm tra dữ liệu</td></tr>
+    </tbody>
+  </table>
+  </main>
+</doc-page>
+<script src="../calendar/doc-page.js"></script>
+</body>
+</html>

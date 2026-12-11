@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Đặc tả chức năng — Employees | SmartHire BA</title>
+    <link rel="stylesheet" href="../calendar/tokens/fonts.css" />
+    <link rel="stylesheet" href="../calendar/tokens/colors.css" />
+    <link rel="stylesheet" href="../calendar/tokens/typography.css" />
+    <link rel="stylesheet" href="../calendar/tokens/spacing.css" />
+    <link rel="stylesheet" href="../calendar/ba-doc.css" />
+    <link rel="stylesheet" href="employees-doc.css" />
+  </head>
+  <body>
+    <doc-page margin="0.6in">
+      <nav class="ba-nav" aria-label="Tài liệu Employees">
+        <a class="home" href="index.html">← Mục lục</a>
+        <a
+          href="01-functional-specification.html"
+          class="on"
+          aria-current="page"
+          >01 Đặc tả chức năng</a
+        >
+        <a href="02-business-rules.html">02 Business rules</a>
+        <a href="03-data-dictionary.html">03 Từ điển dữ liệu</a>
+        <a href="04-diagrams.html">04 Sơ đồ</a>
+        <a href="05-gap-log.html">05 Câu hỏi &amp; Gap</a>
+        <a href="06-traceability.html">06 Truy vết</a>
+        <a href="07-role-permission.html">07 Vai trò × quyền</a>
+        <a href="08-acceptance-criteria.html">08 Tiêu chí nghiệm thu</a>
+      </nav>
+      <main>
+        <h1>Đặc tả chức năng — Employees</h1>
+        <p class="ba-sub">
+          Mục đích, quyền sử dụng, phạm vi, dữ liệu, giao diện và các use case
+          của Employees.
+        </p>
+        <p class="ba-meta">
+          <span>Phiên bản <b>0.1</b></span
+          ><span>Ngày <b>11/12/2026</b></span
+          ><span>Trạng thái <b>Draft</b></span>
+        </p>
+
+        <h2 id="purpose">1 · Mục đích của module Employees</h2>
+        <p>
+          Employees giúp người dùng SmartHire tra cứu danh sách nhân viên công
+          ty đã đăng nhập thành công bằng tài khoản công ty, tìm đồng nghiệp
+          theo Chapter, loại hình làm việc hoặc Role và xem hồ sơ của người được
+          chọn. Nhân viên xuất hiện trong Employees sau lần đăng nhập SmartHire
+          thành công đầu tiên. HR và Admin có thể xóa tài khoản ngay từ danh
+          sách employees.
+        </p>
+
+        <h2 id="actors">2 · Tác nhân và quyền sử dụng</h2>
+        <p>
+          Role là vai trò phân quyền của tài khoản trong SmartHire. Phạm vi xem
+          được đề xuất cho mọi nhân viên đã đăng nhập bằng tài khoản công ty.
+          Quyền Delete User đã chốt cho HR và Admin.
+          <a href="07-role-permission.html#PERM-01">Ma trận quyền</a> ·
+          <a href="05-gap-log.html#Q-01">Phạm vi xem cần xác nhận</a>
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Tác nhân</th>
+              <th>Cách sử dụng và giới hạn quyền</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Nhân viên công ty (Role: Employees)</td>
+              <td>
+                Mở Employees, lọc, đổi Table/Card và xem profile của các thành
+                viên khác (Read-only). Mỗi người tự cập nhật profile của mình
+                qua Profile Settings.
+              </td>
+            </tr>
+            <tr>
+              <td>Recruiter</td>
+              <td>
+                Tra cứu nhân viên và xem hồ sơ theo cùng phạm vi xem. Vai trò
+                tuyển dụng không cấp quyền Edit hoặc xóa hồ sơ đồng nghiệp trong
+                Employees.
+              </td>
+            </tr>
+            <tr>
+              <td>Chapter Head</td>
+              <td>
+                Là người được gán <code>head</code> trong Chapter của mình.
+              </td>
+            </tr>
+            <tr>
+              <td>HR và Admin</td>
+              <td>
+                Có quyền View và Delete User trong danh sách Employees (các tác
+                nhân khác không có quyền xóa).
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2 id="scope">3 · Phạm vi chức năng</h2>
+        <ul>
+          <li>
+            <strong>Ghi nhận nhân viên.</strong> Employees hiển thị nhân viên đã
+            đăng nhập thành công bằng tài khoản công ty. Một người đăng nhập lại
+            dùng cùng tài khoản. HR không cần tạo hồ sơ trước.
+          </li>
+          <li>
+            <strong>Tra cứu và xem hồ sơ.</strong> Table và Card dùng chung danh
+            sách và bộ lọc. View Profile mở hồ sơ Read-only của nhân viên vừa
+            chọn.
+          </li>
+          <li>
+            <strong>Cập nhật cá nhân.</strong> Chủ tài khoản cập nhật Avatar,
+            Birth Date, About và Phone trong Profile Settings. Employees hiển
+            thị các giá trị được phép xem.
+          </li>
+          <li>
+            <strong>Xóa tài khoản.</strong> HR hoặc Admin có thể delete user
+            ngay trong danh sach.
+          </li>
+        </ul>
+
+        <h2 id="display-data">4 · Dữ liệu hiển thị</h2>
+        <h3>Danh sách nhân viên</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Cột</th>
+              <th>Nội dung</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>User Name</td>
+              <td>
+                Avatar và tên hiển thị hiện có (<code>username</code>). Dùng
+                avatar chữ cái mặc định nếu thiếu ảnh hoặc ảnh tải lỗi.
+              </td>
+            </tr>
+            <tr>
+              <td>Email Address</td>
+              <td>
+                Email công ty dùng để đăng nhập. Khi đăng nhập, SmartHire tự
+                điền email này vào Profile Settings dưới dạng Read-only.
+              </td>
+            </tr>
+            <tr>
+              <td>Role</td>
+              <td>
+                Vai trò phân quyền của tài khoản trong SmartHire (Admin, HR,
+                Recruiter hoặc Employees).
+              </td>
+            </tr>
+            <tr>
+              <td>Chapter</td>
+              <td>
+                Mỗi nhân viên thuộc tối đa một Chapter. Hiển thị tên Chapter đã
+                gán, nếu chưa gán hiển thị <em>None assigned</em>.
+              </td>
+            </tr>
+            <tr>
+              <td>Employment Type</td>
+              <td>
+                <em>Full-time</em> hoặc <em>Intern</em>. Hồ sơ chưa được phân
+                loại hiển thị <em>Not specified</em>.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2 id="actions">5 · Các thao tác trên trang Employees</h2>
+        <ul>
+          <li>
+            <strong>Lọc nhân viên.</strong> Chọn Chapter, Employment Type hoặc
+            Role. Danh sách chỉ hiện người khớp mọi điều kiện đang chọn. Bấm
+            Reset để trả cả ba bộ lọc về All chapters, All types và All roles.
+          </li>
+          <li>
+            <strong>Đổi chế độ xem.</strong> Chọn Table hoặc Card để xem cùng
+            kết quả và giữ các điều kiện đã chọn.
+          </li>
+          <li>
+            <strong>View Profile.</strong> Mở hồ sơ từ menu của dòng hoặc thẻ.
+            Bấm ⋯ để mở menu pop-up của nhân viên đó. Đóng dialog để trở về danh
+            sách đang xem.
+          </li>
+          <li>
+            <strong>Delete User.</strong> Người có quyền mở menu của nhân viên,
+            kiểm tra tên và email trong dialog rồi xác nhận xóa hoặc chọn
+            Cancel.
+          </li>
+        </ul>
+
+        <h2 id="screen">6 · Giao diện dự kiến</h2>
+        <p>
+          Employees nằm cùng nhóm điều hướng với Position Management 2,
+          Calendar, Pipeline 2 và Talent Pool. Đầu trang có tiêu đề Employees.
+          Thanh công cụ phía trên kết quả gồm bộ lọc Chapter, bộ lọc Employment
+          Type, bộ lọc Role và nút chuyển Table/Card. Đề xuất ban đầu là Table
+          với cả ba bộ lọc ở All.
+          <a href="04-diagrams.html#D-02">Sơ đồ lọc và chuyển Table/Card</a>
+        </p>
+        <h3 id="S-02-A">S-02-A · Table</h3>
+        <p>
+          Mỗi nhân viên chiếm một dòng. Từ trái sang phải là User Name kèm
+          avatar, Email Address, Role, Added Date, Chapter, Employment Type và
+          Action. Menu ở cuối dòng có View Profile và thêm Delete User khi người
+          xem có quyền. Hai cột Last Active và Access cùng thao tác Edit Details
+          trong ảnh tham chiếu được bỏ khỏi thiết kế.
+        </p>
+        <h3 id="S-02-B">S-02-B · Card</h3>
+        <p>
+          Lưới tự điều chỉnh theo bề rộng màn hình. Mỗi thẻ có avatar và tên
+          hiển thị, với tên Chapter ngay dưới tên nhân viên. Khối thông tin bên
+          dưới hiển thị email công ty rồi đến Employment Type (Full-time hoặc
+          Intern). Bấm nút View Profile để mở hộp thoại giống bố cục Profile
+          Settings của người đó, ở chế độ Read-only.
+        </p>
+
+        <h3>Dialog và trạng thái màn hình</h3>
+        <p>
+          Khi bấm nút ... ở cột action trong thẻ hiển thị nhân viên bất kì, sẽ
+          hiện ra popup gồm 2 nút là view profiles và delete user (nút delete
+          user chỉ hiện với h và admin). Khi ấn vào nút view profiles thì hiện
+          ra profile của người được chọn đó, hiện dưới dạng một analog, hiển thị
+          thông tin giống trong profile setting mà người đó tự cấu hình. Khi HR
+          hoặc Admin ấn nút delete user thì sẽ hiển thị ra một cảnh báo xác nhận
+          xóa, sau khi xác nhận thì ấn delete để xóa user ra khỏi SmartHire.
+        </p>
+
+        <h2 id="use-cases">7 · Đặc tả use case</h2>
+        <h3 id="EMP-01">
+          EMP-01 · Mở Employees và ghi nhận nhân viên khi đăng nhập
+        </h3>
+        <div class="uc">
+          <h4 id="UC-01-01">UC-01-01 · Mở danh sách nhân viên</h4>
+          <dl>
+            <dt>Tác nhân</dt>
+            <dd>Nhân viên công ty.</dd>
+            <dt>Kích hoạt</dt>
+            <dd>Bấm Employees trong menu điều hướng.</dd>
+            <dt>Tiền điều kiện</dt>
+            <dd>Người dùng đã đăng nhập SmartHire</dd>
+            <dt>Phạm vi áp dụng</dt>
+            <dd>Trang Employees và các nhân viên đủ điều kiện xuất hiện trong danh sách.</dd>
+          </dl>
+          <h5>Luồng chính</h5>
+          <ol>
+            <li>
+              Bấm Employees. Trong khi chờ, trang hiển thị trạng thái đang tải.
+            </li>
+            <li>
+              Khi trang mở, mỗi dòng Table hiển thị một nhân viên theo bố cục S-02-A. Chọn Card để chuyển sang bố cục S-02-B. Theo đề xuất, lần mở đầu dùng Table với
+              All chapters, All types và All roles.
+            </li>
+          </ol>
+          <h5>Luồng thay thế</h5>
+          <ul>
+            <li>
+              Danh sách trống → hiện “No employees yet”. Tải lỗi → hiện
+              “Couldn’t load employees” và nút Retry để tải lại.
+            </li>
+          </ul>
+          <h5>Ví dụ</h5>
+          <p>
+            An có quyền View Employees và mở trang lần đầu. An thấy danh sách ở
+            Table và có thể chọn một nhân viên để xem hồ sơ.
+          </p>
+        </div>
+        <div class="uc">
+          <h4 id="UC-01-02">
+            UC-01-02 · Đăng nhập SmartHire lần đầu bằng email công ty
+          </h4>
+          <dl>
+            <dt>Tác nhân</dt>
+            <dd>Nhân viên công ty.</dd>
+            <dt>Kích hoạt</dt>
+            <dd>
+              Tại trang đăng nhập, bấm nút đăng nhập bằng tài khoản công ty.
+            </dd>
+            <dt>Tiền điều kiện</dt>
+            <dd>Nhân viên có thể đăng nhập bằng email công ty của mình.</dd>
+            <dt>Phạm vi áp dụng</dt>
+            <dd>
+              Nhân viên mới và nhân viên đã được HR/Admin chuẩn bị tài khoản
+              trước ngày họ đăng nhập.
+            </dd>
+          </dl>
+          <h5>Luồng chính</h5>
+          <ol>
+            <li>
+              Chọn tài khoản mang email công ty của mình và hoàn tất đăng nhập.
+            </li>
+            <li>
+              Mở Profile Settings. Email hiển thị sẵn email vừa dùng và Role
+              hiển thị quyền đã gán.
+            </li>
+            <li>
+              Mở Employees. Nhân viên thấy một dòng mang username và email của
+              mình. Khi đăng nhập lại, họ vẫn thấy một dòng đó.
+            </li>
+          </ol>
+          <h5>Luồng thay thế</h5>
+          <ul>
+            <li>
+              Nếu đăng nhập thất bại, người dùng trở về trang đăng nhập. Tên của
+              họ chưa xuất hiện trong Employees.
+            </li>
+          </ul>
+          <h5>Ví dụ</h5>
+          <p>
+            HR đã thêm binh@example.com và gán Recruiter trước khi Bình sử dụng
+            SmartHire. Bình chọn binh@example.com khi đăng nhập lần đầu. Trong
+            Profile Settings, Bình thấy Email là binh@example.com và Role là
+            Recruiter. Employees hiển thị Bình một lần.
+          </p>
+        </div>
+
+        <h3 id="EMP-02">EMP-02 · Table, Card và bộ lọc</h3>
+        <div class="uc">
+          <h4 id="UC-02-01">
+            UC-02-01 · Lọc nhân viên theo Chapter, Employment Type và Role
+          </h4>
+          <dl>
+            <dt>Tác nhân</dt>
+            <dd>Người xem Employees.</dd>
+            <dt>Kích hoạt</dt>
+            <dd>Bấm chọn filter Chapter, Employment Type hoặc Role .</dd>
+            <dt>Tiền điều kiện</dt>
+            <dd>Đang mở trang Employees.</dd>
+            <dt>Phạm vi áp dụng</dt>
+            <dd>Ba bộ lọc áp dụng cho toàn bộ danh sách nhân viên đang xem.</dd>
+          </dl>
+          <h5>Luồng chính</h5>
+          <ol>
+            <li>
+              Bấm <b>Chapter</b> rồi chọn tên một Chapter. Danh sách chỉ hiện
+              nhân viên thuộc Chapter đã được chọn trong filter. Mặc định hệ
+              thống hiển thị <b>All chapters</b> để xem cả nhân viên thuộc mọi
+              Chapter, kể cả người chưa được gán Chapter.
+            </li>
+            <li>
+              Bấm <b>Employment Type</b>. Chọn <b>Full-time</b> để xem nhân viên
+              toàn thời gian hoặc <b>Intern</b> để xem thực tập sinh. All types bao gồm người chưa được phân loại.
+            </li>
+            <li>
+              Bấm <b>Role</b> và chọn <b>Employees</b>, <b>Recruiter</b>,
+              <b>HR</b> hoặc <b>Admin</b>. Danh sách chỉ hiện nhân viên có đúng
+              giá trị đó ở trường Role. Chọn <b>All roles</b> để xem mọi Role khớp các bộ lọc còn lại. Các điều kiện kết hợp phải cùng khớp.
+            </li>
+            <li>
+              Chuyển giữa Table và Card để thay đổi cách hiển thị danh sách đồng
+              thời giữ nguyên các filter đã dùng(nếu có).
+            </li>
+          </ol>
+          <h5>Luồng thay thế</h5>
+          <ul>
+            <li>
+              Nếu không ai khớp, vùng kết quả hiện “No employees match your
+              filters”. Bấm <b>Reset</b> để trở về All chapters, All types và
+              All roles, giữ chế độ xem hiện tại.
+            </li>
+            <li>
+              Để bỏ riêng một điều kiện, chọn All chapters, All types hoặc All
+              roles trong bộ lọc tương ứng. Các bộ lọc còn lại tiếp tục có hiệu
+              lực.
+            </li>
+          </ul>
+          <h5>Ví dụ</h5>
+          <p>
+            An thuộc Backend và làm Full-time, Bình thuộc Backend và là Intern,
+            Chi thuộc Design và là Intern. An có vai trò Recruiter, Bình và Chi
+            có vai trò Employees. Chỉ chọn Role = Employees sẽ thấy Bình và Chi.
+            Chọn thêm Backend và Intern thì chỉ thấy Bình.
+          </p>
+        </div>
+
+        <h3 id="EMP-03">EMP-03 · View Profile</h3>
+        <div class="uc">
+          <h4 id="UC-03-01">
+            UC-03-01 · Mở View Profile từ menu của nhân viên
+          </h4>
+          <dl>
+            <dt>Tác nhân</dt>
+            <dd>Người xem Employees.</dd>
+            <dt>Kích hoạt</dt>
+            <dd>Bấm nút ⋯ tại dòng hoặc thẻ của người muốn xem.</dd>
+            <dt>Tiền điều kiện</dt>
+            <dd>Đã mở Employees và thấy tên nhân viên trong danh sách.</dd>
+            <dt>Phạm vi áp dụng</dt>
+            <dd>
+              Hồ sơ Read-only của nhân viên có tên trên dòng hoặc thẻ vừa chọn.
+            </dd>
+          </dl>
+          <h5>Luồng chính</h5>
+          <ol>
+            <li>
+              Ở Table, bấm <b>⋯</b> trong cột Action. Ở Card, bấm <b>⋯</b> góc
+              trên bên phải thẻ. Một menu pop-up mở cạnh nút đó. Người xem thấy
+              <b>View Profile</b>. HR/Admin thấy thêm <b>Delete User</b> trong
+              cùng menu khi xem tài khoản khác.
+            </li>
+            <li>
+              Bấm <b>View Profile</b>. Menu đóng và hộp thoại hồ sơ mở trên danh
+              sách theo bố cục Profile Settings của người được chọn, ở chế độ
+              Read-only. Phần đầu hiện ảnh đại diện mà người đó đã lưu, username
+              và email công ty.
+            </li>
+            <li>
+              Đọc <b>Birth Date</b> để xem ngày sinh đã nhập, <b>About</b> để
+              đọc nguyên văn phần giới thiệu và <b>Phone</b> để xem số điện
+              thoại đã lưu (nếu có). <b>Role</b> hiển thị quyền trong SmartHire. <b>Chapter Head</b> hiện tên Chapter mà nhân viên đứng đầu hoặc “No chapter head assignments”.
+            </li>
+            <li>
+              Bấm <b>Close</b> để trở lại đúng danh sách và bộ lọc trước khi mở.
+            </li>
+          </ol>
+          <h5>Luồng thay thế</h5>
+          <ul>
+            <li>
+              Nếu chưa tải avatar, hiển thị avatar chữ cái. Birth Date, About
+              hoặc Phone để trống thì ngay cạnh nhãn trường đó hiện “Not
+              provided”.
+            </li>
+            <li>
+              Nếu hồ sơ đã bị xóa, hiện “This profile is no longer available”.
+              Nếu tải lỗi, bấm Retry để mở lại hồ sơ đang chọn.
+            </li>
+          </ul>
+          <h5>Ví dụ</h5>
+          <p>
+            An bấm ⋯ trên thẻ của Bình rồi chọn View Profile. Bình đã lưu About
+            là “Phụ trách tuyển dụng”, Phone là “0901234567” và chưa nhập Birth
+            Date. An thấy đúng đoạn giới thiệu và số điện thoại đó, còn Birth
+            Date hiện “Not provided”.
+          </p>
+        </div>
+
+        <h3 id="EMP-04">EMP-04 · Profile Settings cá nhân</h3>
+        <div class="uc">
+          <h4 id="UC-04-01">UC-04-01 · Cập nhật Profile Settings</h4>
+          <dl>
+            <dt>Tác nhân</dt>
+            <dd>Chủ tài khoản.</dd>
+            <dt>Kích hoạt</dt>
+            <dd>Bấm ảnh đại diện của mình và mở Profile Settings.</dd>
+            <dt>Tiền điều kiện</dt>
+            <dd>Đã đăng nhập bằng tài khoản công ty.</dd>
+            <dt>Phạm vi áp dụng</dt>
+            <dd>
+              Ảnh đại diện, Birth Date, About và Phone của chính người đang đăng
+              nhập.
+            </dd>
+          </dl>
+          <h5>Luồng chính</h5>
+          <ol>
+            <li>
+              Bấm đổi avatar và chọn tệp ảnh. Ảnh được chọn xuất hiện tại vị trí
+              avatar. Chọn gỡ ảnh để trở về avatar chữ cái.
+            </li>
+            <li>
+              Chọn ngày sinh ở Birth Date, nhập nội dung giới thiệu vào About
+              và số liên hệ vào Phone. Email, Role và Chapter Head ở chế độ Read-only.
+              Muốn đổi username, chọn Edit Name.
+            </li>
+            <li>
+              Bấm Save để lưu. Khi mở lại Profile Settings hoặc khi đồng nghiệp
+              chọn View Profile, hồ sơ hiển thị các giá trị vừa lưu.
+            </li>
+          </ol>
+          <h5>Luồng thay thế</h5>
+          <ul>
+            <li>
+              Xóa giá trị ở trường tùy chọn rồi bấm Save. Lần xem sau trường đó
+              hiện “Not provided”.
+            </li>
+            <li>
+              Nếu chọn ngày sinh trong tương lai hoặc ảnh sai định dạng, trường
+              tương ứng hiển thị lỗi. Chọn lại ngày hoặc ảnh rồi bấm Save. Nếu
+              lưu thất bại, hiển thị lỗi và giữ nội dung đang nhập để thử lại.
+            </li>
+          </ul>
+          <h5>Ví dụ</h5>
+          <p>
+            Chi nhập “Thiết kế sản phẩm” vào About rồi bấm Save. An mở View
+            Profile của Chi và thấy “Thiết kế sản phẩm” ở mục About.
+          </p>
+        </div>
+
+        <h3 id="EMP-05">EMP-05 · Delete User</h3>
+        <div class="uc">
+          <h4 id="UC-05-01">UC-05-01 · Xác nhận hoặc hủy Delete User</h4>
+          <dl>
+            <dt>Tác nhân</dt>
+            <dd>HR hoặc Admin.</dd>
+            <dt>Kích hoạt</dt>
+            <dd>
+              Bấm ⋯ trên dòng hoặc thẻ của nhân viên khác rồi chọn Delete User
+              trong cùng menu với View Profile.
+            </dd>
+            <dt>Tiền điều kiện</dt>
+            <dd>
+              Người thực hiện đang xem một tài khoản khác được phép xóa. Quy
+              định về tài khoản Admin đích ở
+              <a href="05-gap-log.html#Q-08">Q-08</a>.
+            </dd>
+            <dt>Phạm vi áp dụng</dt>
+            <dd>Một nhân viên cho mỗi lần xác nhận.</dd>
+          </dl>
+          <h5>Luồng chính</h5>
+          <ol>
+            <li>
+              Bấm <b>Delete User</b> trong menu. Menu đóng và hộp thoại xác nhận
+              hiển thị username và email công ty của đúng nhân viên vừa chọn.
+            </li>
+            <li>
+              Kiểm tra email và bấm <b>Delete User</b> trong hộp thoại để xác
+              nhận. Trong lúc chờ, nút xác nhận tạm khóa.
+            </li>
+            <li>
+              Khi thành công, hộp thoại đóng, thông báo xóa thành công xuất hiện
+              và nhân viên đó biến mất ở cả Table và Card.
+            </li>
+          </ol>
+          <h5>Luồng thay thế</h5>
+          <ul>
+            <li>
+              Bấm <b>Cancel</b> để đóng hộp thoại. Nhân viên vẫn xuất hiện trong
+              danh sách.
+            </li>
+            <li>
+              Người dùng ngoài HR/Admin chỉ thấy View Profile trong menu ⋯.
+              HR/Admin không thể xóa chính mình. Nếu tài khoản đã bị người khác
+              xóa, hiện thông báo tài khoản không còn trong danh sách.
+            </li>
+          </ul>
+          <h5>Ví dụ</h5>
+          <p>
+            HR bấm ⋯ trên dòng binh@example.com. Bấm View Profile sẽ mở hồ sơ
+            Bình. Bấm Delete User sẽ mở xác nhận cho Bình. Bình chỉ bị xóa khi
+            HR bấm Delete User lần nữa trong hộp thoại.
+          </p>
+        </div>
+      </main>
+    </doc-page>
+    <script src="../calendar/doc-page.js"></script>
+  </body>
+</html>
