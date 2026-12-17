@@ -7,6 +7,7 @@ import { listChapters } from "@/lib/db/chapters";
 import { listMembershipsForUser } from "@/lib/db/profile-chapters";
 import { revokeAllRefreshTokensForUser } from "@/lib/db/refresh-tokens";
 import { getPublicUserById, updateUser, usernameExists } from "@/lib/db/users";
+import { z } from "zod";
 
 const USERNAME_RE = /^[a-z0-9_]{3,30}$/;
 
@@ -16,6 +17,11 @@ export type MyProfileDetails = {
   username: string;
   role: string;
   chapterNames: string[];
+  employeeProfile: {
+    birthDate: string | null;
+    about: string | null;
+    phone: string | null;
+  };
 };
 
 /** For the "My Account" modal -- the signed-in user's own profile summary. */
@@ -24,11 +30,19 @@ export async function getMyProfileDetails(): Promise<MyProfileDetails | null> {
   if (!user || !access) return null;
 
   const db = getPool();
-  const [current, memberships, chapters] = await Promise.all([
-    getPublicUserById(db, user.id),
-    listMembershipsForUser(db, user.id),
-    listChapters(db),
-  ]);
+  const [current, memberships, chapters, employeeProfileResult] =
+    await Promise.all([
+      getPublicUserById(db, user.id),
+      listMembershipsForUser(db, user.id),
+      listChapters(db),
+      db.query<MyProfileDetails["employeeProfile"]>(
+        `SELECT to_char(birth_date, 'YYYY-MM-DD') AS "birthDate",
+            about, phone
+     FROM employee_profiles
+     WHERE user_id = $1`,
+        [user.id],
+      ),
+    ]);
 
   const chapterNameById = new Map(chapters.map((c) => [c.id, c.name]));
   const chapterNames = memberships
@@ -39,6 +53,11 @@ export async function getMyProfileDetails(): Promise<MyProfileDetails | null> {
     username: current?.username ?? "",
     role: access.role,
     chapterNames,
+    employeeProfile: employeeProfileResult.rows[0] ?? {
+      birthDate: null,
+      about: null,
+      phone: null,
+    },
   };
 }
 
@@ -91,4 +110,65 @@ export async function updateMyPassword(
   await revokeAllRefreshTokensForUser(db, user.id);
 
   return { message: "Password changed successfully!" };
+}
+
+const employeeProfileSchema = z.object({
+  birthDate: z.union([z.literal(""), z.iso.date()]),
+  about: z.string().trim().max(500),
+  phone: z
+    .string()
+    .trim()
+    .max(32)
+    .refine(
+      (value) =>
+        value === "" || (/^\+?[\d ()-]+$/.test(value) && /\d/.test(value)),
+      "Enter a valid phone number.",
+    ),
+});
+
+export async function updateMyEmployeeProfile(
+  formData: FormData,
+): Promise<
+  { error: string } | {
+    message: string;
+    employeeProfile: MyProfileDetails["employeeProfile"];
+  }
+> {
+  const { user } = await getRequestAuth();
+  if (!user) return { error: "Not authenticated." };
+
+  const parsed = employeeProfileSchema.safeParse({
+    birthDate: formData.get("birthDate"),
+    about: formData.get("about"),
+    phone: formData.get("phone"),
+  });
+
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Invalid profile." };
+  }
+
+  const { birthDate, about, phone } = parsed.data;
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Ho_Chi_Minh",
+  }).format(new Date());
+
+  if (birthDate && (birthDate.startsWith("0000") || birthDate > today)) {
+    return { error: "Enter a valid birth date that is today or earlier." };
+  }
+
+  const { rows: [employeeProfile] } = await getPool().query<
+    MyProfileDetails["employeeProfile"]
+  >(
+    `INSERT INTO employee_profiles (user_id, birth_date, about, phone)
+     VALUES ($1, $2::date, $3, $4)
+     ON CONFLICT (user_id) DO UPDATE SET
+       birth_date = EXCLUDED.birth_date,
+       about = EXCLUDED.about,
+       phone = EXCLUDED.phone,
+       updated_at = now()
+     RETURNING to_char(birth_date, 'YYYY-MM-DD') AS "birthDate", about, phone`,
+    [user.id, birthDate || null, about || null, phone || null],
+  );
+
+  return { message: "Profile updated successfully!", employeeProfile };
 }

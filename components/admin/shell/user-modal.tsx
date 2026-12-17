@@ -1,16 +1,21 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import { useOverlayTriggerState } from "react-stately";
 import { Button, Input, Modal, Label } from "@heroui/react";
 import {
   getMyProfileDetails,
+  updateMyEmployeeProfile,
   updateMyPassword,
   updateMyUsername,
+  type MyProfileDetails,
 } from "@/app/account/actions";
 import { useToast } from "@/components/admin/toast-provider";
-import { Loader2, User, KeyRound, Shield, Compass, Mail } from "lucide-react";
+import { Loader2, Shield, Compass, Mail } from "lucide-react";
 import { logError } from "@/lib/logger";
+
+const profileFieldClassName =
+  "w-full rounded-xl border border-divider bg-surface-secondary/40 px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-accent/20";
 
 export type UserModalProps = {
   open: boolean;
@@ -31,13 +36,17 @@ export function UserModal({
   });
 
   const { success: triggerSuccess, error: triggerError } = useToast();
-  
-  const [activeTab, setActiveTab] = useState<"details" | "edit" | "password">("details");
+
+  const [activeTab, setActiveTab] = useState<
+    "details" | "edit" | "employee" | "password"
+  >("details");
   const [username, setUsername] = useState("");
   const [loadingProfile, setLoadingProfile] = useState(false);
   const [updating, setUpdating] = useState(false);
   const [chapters, setChapters] = useState<string[]>([]);
-  
+  const [employeeProfile, setEmployeeProfile] = useState<
+    MyProfileDetails["employeeProfile"] | null
+  >(null);
   // Password fields
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -45,31 +54,40 @@ export function UserModal({
   // Fetch current profile details on open
   useEffect(() => {
     if (!open) return;
-    
+    let cancelled = false;
+
     async function loadProfile() {
       setLoadingProfile(true);
+      setEmployeeProfile(null);
       try {
         const details = await getMyProfileDetails();
-        if (!details) return;
+        if (cancelled || !details) return;
         setUsername(details.username);
         setChapters(details.chapterNames);
-      } catch (err: any) {
-        logError("Error loading user profile details", err instanceof Error ? err : undefined);
+        setEmployeeProfile(details.employeeProfile);
+      } catch (err) {
+        logError(
+          "Error loading user profile details",
+          err instanceof Error ? err : undefined,
+        );
       } finally {
-        setLoadingProfile(false);
+        if (!cancelled) setLoadingProfile(false);
       }
     }
 
-    loadProfile();
+    void loadProfile();
+    return () => {
+      cancelled = true;
+    };
   }, [open]);
 
-  const handleUpdateProfile = async (e: React.FormEvent) => {
+  const handleUpdateProfile = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!username.trim()) {
       triggerError("Name cannot be empty");
       return;
     }
-    
+
     setUpdating(true);
     try {
       const result = await updateMyUsername(username.trim());
@@ -79,14 +97,37 @@ export function UserModal({
       }
       triggerSuccess(result?.message || "Profile updated successfully!");
       setActiveTab("details");
-    } catch (err: any) {
-      triggerError(err.message || "Failed to update profile");
+    } catch (err) {
+      triggerError(err instanceof Error ? err.message : "Failed to update profile");
     } finally {
       setUpdating(false);
     }
   };
 
-  const handleUpdatePassword = async (e: React.FormEvent) => {
+  const handleUpdateEmployeeProfile = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!employeeProfile || loadingProfile || updating) return;
+
+    const formData = new FormData(e.currentTarget);
+    setUpdating(true);
+    try {
+      const result = await updateMyEmployeeProfile(formData);
+      if ("error" in result) {
+        triggerError(result.error);
+        return;
+      }
+      setEmployeeProfile(result.employeeProfile);
+      triggerSuccess(result.message);
+      setActiveTab("details");
+    } catch (err) {
+      logError("Error saving employee profile", err instanceof Error ? err : undefined);
+      triggerError("Failed to update profile. Please try again.");
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const handleUpdatePassword = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (password.length < 8) {
       triggerError("Password must be at least 8 characters");
@@ -108,8 +149,8 @@ export function UserModal({
       setPassword("");
       setConfirmPassword("");
       setActiveTab("details");
-    } catch (err: any) {
-      triggerError(err.message || "Failed to update password");
+    } catch (err) {
+      triggerError(err instanceof Error ? err.message : "Failed to update password");
     } finally {
       setUpdating(false);
     }
@@ -133,15 +174,19 @@ export function UserModal({
                 </div>
                 <div className="min-w-0">
                   <Modal.Heading className="text-base font-semibold text-foreground">
-                    {loadingProfile ? "Loading profile..." : username || "My Account"}
+                    {loadingProfile
+                      ? "Loading profile..."
+                      : username || "My Account"}
                   </Modal.Heading>
-                  <p className="text-xs text-muted truncate mt-0.5">{userEmail}</p>
+                  <p className="text-xs text-muted truncate mt-0.5">
+                    {userEmail}
+                  </p>
                 </div>
               </div>
             </Modal.Header>
 
             {/* Navigation Tabs */}
-            <div className="flex border-b border-divider bg-surface-secondary/20 px-3">
+            <div className="flex flex-wrap border-b border-divider bg-surface-secondary/20 px-3">
               <button
                 type="button"
                 onClick={() => setActiveTab("details")}
@@ -166,6 +211,17 @@ export function UserModal({
               </button>
               <button
                 type="button"
+                onClick={() => setActiveTab("employee")}
+                className={`px-3 py-2.5 text-xs font-semibold tracking-wide border-b-2 transition-all duration-150 ${
+                  activeTab === "employee"
+                    ? "border-accent text-accent"
+                    : "border-transparent text-muted hover:text-foreground"
+                }`}
+              >
+                Edit Profile
+              </button>
+              <button
+                type="button"
                 onClick={() => setActiveTab("password")}
                 className={`px-3 py-2.5 text-xs font-semibold tracking-wide border-b-2 transition-all duration-150 ${
                   activeTab === "password"
@@ -178,7 +234,7 @@ export function UserModal({
             </div>
 
             {/* Modal Body */}
-            <Modal.Body className="px-6 py-6 min-h-[220px]">
+            <Modal.Body className="min-h-0 overflow-y-auto px-6 py-6">
               {activeTab === "details" && (
                 <div className="space-y-4">
                   {/* Email row */}
@@ -186,8 +242,12 @@ export function UserModal({
                     <div className="flex items-center gap-3 min-w-0">
                       <Mail className="h-4 w-4 text-muted shrink-0" />
                       <div className="min-w-0">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-muted">Email address</p>
-                        <p className="text-sm font-medium text-foreground mt-0.5 truncate">{userEmail}</p>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-muted">
+                          Email address
+                        </p>
+                        <p className="text-sm font-medium text-foreground mt-0.5 truncate">
+                          {userEmail}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -197,7 +257,9 @@ export function UserModal({
                     <div className="flex items-center gap-3">
                       <Shield className="h-4 w-4 text-muted shrink-0" />
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-muted">Workspace role</p>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-muted">
+                          Role
+                        </p>
                         <span className="inline-flex mt-1 items-center rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-semibold text-accent">
                           {userRole}
                         </span>
@@ -210,21 +272,49 @@ export function UserModal({
                     <div className="flex items-center gap-3">
                       <Compass className="h-4 w-4 text-muted shrink-0" />
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-muted">Assigned Chapters</p>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-muted">
+                          Assigned Chapters
+                        </p>
                         <div className="mt-1 flex flex-wrap gap-1.5">
                           {chapters.length > 0 ? (
                             chapters.map((ch, idx) => (
-                              <span key={idx} className="inline-flex items-center rounded-lg bg-surface-tertiary border border-divider px-2 py-0.5 text-xs text-foreground">
+                              <span
+                                key={idx}
+                                className="inline-flex items-center rounded-lg bg-surface-tertiary border border-divider px-2 py-0.5 text-xs text-foreground"
+                              >
                                 {ch}
                               </span>
                             ))
                           ) : (
-                            <span className="text-xs text-muted font-medium">None assigned</span>
+                            <span className="text-xs text-muted font-medium">
+                              None assigned
+                            </span>
                           )}
                         </div>
                       </div>
                     </div>
                   </div>
+                  {employeeProfile && !loadingProfile && (
+                    <dl className="grid gap-2 sm:grid-cols-2">
+                      {[
+                        { label: "Birth Date", value: employeeProfile.birthDate },
+                        { label: "Phone", value: employeeProfile.phone },
+                        { label: "About", value: employeeProfile.about },
+                      ].map(({ label, value }) => (
+                        <div
+                          key={label}
+                          className="min-w-0 rounded-xl border border-divider/60 bg-surface-secondary/30 p-3.5 last:sm:col-span-2"
+                        >
+                          <dt className="text-[10px] font-bold uppercase tracking-wider text-muted">
+                            {label}
+                          </dt>
+                          <dd className="mt-0.5 whitespace-pre-wrap break-words text-sm text-foreground">
+                            {value || "Not provided"}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
                 </div>
               )}
 
@@ -251,6 +341,59 @@ export function UserModal({
                     Save changes
                   </Button>
                 </form>
+              )}
+
+              {activeTab === "employee" && (
+                loadingProfile ? (
+                  <p className="text-sm text-muted" role="status">Loading profile...</p>
+                ) : employeeProfile ? (
+                  <form onSubmit={handleUpdateEmployeeProfile}>
+                    <fieldset disabled={updating} className="space-y-4">
+                      <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground/80">
+                        Birth Date
+                        <input
+                          type="date"
+                          name="birthDate"
+                          defaultValue={employeeProfile.birthDate ?? ""}
+                          className={profileFieldClassName}
+                        />
+                      </label>
+                      <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground/80">
+                        Phone
+                        <input
+                          type="tel"
+                          autoComplete="tel"
+                          name="phone"
+                          maxLength={32}
+                          defaultValue={employeeProfile.phone ?? ""}
+                          className={profileFieldClassName}
+                        />
+                      </label>
+                      <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground/80">
+                        About
+                        <textarea
+                          name="about"
+                          rows={3}
+                          maxLength={500}
+                          defaultValue={employeeProfile.about ?? ""}
+                          className={profileFieldClassName}
+                        />
+                      </label>
+                      <Button
+                        type="submit"
+                        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-accent py-2.5 text-sm font-semibold text-accent-foreground shadow-md hover:bg-accent/90"
+                        isDisabled={updating}
+                      >
+                        {updating && <Loader2 className="h-4 w-4 animate-spin" />}
+                        Save changes
+                      </Button>
+                    </fieldset>
+                  </form>
+                ) : (
+                  <p className="text-sm text-muted" role="status">
+                    Unable to load your profile. Close and reopen Profile Settings to try again.
+                  </p>
+                )
               )}
 
               {activeTab === "password" && (

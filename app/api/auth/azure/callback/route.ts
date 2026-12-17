@@ -14,7 +14,7 @@ import {
   buildRefreshTokenCookie,
   issueSession,
 } from "@/lib/auth/session";
-import { getPool } from "@/lib/db/config/client";
+import { getPool, withTransaction } from "@/lib/db/config/client";
 import { isUniqueViolation } from "@/lib/db/query-helpers";
 import {
   createSsoUser,
@@ -132,11 +132,27 @@ export async function GET(request: NextRequest) {
     if (!user) {
       return loginRedirect(request, "sso-not-invited");
     }
+    const publicUser = toPublicUser(user);
+    const session = await withTransaction(async (tx) => {
+      const { rows } = await tx.query<{ id: string }>(
+        `UPDATE users
+         SET first_company_sign_in_at = COALESCE(first_company_sign_in_at, now())
+         WHERE id = $1 AND deleted_at IS NULL
+         RETURNING id`,
+        [publicUser.id],
+      );
+      if (rows.length === 0) {
+        throw new Error("Active user not found while issuing company session");
+      }
 
-    const session = await issueSession(db, toPublicUser(user), meta);
+      return issueSession(tx, publicUser, meta);
+    });
 
     const next = safeNextPath(stateCookie.next);
-    const host = request.headers.get("x-forwarded-host") || request.headers.get("host") || request.nextUrl.host;
+    const host =
+      request.headers.get("x-forwarded-host") ||
+      request.headers.get("host") ||
+      request.nextUrl.host;
     const proto = request.headers.get("x-forwarded-proto") || "https";
     const origin = `${proto}://${host}`;
     const response = NextResponse.redirect(new URL(next, origin));
