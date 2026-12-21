@@ -27,7 +27,7 @@
   <main>
   <h1>Câu hỏi &amp; Gap — Employees</h1>
   <p class="ba-sub">Các lựa chọn nghiệp vụ cần duyệt trước triển khai.</p>
-  <p class="ba-meta"><span>Phiên bản <b>0.1</b></span><span>Ngày <b>11/12/2026</b></span><span>Trạng thái <b>Draft</b></span></p>
+  <p class="ba-meta"><span>Phiên bản <b>0.2</b></span><span>Ngày <b>21/12/2026</b></span><span>Trạng thái <b>Draft</b></span></p>
 
   <h2 id="decisions">Các quyết định cần xác nhận</h2>
   <p>Các đề xuất dưới đây giúp review hành vi của bản đầu. Những mục ghi “Cần chốt” vẫn mở.</p>
@@ -35,16 +35,17 @@
     <thead><tr><th>ID</th><th>Hiện trạng và câu hỏi</th><th>Phương án đề xuất</th><th>Trạng thái</th></tr></thead>
     <tbody>
       <tr id="Q-01"><td class="id">Q-01</td><td>Ai được mở Employees và xem hồ sơ người khác? Điều hướng hiện có phân nhóm theo quyền.</td><td>Đề xuất cấp quyền View Employees cho mọi người dùng công ty đủ điều kiện. Đặt Employees cùng nhóm với Position Management 2, Calendar, Pipeline 2 và Talent Pool. </td><td>Cần chốt phạm vi xem</td></tr>
-      <tr id="Q-02"><td class="id">Q-02</td><td>Ai cập nhật Full-time hoặc Intern cho nhân viên?</td><td>Đề xuất HR/Admin cập nhật ở Users &amp; Access. Khi chưa phân loại, Table và Card hiện Not specified.</td><td>Cần chốt nơi cập nhật</td></tr>
+      <tr id="Q-02"><td class="id">Q-02</td><td>Ai cập nhật Full-time hoặc Intern cho nhân viên?</td><td>HR/Admin cập nhật ở View Profile. Khi chưa phân loại, Table và Card hiện Not specified.</td><td>Đã chốt</td></tr>
       <tr id="Q-03"><td class="id">Q-03</td><td>Người đã bị xóa có thể đăng nhập lại bằng tài khoản công ty và xuất hiện trong Employees không?</td><td>Chốt việc cho phép quay lại và ghi rõ kết quả trong hộp xác nhận Delete User.</td><td>Cần chốt hành vi đăng nhập lại</td></tr>
       <tr id="Q-04"><td class="id">Q-04</td><td>Đồng nghiệp thấy gì trong View Profile?</td><td>Hồ sơ Read-only hiển thị ảnh, tên, email, Role, Chapter Head, ngày sinh, phần giới thiệu và số điện thoại của người được chọn. Trường tự khai chưa điền hiện Not provided.</td><td>Đã xác định theo yêu cầu</td></tr>
       <tr id="Q-05"><td class="id">Q-05</td><td>Added Date trên Table sử dụng mốc ngày nào?</td><td>Đề xuất dùng ngày tạo tài khoản SmartHire cho Added Date.</td><td>Cần chốt nghĩa và nhãn</td></tr>
       <tr id="Q-06"><td class="id">Q-06</td><td>Những email công ty nào được dùng để vào Employees?</td><td>Xác nhận tên miền với công ty. Một tài khoản HR tạo trước chỉ xuất hiện khi nhân viên đã đăng nhập thành công bằng chính email đó.</td><td>Cần xác nhận tên miền</td></tr>
       <tr id="Q-07"><td class="id">Q-07</td><td>Mỗi nhân viên thuộc tối đa một Chapter. Khi lọc theo Chapter, có lấy cả thành viên thường? Vai trò <code>head</code> đã được dùng cho riêng mục Chapter Head.</td><td>Cột và bộ lọc Chapter dùng cả <code>member</code> và <code>head</code>. Profile Settings và View Profile hiển thị tên Chapter nhân viên đứng đầu trong mục Chapter Head.</td><td>Cần xác nhận cách hiểu cột và bộ lọc</td></tr>
       <tr id="Q-08"><td class="id">Q-08</td><td>HR có được xóa tài khoản Admin khác?</td><td>Chặn tự xóa. Cần xác nhận quy tắc khi chọn một Admin khác, kể cả Admin cuối cùng.</td><td>Cần chốt tài khoản đích</td></tr>
-      <tr id="Q-09"><td class="id">Q-09</td><td>Chưa có quy định cho định dạng/dung lượng ảnh hoặc giới hạn About.</td><td>Đề xuất JPEG, PNG, WebP tối đa 5 MB, About tối đa 500 ký tự.</td><td>Đề xuất kiểm tra dữ liệu</td></tr>
+      <tr id="Q-09"><td class="id">Q-09</td><td>Giới hạn ảnh và About</td><td>Avatar JPEG, PNG hoặc WebP tối đa 750 KB. About tối đa 500 ký tự.</td><td>Profile Settings</td></tr>
     </tbody>
   </table>
+  <h2 id="Q-10">Q-10 · Employee Details</h2><p>Read-only cho tất cả. Dùng dữ liệu và avatar của Profile Settings. Chỉ chủ hồ sơ tự cập nhật tại đó. Trên máy phát triển, Employee Details mặc định mở dữ liệu PowerPoint cho người đã đăng nhập khi chưa chọn bộ lọc.</p>
   </main>
 </doc-page>
 <script src="../calendar/doc-page.js"></script>

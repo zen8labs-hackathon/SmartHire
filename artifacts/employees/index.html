@@ -16,29 +16,32 @@
   <main>
   <h1>Employees · Bộ tài liệu BA</h1>
   <p class="ba-sub">Bộ tài liệu phân tích nghiệp vụ cho module Employees của SmartHire.</p>
-  <p class="ba-meta"><span>Phiên bản <b>0.1</b></span><span>Ngày <b>11/12/2026</b></span><span>Trạng thái <b>Draft</b></span></p>
+  <p class="ba-meta"><span>Phiên bản <b>0.2</b></span><span>Ngày <b>21/12/2026</b></span><span>Trạng thái <b>Draft</b></span></p>
 
   <h2 id="summary">Tổng quan</h2>
-  <p>Employees là danh sách nhân viên công ty đã đăng nhập thành công vào SmartHire bằng tài khoản công ty. Người dùng có thể đổi giữa Table và Card, lọc theo Chapter, loại hình làm việc (Full-time hoặc Intern) và Role, rồi mở View Profile. Admin và HR có thêm quyền Delete User.</p>
+  <p>Employees là danh sách nhân viên công ty đã đăng nhập thành công vào SmartHire bằng tài khoản công ty. Người dùng có thể đổi giữa Table và Card, lọc theo Chapter, loại hình làm việc (Full-time hoặc Intern) và Role, rồi mở View Profile hoặc xem trình chiếu Employee Details. Admin và HR có thêm quyền Delete User.</p>
   <p>Profile Settings bổ sung Avatar, Birth Date, About và Phone. Khi người dùng đăng nhập bằng tài khoản công ty, SmartHire tự điền Email trong Profile Settings. Email và Role đều Read-only. Role là vai trò phân quyền của tài khoản trong SmartHire (Admin, HR, Recruiter hoặc Employees). Tài khoản mới được gán quyền truy cập khi đăng nhập thành công. Chapter Head hiển thị tên Chapter khi người dùng đã được gán vai trò <code>head</code>.</p>
   <h2 id="documents">Tài liệu</h2>
   <div class="cards">
-    <a class="doc-card" href="01-functional-specification.html"><b>01 · Đặc tả chức năng</b><span>Điều hướng, nguồn dữ liệu nhân viên, Table/Card, bộ lọc, dialog và Profile Settings.</span></a>
+    <a class="doc-card" href="01-functional-specification.html"><b>01 · Đặc tả chức năng</b><span>Điều hướng, nguồn dữ liệu nhân viên, Table/Card, bộ lọc, dialog, Profile Settings và Employee Details.</span></a>
     <a class="doc-card" href="02-business-rules.html"><b>02 · Business rules</b><span>Điều kiện xuất hiện, dữ liệu thiếu, quyền View và quy tắc xóa.</span></a>
     <a class="doc-card" href="03-data-dictionary.html"><b>03 · Từ điển dữ liệu</b><span>Ý nghĩa từng trường, nơi hiển thị và thông báo khi để trống.</span></a>
-    <a class="doc-card" href="04-diagrams.html"><b>04 · Sơ đồ</b><span>Sơ đồ luồng thao tác và các nhánh thay thế của sáu use case.</span></a>
+    <a class="doc-card" href="04-diagrams.html"><b>04 · Sơ đồ</b><span>Sơ đồ luồng thao tác và các nhánh thay thế của chín use case.</span></a>
     <a class="doc-card" href="05-gap-log.html"><b>05 · Câu hỏi &amp; Gap</b><span>Các quyết định về phạm vi xem, loại hình làm việc và xóa tài khoản.</span></a>
     <a class="doc-card" href="06-traceability.html"><b>06 · Truy vết</b><span>Liên kết yêu cầu, hiện trạng, quy tắc và nghiệm thu.</span></a>
     <a class="doc-card" href="07-role-permission.html"><b>07 · Vai trò × quyền</b><span>Quyền View, quyền theo trường hồ sơ và quyền xóa.</span></a>
-    <a class="doc-card" href="08-acceptance-criteria.html"><b>08 · Tiêu chí nghiệm thu</b><span>Các ca Given / When / Then cho năm nhóm yêu cầu.</span></a>
+    <a class="doc-card" href="08-acceptance-criteria.html"><b>08 · Tiêu chí nghiệm thu</b><span>Các ca Given / When / Then cho sáu nhóm yêu cầu.</span></a>
   </div>
+  <h2><a href="01-functional-specification.html#EMP-06">EMP-06 · Employee Details</a></h2>
+  <p>Trình chiếu danh sách đang lọc, Read-only với dữ liệu và avatar từ Profile Settings. <a href="07-role-permission.html#PERM-06">Quyền theo trường</a> · <a href="08-acceptance-criteria.html#AC-06-01">Nghiệm thu</a></p>
   <h2 id="sources">Nguồn yêu cầu</h2>
   <ul>
     <li>Trao đổi về đăng nhập SmartHire bằng tài khoản công ty, danh sách nhân viên đã đăng nhập và các trường Profile Settings.</li>
+    <li>Trong môi trường phát triển, Employee Details mở trực tiếp 64 hồ sơ từ member_slide.pptx cho mọi người đã đăng nhập khi chưa chọn bộ lọc. Table, Card và Profile Settings vẫn dùng dữ liệu SmartHire.</li>
     <li>Ảnh tham chiếu ngày 11/12/2026 lúc 14:12:57 (Table) và 14:14:41 (Card). Hai ảnh xác định bố cục. Cột, bộ lọc và hành động đi theo phạm vi trong đặc tả.</li>
     <li>Các thao tác cần kiểm tra được liệt kê trong <a href="06-traceability.html#evidence">bảng đối chiếu</a>.</li>
   </ul>
-  <p class="note">Bản nháp v0.1 phục vụ review nghiệp vụ. Xem <a href="05-gap-log.html#decisions">các quyết định đang mở</a> trước khi chuyển sang triển khai.</p>
+  <p class="note">Bản nháp v0.2 phục vụ review nghiệp vụ. Xem <a href="05-gap-log.html#decisions">các quyết định đang mở</a> trước khi chuyển sang triển khai.</p>
   </main>
 </doc-page>
 <script src="../calendar/doc-page.js"></script>

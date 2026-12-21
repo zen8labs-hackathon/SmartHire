@@ -3,16 +3,21 @@
 import { useState, useEffect, type FormEvent } from "react";
 import { useOverlayTriggerState } from "react-stately";
 import { Button, Input, Modal, Label } from "@heroui/react";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   getMyProfileDetails,
+  removeMyAvatar,
+  updateMyAvatar,
   updateMyEmployeeProfile,
   updateMyPassword,
-  updateMyUsername,
+  updateMyDisplayName,
   type MyProfileDetails,
 } from "@/app/account/actions";
 import { useToast } from "@/components/admin/toast-provider";
-import { Loader2, Shield, Compass, Mail } from "lucide-react";
+import { Loader2, Shield, Compass, Mail, Upload } from "lucide-react";
 import { logError } from "@/lib/logger";
+import { MAX_AVATAR_BYTES } from "@/lib/employee-avatar";
 
 const profileFieldClassName =
   "w-full rounded-xl border border-divider bg-surface-secondary/40 px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-accent/20";
@@ -21,14 +26,12 @@ export type UserModalProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   userEmail: string;
-  userRole: string;
 };
 
 export function UserModal({
   open,
   onOpenChange,
   userEmail,
-  userRole,
 }: UserModalProps) {
   const modalState = useOverlayTriggerState({
     isOpen: open,
@@ -36,14 +39,19 @@ export function UserModal({
   });
 
   const { success: triggerSuccess, error: triggerError } = useToast();
+  const router = useRouter();
 
   const [activeTab, setActiveTab] = useState<
     "details" | "edit" | "employee" | "password"
   >("details");
-  const [username, setUsername] = useState("");
+  const [displayName, setDisplayName] = useState("");
   const [loadingProfile, setLoadingProfile] = useState(false);
   const [updating, setUpdating] = useState(false);
-  const [chapters, setChapters] = useState<string[]>([]);
+  const [profileAccess, setProfileAccess] = useState<
+    Pick<MyProfileDetails, "role" | "headedChapterNames">
+  >();
+  const [avatar, setAvatar] = useState<string>();
+  const [failedAvatar, setFailedAvatar] = useState<string>();
   const [employeeProfile, setEmployeeProfile] = useState<
     MyProfileDetails["employeeProfile"] | null
   >(null);
@@ -58,13 +66,19 @@ export function UserModal({
 
     async function loadProfile() {
       setLoadingProfile(true);
+      setProfileAccess(undefined);
       setEmployeeProfile(null);
+      setAvatar(undefined);
       try {
         const details = await getMyProfileDetails();
         if (cancelled || !details) return;
-        setUsername(details.username);
-        setChapters(details.chapterNames);
+        setDisplayName(details.displayName);
+        setProfileAccess({
+          role: details.role,
+          headedChapterNames: details.headedChapterNames,
+        });
         setEmployeeProfile(details.employeeProfile);
+        setAvatar(details.avatar);
       } catch (err) {
         logError(
           "Error loading user profile details",
@@ -83,22 +97,57 @@ export function UserModal({
 
   const handleUpdateProfile = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!username.trim()) {
-      triggerError("Name cannot be empty");
+    if (loadingProfile || updating || !profileAccess) return;
+    const name = new FormData(e.currentTarget).get("displayName");
+    if (typeof name !== "string") return;
+    setUpdating(true);
+    try {
+      const result = await updateMyDisplayName(name);
+      if ("error" in result) {
+        triggerError(result.error);
+        return;
+      }
+      setDisplayName(result.displayName);
+      router.refresh();
+      triggerSuccess("Display name updated.");
+      setActiveTab("details");
+    } catch (err) {
+      triggerError(err instanceof Error ? err.message : "Failed to update profile");
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const handleUpdateAvatar = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (loadingProfile || updating) return;
+
+    const form = e.currentTarget;
+    const removing = (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "remove";
+    const formData = new FormData(form);
+    const file = removing ? null : formData.get("avatar");
+    if (file instanceof File && file.size > MAX_AVATAR_BYTES) {
+      triggerError("Choose a photo up to 750 KB.");
       return;
     }
 
     setUpdating(true);
     try {
-      const result = await updateMyUsername(username.trim());
-      if (result?.error) {
+      const result = removing && avatar
+        ? await removeMyAvatar(avatar)
+        : await updateMyAvatar(formData);
+      if ("error" in result) {
         triggerError(result.error);
         return;
       }
-      triggerSuccess(result?.message || "Profile updated successfully!");
-      setActiveTab("details");
+
+      setAvatar(result.avatar);
+      form.reset();
+      triggerSuccess(result.message);
+      router.refresh();
     } catch (err) {
-      triggerError(err instanceof Error ? err.message : "Failed to update profile");
+      logError("Error updating avatar", err instanceof Error ? err : undefined);
+      triggerError("Could not save your avatar. Please try again.");
     } finally {
       setUpdating(false);
     }
@@ -157,9 +206,7 @@ export function UserModal({
   };
 
   // Generate initials for avatar
-  const initials = username
-    ? username.slice(0, 2).toUpperCase()
-    : userEmail.slice(0, 2).toUpperCase();
+  const initials = Array.from(displayName || userEmail).slice(0, 2).join("").toUpperCase();
 
   return (
     <Modal state={modalState}>
@@ -169,14 +216,24 @@ export function UserModal({
             {/* Modal Header */}
             <Modal.Header className="border-b border-divider bg-surface-secondary/40 px-6 py-5">
               <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-highlight text-section font-semibold text-highlight-foreground">
-                  {initials}
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-highlight text-section font-semibold text-highlight-foreground">
+                  {avatar && avatar !== failedAvatar ? (
+                    <Image
+                      src={avatar}
+                      alt=""
+                      width={48}
+                      height={48}
+                      unoptimized
+                      className="h-full w-full object-cover"
+                      onError={() => setFailedAvatar(avatar)}
+                    />
+                  ) : initials}
                 </div>
                 <div className="min-w-0">
-                  <Modal.Heading className="text-base font-semibold text-foreground">
+                  <Modal.Heading className="line-clamp-2 break-all text-base font-semibold text-foreground">
                     {loadingProfile
                       ? "Loading profile..."
-                      : username || "My Account"}
+                      : displayName || "My Account"}
                   </Modal.Heading>
                   <p className="text-xs text-muted truncate mt-0.5">
                     {userEmail}
@@ -261,7 +318,7 @@ export function UserModal({
                           Role
                         </p>
                         <span className="inline-flex mt-1 items-center rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-semibold text-accent">
-                          {userRole}
+                          {profileAccess?.role ?? (loadingProfile ? "Loading…" : "Unavailable")}
                         </span>
                       </div>
                     </div>
@@ -273,13 +330,13 @@ export function UserModal({
                       <Compass className="h-4 w-4 text-muted shrink-0" />
                       <div>
                         <p className="text-[10px] font-bold uppercase tracking-wider text-muted">
-                          Assigned Chapters
+                          Chapter Head
                         </p>
                         <div className="mt-1 flex flex-wrap gap-1.5">
-                          {chapters.length > 0 ? (
-                            chapters.map((ch, idx) => (
+                          {profileAccess?.headedChapterNames.length ? (
+                            profileAccess.headedChapterNames.map((ch) => (
                               <span
-                                key={idx}
+                                key={ch}
                                 className="inline-flex items-center rounded-lg bg-surface-tertiary border border-divider px-2 py-0.5 text-xs text-foreground"
                               >
                                 {ch}
@@ -287,7 +344,9 @@ export function UserModal({
                             ))
                           ) : (
                             <span className="text-xs text-muted font-medium">
-                              None assigned
+                              {profileAccess
+                                ? "No chapter head assignments"
+                                : loadingProfile ? "Loading…" : "Unavailable"}
                             </span>
                           )}
                         </div>
@@ -321,26 +380,32 @@ export function UserModal({
               {activeTab === "edit" && (
                 <form onSubmit={handleUpdateProfile} className="space-y-4">
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-semibold text-foreground/80 tracking-wide">
+                    <Label htmlFor="account-display-name" className="text-xs font-semibold text-foreground/80 tracking-wide">
                       Display Name
                     </Label>
                     <Input
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
+                      id="account-display-name"
+                      name="displayName"
+                      key={displayName}
+                      defaultValue={displayName}
+                      disabled={loadingProfile || updating || !profileAccess}
                       placeholder="Enter your name"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-divider bg-surface-secondary/40 text-sm text-foreground outline-none transition-all duration-200 hover:border-accent/40 focus:border-accent focus:ring-2 focus:ring-accent/20 focus:bg-background"
-                      required
                     />
                   </div>
                   <Button
                     type="submit"
                     className="w-full py-2.5 bg-accent hover:bg-accent/90 text-accent-foreground rounded-xl text-sm font-semibold shadow-md transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer"
-                    isDisabled={updating}
+                    isDisabled={loadingProfile || updating || !profileAccess}
                   >
                     {updating && <Loader2 className="h-4 w-4 animate-spin" />}
                     Save changes
                   </Button>
                 </form>
+              )}
+
+              {activeTab === "employee" && employeeProfile && !loadingProfile && (
+                <AvatarForm hasAvatar={!!avatar} updating={updating} onSubmit={handleUpdateAvatar} />
               )}
 
               {activeTab === "employee" && (
@@ -450,5 +515,52 @@ export function UserModal({
         </Modal.Container>
       </Modal.Backdrop>
     </Modal>
+  );
+}
+
+function AvatarForm({ hasAvatar, updating, onSubmit }: {
+  hasAvatar: boolean;
+  updating: boolean;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+}) {
+  const [filename, setFilename] = useState("");
+
+  return (
+    <form onSubmit={onSubmit} onReset={() => setFilename("")} className="mb-5 space-y-3 border-b border-divider pb-5">
+      <div className="space-y-2">
+        <p className="text-xs font-semibold text-foreground/80">Avatar</p>
+        <div className="flex min-w-0 items-center gap-3">
+          <label className="relative shrink-0 rounded-lg focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-2">
+            <input
+              type="file"
+              name="avatar"
+              accept="image/jpeg,image/png,image/webp"
+              required
+              disabled={updating}
+              onChange={(event) => setFilename(event.target.files?.[0]?.name ?? "")}
+              className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+            />
+            <span className="sh-btn sh-btn--secondary sh-btn--sm pointer-events-none">
+              <Upload size={14} aria-hidden />
+              Choose photo
+            </span>
+          </label>
+          <span className="min-w-0 truncate text-xs text-muted" title={filename} aria-live="polite">
+            {filename || "No file selected"}
+          </span>
+        </div>
+        <p className="text-xs text-muted">JPEG, PNG, or WebP up to 750 KB.</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="submit" size="sm" variant="primary" isDisabled={updating || !filename}>
+          Save Avatar
+        </Button>
+        {hasAvatar && (
+          <Button type="submit" size="sm" value="remove" formNoValidate variant="danger-soft" isDisabled={updating}>
+            Remove Avatar
+          </Button>
+        )}
+      </div>
+    </form>
   );
 }

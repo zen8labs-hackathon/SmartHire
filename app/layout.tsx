@@ -12,8 +12,11 @@ import { ToastProvider } from "@/components/admin/toast-provider";
 import { I18nLocaleProvider } from "@/components/i18n-locale-provider";
 import "./globals.css";
 
+const appTitle = "Smart Hire";
+
 export const metadata: Metadata = {
-  title: "Smart Hire",
+  // Omit %s so child routes keep the same browser tab title.
+  title: { default: appTitle, template: appTitle },
   description: "Smart Hire — hiring workflows with secure sign-in",
 };
 

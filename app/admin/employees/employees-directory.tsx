@@ -1,17 +1,18 @@
 "use client";
 
+import { Modal } from "@heroui/react";
 import {
   Briefcase,
-  ChevronDown,
   Ellipsis,
   Eye,
-  LayoutGrid,
-  List,
   Mail,
+  Presentation,
   RotateCcw,
+  Trash2,
   Users,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import {
   Button as MenuButton,
   Menu,
@@ -19,10 +20,13 @@ import {
   MenuTrigger,
   Popover,
 } from "react-aria-components";
+import { deleteEmployee } from "@/app/admin/actions";
 import { useToast } from "@/components/admin/toast-provider";
 import { PageHeader } from "@/components/admin/shell/page-header";
 import { Button, Chip, EmptyState } from "@/components/ui";
+import { employeeSlidesUrl } from "@/lib/employee-details";
 
+import { Select, Tabs } from "../position-management-2/ext";
 import { EmployeeAvatar, EmployeeProfile } from "./employee-profile";
 import {
   EMPLOYMENT_TYPES,
@@ -38,15 +42,23 @@ type DirectoryData = {
   chapters: readonly { id: string; name: string }[];
 };
 
-type ProfileDetails = Pick<
-  Employee,
-  "birthDate" | "about" | "phone" | "chapterHead" | "avatar"
->;
-
-export function EmployeesDirectory({ data }: { data: DirectoryData }) {
+export function EmployeesDirectory({
+  data,
+  hasLocalSlides = false,
+  canManageEmployees,
+  currentUserId,
+}: {
+  data: DirectoryData;
+  hasLocalSlides?: boolean;
+  canManageEmployees: boolean;
+  currentUserId: string;
+}) {
+  const router = useRouter();
   const [filters, setFilters] = useState(NO_FILTERS);
   const [view, setView] = useState<"Table" | "Card">("Table");
   const [profileId, setProfileId] = useState<string>();
+  const [deleteTarget, setDeleteTarget] = useState<Employee | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const people = data.employees;
   const matches = people.filter(
     (person) =>
@@ -55,74 +67,61 @@ export function EmployeesDirectory({ data }: { data: DirectoryData }) {
         filters.employmentType === person.employmentType) &&
       (!filters.role || filters.role === person.role),
   );
-  const { error } = useToast();
-  const [loadedProfile, setLoadedProfile] = useState<{
-    id: string;
-    details: ProfileDetails;
-  }>();
-
-  const selectedPerson = people.find((person) => person.id === profileId);
-  const activePerson =
-    selectedPerson && loadedProfile?.id === selectedPerson.id
-      ? { ...selectedPerson, ...loadedProfile.details }
-      : undefined;
-
-  useEffect(() => {
-    if (!profileId) return;
-
-    const id = profileId;
-    const controller = new AbortController();
-
-    async function loadProfile() {
-      try {
-        const response = await fetch(`/api/admin/employees/${id}`, {
-          signal: controller.signal,
-        });
-
-        if (!response.ok) throw new Error("Profile unavailable");
-
-        const details: ProfileDetails = await response.json();
-        if (!controller.signal.aborted) {
-          setLoadedProfile({ id, details });
-        }
-      } catch {
-        if (!controller.signal.aborted) {
-          error("Couldn’t load this profile. Please try again.");
-          setProfileId(undefined);
-        }
-      }
-    }
-
-    void loadProfile();
-    return () => controller.abort();
-  }, [profileId, error]);
+  const { error, success } = useToast();
   const filterFields = [
     {
       key: "chapter",
       label: "Chapter",
       all: "All chapters",
-      options: data.chapters.map(({ id, name }) => ({ value: id, text: name })),
+      options: data.chapters.map(({ id, name }) => ({ value: id, label: name })),
     },
     {
       key: "employmentType",
       label: "Employment Type",
       all: "All types",
-      options: EMPLOYMENT_TYPES.map((value) => ({ value, text: value })),
+      options: EMPLOYMENT_TYPES.map((value) => ({ value, label: value })),
     },
     {
       key: "role",
       label: "Role",
       all: "All roles",
-      options: ROLES.map((value) => ({ value, text: value })),
+      options: ROLES.map((value) => ({ value, label: value })),
     },
   ] as const;
+  const hasFilters = Object.values(filters).some(Boolean);
   const resetFilters = () => setFilters(NO_FILTERS);
+
+  async function handleDeleteConfirm() {
+    if (!deleteTarget || deleting) return;
+
+    setDeleting(true);
+    try {
+      const result = await deleteEmployee(deleteTarget.id);
+
+      if (result.status === "deleted") {
+        setDeleteTarget(null);
+        success(result.message);
+        return;
+      }
+
+      error(result.message);
+      if (result.status === "not_found") {
+        setDeleteTarget(null);
+        router.refresh();
+      }
+    } catch {
+      error("Could not delete this user. Please try again.");
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   function actions(person: Employee) {
     const label = `Actions for ${person.username}`;
     return (
       <MenuTrigger>
         <MenuButton
+          id={`employee-actions-${person.id}`}
           className="sh-iconbtn sh-iconbtn--sm sh-iconbtn--outline"
           aria-label={label}
         >
@@ -136,14 +135,22 @@ export function EmployeesDirectory({ data }: { data: DirectoryData }) {
           <Menu aria-label={label} className="sh-menu outline-none">
             <MenuItem
               className="sh-menu__item outline-none data-[focused]:bg-surface-subtle"
-              onAction={() => {
-                setLoadedProfile(undefined);
-                setProfileId(person.id);
-              }}
+              onAction={() => setProfileId(person.id)}
               textValue="View Profile"
             >
               <Eye size={15} aria-hidden /> View Profile
             </MenuItem>
+            {canManageEmployees &&
+              person.id !== currentUserId &&
+              person.role !== "Admin" && (
+                <MenuItem
+                  className="sh-menu__item text-danger outline-none data-[focused]:bg-surface-subtle"
+                  onAction={() => setDeleteTarget(person)}
+                  textValue="Delete User"
+                >
+                  <Trash2 size={15} aria-hidden /> Delete User
+                </MenuItem>
+              )}
           </Menu>
         </Popover>
       </MenuTrigger>
@@ -158,68 +165,43 @@ export function EmployeesDirectory({ data }: { data: DirectoryData }) {
       />
 
       <section aria-label="Employee directory">
-        <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-          <div className="flex flex-wrap items-end gap-2.5">
-            {filterFields.map(({ key, label, all, options }) => (
-              <div className="sh-field min-w-[130px]" key={key}>
-                <label
-                  htmlFor={`employees-filter-${key}`}
-                  className="sh-field__label"
-                >
-                  {label}
-                </label>
-                <span className="sh-input text-body">
-                  <select
-                    id={`employees-filter-${key}`}
-                    value={filters[key]}
-                    onChange={(event) =>
-                      setFilters({ ...filters, [key]: event.target.value })
-                    }
-                  >
-                    <option value="">{all}</option>
-                    {options.map(({ value, text }) => (
-                      <option key={value} value={value}>
-                        {text}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown
-                    size={14}
-                    className="pointer-events-none text-muted"
-                    aria-hidden
-                  />
-                </span>
-              </div>
-            ))}
-            <Button
-              variant="ghost"
-              icon={RotateCcw}
-              onClick={resetFilters}
-              disabled={!Object.values(filters).some(Boolean)}
-            >
-              Reset
-            </Button>
-          </div>
-          <div
-            className="sh-segmented"
-            role="group"
-            aria-label="Employee display"
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          {filterFields.map(({ key, label, all, options }) => (
+            <Select
+              key={key}
+              size="sm"
+              aria-label={label}
+              value={filters[key]}
+              onChange={(event) => setFilters({ ...filters, [key]: event.target.value })}
+              options={[{ value: "", label: all }, ...options]}
+              style={{ width: key === "chapter" ? 180 : 150, maxWidth: "100%" }}
+            />
+          ))}
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={RotateCcw}
+            onClick={resetFilters}
+            disabled={!hasFilters}
           >
-            {(["Table", "Card"] as const).map((option) => {
-              const Icon = option === "Table" ? List : LayoutGrid;
-              return (
-                <button
-                  key={option}
-                  type="button"
-                  className={`sh-tab ${view === option ? "bg-surface text-foreground ring-1 ring-divider" : ""}`}
-                  aria-pressed={view === option}
-                  onClick={() => setView(option)}
-                >
-                  <Icon size={15} aria-hidden />
-                  {option}
-                </button>
-              );
-            })}
+            Reset
+          </Button>
+          <div className="ml-auto flex flex-wrap items-center gap-2" role="group" aria-label="Employee display">
+            <Tabs
+              variant="segmented"
+              value={view}
+              onChange={(next) => setView(next === "Card" ? "Card" : "Table")}
+              tabs={["Table", "Card"]}
+            />
+            <Button
+              size="sm"
+              variant="secondary"
+              icon={Presentation}
+              disabled={!matches.length && (hasFilters || !hasLocalSlides)}
+              onClick={() => window.open(employeeSlidesUrl(filters), "_blank", "noopener,noreferrer")}
+            >
+              Employee Details
+            </Button>
           </div>
         </div>
 
@@ -242,11 +224,6 @@ export function EmployeesDirectory({ data }: { data: DirectoryData }) {
               <EmptyState
                 title="No employees match your filters"
                 icon={Users}
-                action={
-                  <Button variant="secondary" onClick={resetFilters}>
-                    Reset
-                  </Button>
-                }
               />
             </div>
           ) : view === "Table" ? (
@@ -280,7 +257,7 @@ export function EmployeesDirectory({ data }: { data: DirectoryData }) {
                       <td>
                         <span className="flex items-center gap-2.5 font-medium">
                           <EmployeeAvatar person={person} size={32} />
-                          {person.username}
+                          <span className="max-w-64 truncate" title={person.username}>{person.username}</span>
                         </span>
                       </td>
                       <td>{person.email}</td>
@@ -328,7 +305,7 @@ export function EmployeesDirectory({ data }: { data: DirectoryData }) {
                   </div>
                   <div className="flex flex-col items-center py-3 text-center">
                     <EmployeeAvatar person={person} size={56} />
-                    <h2 className="mt-2 break-words text-section font-semibold text-heading">
+                    <h2 className="mt-2 line-clamp-2 max-w-full break-all text-section font-semibold text-heading">
                       {person.username}
                     </h2>
                     <p className="text-caption text-muted">
@@ -362,18 +339,59 @@ export function EmployeesDirectory({ data }: { data: DirectoryData }) {
         </div>
       </section>
 
-      {profileId && !activePerson && (
-        <p role="status" className="mt-3 text-caption text-muted">
-          Loading profile…
-        </p>
+      {profileId && (
+        <EmployeeProfile
+          key={profileId}
+          person={people.find((person) => person.id === profileId)}
+          canManageEmployees={canManageEmployees}
+          onClose={() => {
+            setProfileId(undefined);
+            requestAnimationFrame(() => document.getElementById(`employee-actions-${profileId}`)?.focus());
+          }}
+        />
       )}
 
-      {activePerson && (
-        <EmployeeProfile
-          key={activePerson.id}
-          person={activePerson}
-          onClose={() => setProfileId(undefined)}
-        />
+      {deleteTarget && (
+        <Modal.Backdrop
+          isOpen
+          isDismissable={!deleting}
+          isKeyboardDismissDisabled={deleting}
+          onOpenChange={(open) => {
+            if (!open && !deleting) setDeleteTarget(null);
+          }}
+          className="z-[140] bg-black/55 backdrop-blur-sm"
+        >
+          <Modal.Container className="z-[140] w-full max-w-sm">
+            <Modal.Dialog className="rounded-2xl border border-divider bg-surface p-0 shadow-2xl">
+              <Modal.Header className="border-b border-divider px-5 py-4">
+                <Modal.Heading className="font-semibold">Delete User</Modal.Heading>
+              </Modal.Header>
+              <Modal.Body className="space-y-2 px-5 py-4 text-body">
+                <p>
+                  Remove <strong className="break-all">{deleteTarget.username}</strong>{" "}
+                  (<strong className="break-all">{deleteTarget.email}</strong>) from SmartHire?
+                </p>
+                <p className="text-caption text-muted">
+                  This removes their account from Employees. Signing in again with
+                  their company account may create a new SmartHire account.
+                </p>
+              </Modal.Body>
+              <Modal.Footer className="border-t border-divider px-5 py-4">
+                <Button
+                  variant="secondary"
+                  autoFocus
+                  disabled={deleting}
+                  onClick={() => setDeleteTarget(null)}
+                >
+                  Cancel
+                </Button>
+                <Button variant="danger" loading={deleting} onClick={handleDeleteConfirm}>
+                  Delete User
+                </Button>
+              </Modal.Footer>
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
       )}
     </>
   );

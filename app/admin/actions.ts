@@ -267,6 +267,73 @@ export async function adminUpdateUserPassword(
   return { message: "Password updated successfully." };
 }
 
+export async function deleteEmployee(userId: string) {
+  const { user, access } = await getRequestAuth();
+
+  if (!user || !access?.isHr) {
+    return {
+      status: "error",
+      message: "You're not authorized to delete users.",
+    } as const;
+  }
+
+  if (typeof userId !== "string" || !UUID_RE.test(userId)) {
+    return { status: "error", message: "Invalid employee ID." } as const;
+  }
+
+  const id = userId.toLowerCase();
+  if (id === user.id) {
+    return {
+      status: "error",
+      message: "You cannot delete your own account.",
+    } as const;
+  }
+
+  const result = await withTransaction(async (tx) => {
+    const {
+      rows: [target],
+    } = await tx.query<{ role: ProfileRole }>(
+      `SELECT role
+       FROM users
+       WHERE id = $1
+         AND deleted_at IS NULL
+         AND first_company_sign_in_at IS NOT NULL
+       FOR UPDATE`,
+      [id],
+    );
+
+    if (!target) {
+      return {
+        status: "not_found",
+        message: "This user is no longer in the Employees list.",
+      } as const;
+    }
+
+    if (target.role === "admin") {
+      return {
+        status: "error",
+        message: "Admin accounts cannot be deleted from Employees.",
+      } as const;
+    }
+
+    await softDeleteUser(tx, id);
+    await revokeAllRefreshTokensForUser(tx, id);
+
+    return {
+      status: "deleted",
+      message: "User account deleted successfully.",
+    } as const;
+  });
+
+  if (result.status === "deleted") {
+    revalidatePath("/admin/employees");
+    revalidatePath("/admin/users");
+    revalidatePath("/admin");
+  }
+
+  return result;
+}
+
 export async function adminDeleteUser(userId: string) {
   const { user, access } = await getRequestAuth();
   if (user?.id === userId) {

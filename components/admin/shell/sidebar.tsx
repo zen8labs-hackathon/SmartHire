@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@heroui/react";
+import { AccountAvatar, useAccountName } from "./account-avatar";
 import { UserModal } from "./user-modal";
 import { signOut } from "@/app/auth/actions";
 import {
@@ -69,8 +70,8 @@ export function Sidebar({
   const roleText = isHr ? "HR" : isChapterHead ? "Chapter Head" : "Recruiter";
 
   // Initials for avatar
-  const displayName = userEmail.split("@")[0];
-  const initials = displayName.slice(0, 2).toUpperCase();
+  const displayName = useAccountName(userEmail);
+  const initials = Array.from(displayName).slice(0, 2).join("").toUpperCase();
 
   return (
     <aside
@@ -162,7 +163,7 @@ export function Sidebar({
             collapsed ? "justify-center" : "flex-1",
           )}
         >
-          <span className="sh-avatar h-8 w-8 text-caption">{initials}</span>
+          <span className="sh-avatar h-8 w-8 text-caption"><AccountAvatar initials={initials} /></span>
           {!collapsed && (
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
@@ -202,7 +203,6 @@ export function Sidebar({
         open={profileModalOpen}
         onOpenChange={setProfileModalOpen}
         userEmail={userEmail}
-        userRole={roleText}
       />
     </aside>
   );

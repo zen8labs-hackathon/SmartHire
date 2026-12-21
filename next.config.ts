@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // The local PowerPoint preview contains private employee data.
+  outputFileTracingExcludes: { "/*": ["./.employee-samples/**/*"] },
   /** Ensure PDF evaluation routes can read bundled Noto TTFs on Vercel/serverless. */
   outputFileTracingIncludes: {
     "/api/**/*": ["./assets/fonts/**/*"],

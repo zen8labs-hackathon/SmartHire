@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTransition } from "react";
+import { AccountAvatar, useAccountName } from "./account-avatar";
 import { UserModal } from "./user-modal";
 import { PushToggle } from "./push-toggle";
 import { signOut } from "@/app/auth/actions";
@@ -18,8 +19,8 @@ export function UserDropdown({ userEmail, isHr }: UserDropdownProps) {
   const [modalOpen, setModalOpen] = useState(false);
   const [isPendingSignOut, startSignOutTransition] = useTransition();
 
-  const displayName = userEmail.split("@")[0];
-  const initials = displayName.slice(0, 2).toUpperCase();
+  const displayName = useAccountName(userEmail);
+  const initials = Array.from(displayName).slice(0, 2).join("").toUpperCase();
   const roleText = isHr ? "HR" : "Recruiter";
 
   const handleSignOut = () => {
@@ -35,7 +36,7 @@ export function UserDropdown({ userEmail, isHr }: UserDropdownProps) {
         className="hd-av focus-visible:outline-2 focus-visible:outline-offset-2"
         aria-label="Account menu"
       >
-        {initials}
+        <AccountAvatar initials={initials} />
       </button>
 
       {dropdownOpen && (
@@ -87,7 +88,6 @@ export function UserDropdown({ userEmail, isHr }: UserDropdownProps) {
         open={modalOpen}
         onOpenChange={setModalOpen}
         userEmail={userEmail}
-        userRole={roleText}
       />
     </div>
   );

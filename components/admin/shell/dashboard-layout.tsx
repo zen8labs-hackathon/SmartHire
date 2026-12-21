@@ -1,11 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
+import { AccountIdentityContext } from "./account-avatar";
 import { Sidebar } from "./sidebar";
 import { Header } from "./header";
 import { PageTitleProvider } from "./page-title";
 
 export type DashboardLayoutProps = {
+  avatar?: string;
+  displayName?: string;
   userEmail: string;
   isHr: boolean;
   chapterIds: string[];
@@ -14,6 +17,8 @@ export type DashboardLayoutProps = {
 };
 
 export function DashboardLayout({
+  avatar,
+  displayName,
   userEmail,
   isHr,
   chapterIds,
@@ -23,6 +28,7 @@ export function DashboardLayout({
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   return (
+    <AccountIdentityContext.Provider value={{ avatar, displayName }}>
     <PageTitleProvider>
     <div className="flex h-screen w-screen overflow-hidden bg-background text-foreground font-sans">
       {/* Sidebar navigation */}
@@ -56,5 +62,6 @@ export function DashboardLayout({
       </div>
     </div>
     </PageTitleProvider>
+    </AccountIdentityContext.Provider>
   );
 }

@@ -26,8 +26,8 @@
   </nav>
   <main>
   <h1>Sơ đồ — Employees</h1>
-  <p class="ba-sub">Sơ đồ luồng thao tác của sáu use case, gồm luồng chính và các nhánh thay thế.</p>
-  <p class="ba-meta"><span>Phiên bản <b>0.1</b></span><span>Ngày <b>11/12/2026</b></span><span>Trạng thái <b>Draft</b></span></p>
+  <p class="ba-sub">Sơ đồ luồng thao tác của chín use case, gồm luồng chính và các nhánh thay thế.</p>
+  <p class="ba-meta"><span>Phiên bản <b>0.2</b></span><span>Ngày <b>21/12/2026</b></span><span>Trạng thái <b>Draft</b></span></p>
 
   <h2 id="D-01-1">UC-01-01 · Mở danh sách nhân viên</h2>
   <figure class="fig">
@@ -54,7 +54,7 @@
   F --&gt;|Không| H["Hiện email công ty và Role được gán khi đăng nhập"]
   G --&gt; I["Mở Employees"]
   H --&gt; I
-  I --&gt; J(["Thấy một mục mang username và email của mình"])</pre>
+  I --&gt; J(["Thấy một mục mang Display Name và email của mình"])</pre>
     <figcaption class="cap"><a href="01-functional-specification.html#UC-01-02">Đặc tả UC-01-02</a></figcaption>
   </figure>
   <h2 id="D-02">UC-02-01 · Lọc danh sách và chuyển Table/Card</h2>
@@ -86,7 +86,7 @@
   D --&gt; E
   E --&gt; F{"Mở được hồ sơ?"}
   F --&gt;|Có| G["Mở hộp thoại Read-only theo bố cục Profile Settings"]
-  G --&gt; H["Hiện avatar, username, email, Birth Date, About, Phone, Role và Chapter Head"]
+  G --&gt; H["Hiện avatar, Display Name, email, Birth Date, About, Phone, Role và Chapter Head"]
   H --&gt; I["Birth Date, About hoặc Phone còn trống hiện Not provided"]
   F --&gt;|Hồ sơ đã bị xóa| J["This profile is no longer available"]
   F --&gt;|Tải lỗi| K["Hiện Retry"]
@@ -101,7 +101,7 @@
   A(["Bấm avatar của mình rồi chọn Profile Settings"]) --&gt; B{"Nội dung cần cập nhật"}
   B --&gt;|Avatar| C["Chọn ảnh mới hoặc gỡ ảnh để dùng avatar chữ cái"]
   B --&gt;|Thông tin cá nhân| D["Nhập hoặc xóa Birth Date, About và Phone"]
-  B --&gt;|Username| E["Chọn Edit Name và nhập username"]
+  B --&gt;|Display Name| E["Chọn Edit Name, nhập hoặc xóa tên rồi bấm Save changes"]
   C --&gt; F["Bấm Save"]
   D --&gt; F
   E --&gt; F
@@ -117,7 +117,7 @@
   A(["Bấm ⋯ trên dòng hoặc thẻ"]) --&gt; B{"HR hoặc Admin đang thao tác trên tài khoản khác được phép xóa?"}
   B --&gt;|Không| C(["Menu hiện View Profile"])
   B --&gt;|Có| D["Chọn Delete User trong cùng menu với View Profile"]
-  D --&gt; E["Hộp thoại hiển thị username và email của nhân viên"]
+  D --&gt; E["Hộp thoại hiển thị Display Name và email của nhân viên"]
   E --&gt; F{"Chọn nút nào?"}
   F --&gt;|Cancel| G(["Đóng hộp thoại. Nhân viên vẫn có trong danh sách"])
   F --&gt;|Delete User| H["Tạm khóa nút xác nhận trong lúc chờ"]
@@ -126,6 +126,44 @@
   I --&gt;|Đã bị xóa trước đó| K(["Báo tài khoản không còn trong danh sách"])</pre>
     <figcaption class="cap"><a href="01-functional-specification.html#UC-05-01">Đặc tả UC-05-01</a></figcaption>
   </figure>
+  <h2 id="D-06-1">UC-06-01 · Mở Employee Details</h2>
+  <figure class="fig"><pre class="mermaid">flowchart TD
+  A{"Có kết quả sau lọc?"} --&gt;|Không| Z["Khóa nút Employee Details"]
+  A --&gt;|Có| B["Bấm Employee Details cạnh Table và Card · mở slide đầu ở tab mới"]
+  B --&gt; C{"Được View và hồ sơ còn hiệu lực?"}
+  C --&gt;|Có| D["Xem tên, ngày sinh, liên hệ, giới thiệu và ảnh"]
+  C --&gt;|Không| E["Đăng nhập hoặc báo hồ sơ không khả dụng"]
+  D --&gt; I["Lướt trên hồ sơ, dùng phím mũi tên hoặc chọn người trong danh sách"]
+  I --&gt; G{"Được chuyển và có slide đích?"}
+  G --&gt;|Có| H["Chuyển slide, cập nhật số thứ tự và đánh dấu tên"] --&gt; C
+  G --&gt;|Không| D
+  D --&gt; F(["Đóng tab, trở lại danh sách đang lọc"])</pre>
+  <figcaption class="cap"><a href="01-functional-specification.html#UC-06-01">Đặc tả UC-06-01</a></figcaption></figure>
+  <h2 id="D-06-2">UC-06-02 · Xem hồ sơ đã lưu</h2>
+  <figure class="fig"><pre class="mermaid">flowchart TD
+  A["Chính chủ mở Profile Settings"] --&gt; B["Edit Name hoặc Edit Profile"]
+  B --&gt; C{"Đã lưu thành công?"}
+  C --&gt;|Có| D["Dùng dữ liệu mới"]
+  C --&gt;|Không| E["Giữ dữ liệu cũ"]
+  D --&gt; F["Mở hoặc tải lại Employee Details"]
+  E --&gt; F
+  F --&gt; G{"Tải được avatar?"}
+  G --&gt;|Có| H["Hiện ảnh từ Profile Settings"]
+  G --&gt;|Không| I["Hiện chữ cái từ tên"]
+  H --&gt; J(["Xem hồ sơ Read-only"])
+  I --&gt; J</pre>
+  <figcaption class="cap"><a href="01-functional-specification.html#UC-06-02">Đặc tả UC-06-02</a></figcaption></figure>
+  <h2 id="D-06-3">UC-06-03 · Bản mẫu</h2>
+  <figure class="fig"><pre class="mermaid">flowchart TD
+  A["Đăng nhập và mở Employee Details"] --&gt; B{"Chạy dev, có PowerPoint đã trích xuất và chưa lọc?"}
+  B --&gt;|Không| C(["Xem kết quả SmartHire theo quyền hiện hành"])
+  B --&gt;|Có| D["Mở hồ sơ 1/64 cho mọi Role và chọn tên"]
+  D --&gt; E{"Có sở thích hoặc giới thiệu?"}
+  E --&gt;|Có| F["Đọc About"]
+  E --&gt;|Không| G["Ẩn About"]
+  F --&gt; H(["Lướt sang người khác hoặc đóng tab"])
+  G --&gt; H</pre>
+  <figcaption class="cap"><a href="01-functional-specification.html#UC-06-03">Đặc tả UC-06-03</a></figcaption></figure>
   </main>
 </doc-page>
 <script src="../calendar/doc-page.js"></script>

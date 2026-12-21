@@ -65,3 +65,6 @@ deploy/nginx/active-app-upstream.conf
 
 # floci (local AWS emulator) persistent state
 /floci-data
+
+# Local employee sample data, including private portraits
+/.employee-samples/

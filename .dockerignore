@@ -16,3 +16,4 @@ docs
 tsconfig.tsbuildinfo
 pnpm-lock.yaml
 pnpm-workspace.yaml
+.employee-samples

@@ -32,8 +32,8 @@
           Phạm vi xem, cập nhật hồ sơ cá nhân và xóa tài khoản.
         </p>
         <p class="ba-meta">
-          <span>Phiên bản <b>0.1</b></span
-          ><span>Ngày <b>11/12/2026</b></span
+          <span>Phiên bản <b>0.2</b></span
+          ><span>Ngày <b>21/12/2026</b></span
           ><span>Trạng thái <b>Draft</b></span>
         </p>
 
@@ -85,7 +85,7 @@
               <td>Có (chỉ sửa hồ sơ của mình)</td>
             </tr>
             <tr>
-              <td>Edit hồ sơ người khác từ Employees</td>
+              <td>Edit thông tin hoặc ảnh trong Employee Details</td>
               <td>Không</td>
               <td>Không</td>
               <td>Không</td>
@@ -135,7 +135,7 @@
               <td>Read-only</td>
             </tr>
             <tr>
-              <td>Username</td>
+              <td>Display Name</td>
               <td>View and Edit via Edit Name</td>
               <td>Read-only</td>
             </tr>
@@ -148,7 +148,16 @@
         </table>
         <p>
           Người chưa đăng nhập được chuyển tới trang đăng nhập. Bấm ⋯ trên dòng hoặc thẻ của đồng nghiệp mở menu có View Profile. HR/Admin thấy thêm Delete User trong cùng menu.</p>
-      </main>
+        <h2 id="PERM-06">PERM-06 · Employee Details</h2>
+        <p>Nút Employee Details cạnh Table và Card mở trình chiếu theo kết quả lọc. Chỉ chủ hồ sơ có thể sửa dữ liệu cá nhân và avatar qua Profile Settings.</p>
+        <p>Trong môi trường phát triển, mọi tài khoản đã đăng nhập có thể xem các trang PowerPoint và ảnh qua Employee Details khi chưa chọn bộ lọc. Quyền truy cập hồ sơ và ảnh chính thức giữ nguyên.</p>
+        <p>Cột chính chủ áp dụng cho mọi Role khi mở hồ sơ của mình. Các cột còn lại áp dụng khi mở hồ sơ người khác. Chapter Head có quyền tương ứng với Role hiện tại.</p>
+        <table><thead><tr><th>Thao tác</th><th>Chính chủ</th><th>HR</th><th>Admin</th><th>Đồng nghiệp khác</th></tr></thead><tbody>
+          <tr><td>View Employee Details</td><td>Có</td><td>Có</td><td>Có</td><td>Có quyền View Profile</td></tr>
+          <tr><td>Name, Date of birth, Phone, Email, About, Avatar</td><td>Read-only</td><td>Read-only</td><td>Read-only</td><td>Read-only</td></tr>
+          <tr><td>Edit hoặc quản lý ảnh trên slide</td><td>Không</td><td>Không</td><td>Không</td><td>Không</td></tr>
+        </tbody></table>
+  </main>
     </doc-page>
     <script src="../calendar/doc-page.js"></script>
   </body>

@@ -36,8 +36,8 @@
           của Employees.
         </p>
         <p class="ba-meta">
-          <span>Phiên bản <b>0.1</b></span
-          ><span>Ngày <b>11/12/2026</b></span
+          <span>Phiên bản <b>0.2</b></span
+          ><span>Ngày <b>21/12/2026</b></span
           ><span>Trạng thái <b>Draft</b></span>
         </p>
 
@@ -72,7 +72,7 @@
               <td>
                 Mở Employees, lọc, đổi Table/Card và xem profile của các thành
                 viên khác (Read-only). Mỗi người tự cập nhật profile của mình
-                qua Profile Settings.
+                trong Profile Settings.
               </td>
             </tr>
             <tr>
@@ -92,8 +92,7 @@
             <tr>
               <td>HR và Admin</td>
               <td>
-                Có quyền View và Delete User trong danh sách Employees (các tác
-                nhân khác không có quyền xóa).
+                Có thể quản lý Employment Type trong View Profile và dùng Delete User với tài khoản hợp lệ. Employee Details luôn Read-only.
               </td>
             </tr>
           </tbody>
@@ -108,8 +107,7 @@
           </li>
           <li>
             <strong>Tra cứu và xem hồ sơ.</strong> Table và Card dùng chung danh
-            sách và bộ lọc. View Profile mở hồ sơ Read-only của nhân viên vừa
-            chọn.
+            sách và bộ lọc. View Profile mở hộp thoại xem nhanh. Employee Details mở trình chiếu ở tab mới.
           </li>
           <li>
             <strong>Cập nhật cá nhân.</strong> Chủ tài khoản cập nhật Avatar,
@@ -135,7 +133,7 @@
             <tr>
               <td>User Name</td>
               <td>
-                Avatar và tên hiển thị hiện có (<code>username</code>). Dùng
+                Avatar và Display Name. Khi chưa đặt tên, dùng username hiện có. Dùng
                 avatar chữ cái mặc định nếu thiếu ảnh hoặc ảnh tải lỗi.
               </td>
             </tr>
@@ -170,6 +168,8 @@
           </tbody>
         </table>
 
+        <h3>Trang giới thiệu nhân viên</h3>
+        <p>Employee Details dùng Display Name, Date of birth, Phone, Email, About và avatar hiện hành từ Profile Settings. Xem <a href="03-data-dictionary.html#DD-06">DD-06</a>.</p>
         <h2 id="actions">5 · Các thao tác trên trang Employees</h2>
         <ul>
           <li>
@@ -187,6 +187,9 @@
             sách đang xem.
           </li>
           <li>
+            <strong>Employee Details.</strong> Nút riêng bên cạnh Table và Card mở trình chiếu danh sách đang lọc ở tab mới. Danh sách ở tab ban đầu giữ nguyên bộ lọc và chế độ xem.
+          </li>
+          <li>
             <strong>Delete User.</strong> Người có quyền mở menu của nhân viên,
             kiểm tra tên và email trong dialog rồi xác nhận xóa hoặc chọn
             Cancel.
@@ -198,8 +201,8 @@
           Employees nằm cùng nhóm điều hướng với Position Management 2,
           Calendar, Pipeline 2 và Talent Pool. Đầu trang có tiêu đề Employees.
           Thanh công cụ phía trên kết quả gồm bộ lọc Chapter, bộ lọc Employment
-          Type, bộ lọc Role và nút chuyển Table/Card. Đề xuất ban đầu là Table
-          với cả ba bộ lọc ở All.
+          Type và bộ lọc Role. Bên phải là cụm Table/Card, kế tiếp là nút Employee Details.
+          Khi vào trang, Table được chọn và cả ba bộ lọc ở All.
           <a href="04-diagrams.html#D-02">Sơ đồ lọc và chuyển Table/Card</a>
         </p>
         <h3 id="S-02-A">S-02-A · Table</h3>
@@ -215,20 +218,14 @@
           Lưới tự điều chỉnh theo bề rộng màn hình. Mỗi thẻ có avatar và tên
           hiển thị, với tên Chapter ngay dưới tên nhân viên. Khối thông tin bên
           dưới hiển thị email công ty rồi đến Employment Type (Full-time hoặc
-          Intern). Bấm nút View Profile để mở hộp thoại giống bố cục Profile
-          Settings của người đó, ở chế độ Read-only.
+          Intern). Nút ⋯ mở cùng menu như Table.
         </p>
-
+        <h3 id="S-06">S-06 · Employee Details</h3>
+        <p>Trình chiếu mở ở chế độ View. Thanh trên hiển thị số thứ tự, tổng số slide và thanh tiến độ. Danh sách bên trái hiển thị số thứ tự, avatar và Display Name như trên Table và Card. Người đang xem được đánh dấu bằng viền xanh và nền xanh nhạt. Trên điện thoại, danh sách chuyển thành dải ngang cuộn riêng phía trên hồ sơ.</p>
+        <p>Tên nhân viên nằm ở đầu slide. Trên máy tính, bên trái là Birth Date, Phone, Email và About, bên phải là avatar phóng lớn trên nền xanh. Trên màn hình hẹp, avatar nằm trên thông tin trong cùng một cột. Email dài và đoạn About nhiều dòng phải đọc được trọn vẹn.</p>
+        <p>Trang Read-only cho mọi vai trò. Chỉ có các thao tác điều hướng. Xem <a href="07-role-permission.html#PERM-06">PERM-06</a>.</p>
         <h3>Dialog và trạng thái màn hình</h3>
-        <p>
-          Khi bấm nút ... ở cột action trong thẻ hiển thị nhân viên bất kì, sẽ
-          hiện ra popup gồm 2 nút là view profiles và delete user (nút delete
-          user chỉ hiện với h và admin). Khi ấn vào nút view profiles thì hiện
-          ra profile của người được chọn đó, hiện dưới dạng một analog, hiển thị
-          thông tin giống trong profile setting mà người đó tự cấu hình. Khi HR
-          hoặc Admin ấn nút delete user thì sẽ hiển thị ra một cảnh báo xác nhận
-          xóa, sau khi xác nhận thì ấn delete để xóa user ra khỏi SmartHire.
-        </p>
+        <p>View Profile mở hộp thoại xem nhanh. Riêng HR và Admin có thể chọn Employment Type và bấm Save trong hộp thoại. Delete User mở xác nhận xóa cho tài khoản khác đủ điều kiện.</p>
 
         <h2 id="use-cases">7 · Đặc tả use case</h2>
         <h3 id="EMP-01">
@@ -298,7 +295,7 @@
               hiển thị quyền đã gán.
             </li>
             <li>
-              Mở Employees. Nhân viên thấy một dòng mang username và email của
+              Mở Employees. Nhân viên thấy một dòng mang Display Name và email của
               mình. Khi đăng nhập lại, họ vẫn thấy một dòng đó.
             </li>
           </ol>
@@ -405,7 +402,7 @@
             <li>
               Bấm <b>View Profile</b>. Menu đóng và hộp thoại hồ sơ mở trên danh
               sách theo bố cục Profile Settings của người được chọn, ở chế độ
-              Read-only. Phần đầu hiện ảnh đại diện mà người đó đã lưu, username
+              Read-only. Phần đầu hiện ảnh đại diện mà người đó đã lưu, Display Name
               và email công ty.
             </li>
             <li>
@@ -450,7 +447,7 @@
             <dd>Đã đăng nhập bằng tài khoản công ty.</dd>
             <dt>Phạm vi áp dụng</dt>
             <dd>
-              Ảnh đại diện, Birth Date, About và Phone của chính người đang đăng
+              Display Name, ảnh đại diện, Birth Date, About và Phone của chính người đang đăng
               nhập.
             </dd>
           </dl>
@@ -463,7 +460,9 @@
             <li>
               Chọn ngày sinh ở Birth Date, nhập nội dung giới thiệu vào About
               và số liên hệ vào Phone. Email, Role và Chapter Head ở chế độ Read-only.
-              Muốn đổi username, chọn Edit Name.
+              Để đổi tên, chọn Edit Name và nhập Display Name. Bấm Save changes để lưu và trở về Profile Details.
+              Giữ nguyên chữ hoa, dấu tiếng Việt, ký tự đặc biệt và khoảng trắng bên trong tên. Bỏ khoảng trắng ở hai đầu.
+              Có thể đặt tên trùng với đồng nghiệp. Việc đổi tên giữ nguyên tài khoản, email và quyền truy cập.
             </li>
             <li>
               Bấm Save để lưu. Khi mở lại Profile Settings hoặc khi đồng nghiệp
@@ -472,6 +471,9 @@
           </ol>
           <h5>Luồng thay thế</h5>
           <ul>
+            <li>
+              Xóa Display Name rồi bấm Save changes để trở về tên mặc định. Đóng hộp thoại trước khi lưu sẽ bỏ thay đổi. Nếu lưu lỗi, giữ tên đang nhập để thử lại.
+            </li>
             <li>
               Xóa giá trị ở trường tùy chọn rồi bấm Save. Lần xem sau trường đó
               hiện “Not provided”.
@@ -513,7 +515,7 @@
           <ol>
             <li>
               Bấm <b>Delete User</b> trong menu. Menu đóng và hộp thoại xác nhận
-              hiển thị username và email công ty của đúng nhân viên vừa chọn.
+              hiển thị Display Name và email công ty của đúng nhân viên vừa chọn.
             </li>
             <li>
               Kiểm tra email và bấm <b>Delete User</b> trong hộp thoại để xác
@@ -531,7 +533,7 @@
               danh sách.
             </li>
             <li>
-              Người dùng ngoài HR/Admin chỉ thấy View Profile trong menu ⋯.
+              Người dùng ngoài HR/Admin thấy View Profile trong menu ⋯.
               HR/Admin không thể xóa chính mình. Nếu tài khoản đã bị người khác
               xóa, hiện thông báo tài khoản không còn trong danh sách.
             </li>
@@ -543,7 +545,71 @@
             HR bấm Delete User lần nữa trong hộp thoại.
           </p>
         </div>
-      </main>
+        <h3 id="EMP-06">EMP-06 · Employee Details</h3>
+        <p>Giúp đồng nghiệp xem trang giới thiệu của từng người, mỗi người tự cập nhật thông tin tại Profile Settings. <a href="04-diagrams.html#D-06-1">Luồng thao tác</a></p>
+        <div class="uc">
+          <h4 id="UC-06-01">UC-06-01 · Mở trang giới thiệu</h4>
+          <dl>
+            <dt>Tác nhân</dt><dd>Nhân viên được phép xem hồ sơ, HR và Admin.</dd>
+            <dt>Kích hoạt</dt><dd>Bấm nút Employee Details cạnh Table và Card. Nút này nằm ngoài menu ⋯.</dd>
+            <dt>Tiền điều kiện</dt><dd>Người xem đang đăng nhập và danh sách đang có ít nhất một kết quả.</dd>
+            <dt>Phạm vi áp dụng</dt><dd>Một tab trình chiếu danh sách khớp Chapter, Employment Type và Role lúc mở. Mỗi slide hiển thị một nhân viên.</dd>
+          </dl>
+          <h5>Luồng chính</h5><ol>
+            <li>Tab mới mở slide đầu tiên theo thứ tự danh sách. Nếu chưa lọc thì trình chiếu toàn bộ nhân viên có quyền xem.</li>
+            <li>Đọc Display Name, Date of birth theo ngày/tháng/năm, Phone, Email và About (nếu có). Avatar lấy từ cùng hồ sơ với tên.</li>
+            <li>Cuộn xuống hoặc vuốt lên, vuốt trái trên hồ sơ để tiến một slide. Cuộn lên hoặc vuốt xuống, vuốt phải để lùi một slide. Có thể dùng phím ← và →. Không hiển thị nút chuyển lùi hoặc tiến.</li>
+            <li>Cuộn trong danh sách bên cạnh để tìm người. Chọn một tên để chuyển thẳng tới hồ sơ đó. Danh sách giữ đúng thứ tự và các điều kiện lọc. Mỗi khi đổi slide, số thứ tự cập nhật và tên được chọn tự cuộn vào vùng nhìn thấy.</li>
+            <li>Với hồ sơ dài, cuộn dọc để đọc. Khi đã đến cuối hồ sơ, cuộn xuống thêm một lần để sang người kế tiếp. Ở đầu hồ sơ, cuộn lên thêm một lần để về người trước.</li>
+            <li>Đóng tab để quay lại danh sách gốc, giữ nguyên Table hoặc Card và các bộ lọc.</li>
+          </ol>
+          <h5>Luồng thay thế</h5><ul>
+            <li>Khi không có hồ sơ để trình chiếu, nút Employee Details bị vô hiệu hóa. Trên máy phát triển, áp dụng <a href="#UC-06-03">UC-06-03</a> khi chưa lọc. Ở đầu hoặc cuối danh sách, lướt ra ngoài giới hạn vẫn giữ nguyên hồ sơ. Nếu chỉ có một người thì luôn hiển thị 1 / 1.</li>
+            <li>Trong lúc tải người kế tiếp, các thao tác chuyển slide tạm khóa để tránh chuyển liên tiếp.</li>
+            <li>Nếu chưa đặt Display Name thì dùng username. Trường ngày sinh, điện thoại hoặc email trống hiện “—”. Nếu About trống thì ẩn cả tiêu đề. Thiếu avatar hoặc lỗi tải thì dùng chữ cái từ tên.</li>
+            <li>Hết phiên thì chuyển tới đăng nhập. Liên kết sai, tài khoản bị xóa, chưa từng đăng nhập công ty hoặc người xem thiếu quyền thì không hiển thị dữ liệu hồ sơ.</li>
+          </ul>
+          <h5>Ví dụ</h5><p>An lọc Backend và Intern, còn Bình và Chi. Bấm Employee Details để xem Bình (1/2), rồi vuốt lên để xem Chi (2/2). Bấm tên Bình trong danh sách bên trái để quay lại Bình. Khi đóng tab, An vẫn thấy Card với hai điều kiện đã chọn.</p>
+        </div>
+        <div class="uc">
+          <h4 id="UC-06-02">UC-06-02 · Xem thông tin đã lưu trong Profile Settings</h4>
+          <dl>
+            <dt>Tác nhân</dt><dd>Chủ hồ sơ và người có quyền View Profile, bao gồm HR và Admin.</dd>
+            <dt>Kích hoạt</dt><dd>Mở Employee Details, chọn tên hoặc tải lại tab đang mở.</dd>
+            <dt>Tiền điều kiện</dt><dd>Hồ sơ còn trong phạm vi danh sách. Chủ hồ sơ đã đăng nhập nếu cần cập nhật.</dd>
+            <dt>Phạm vi áp dụng</dt><dd>Hồ sơ chính thức. Tất cả vai trò đều Read-only trên slide.</dd>
+          </dl>
+          <h5>Luồng chính</h5><ol>
+            <li>Chủ hồ sơ mở Profile Settings từ menu tài khoản. Dùng Edit Name để lưu Display Name, Edit Profile để lưu Birth Date, Phone, About hoặc đổi avatar theo EMP-04. Email lấy từ tài khoản công ty.</li>
+            <li>Sau khi lưu thành công, mở lại hoặc tải lại Employee Details. Đối chiếu đúng tên, ngày sinh, số điện thoại, email và avatar. About giữ xuống dòng.</li>
+            <li>Chọn tên đồng nghiệp. Nội dung đổi theo người được chọn. Không có Edit, Save, Upload hoặc Remove ở bất kỳ slide nào.</li>
+          </ol>
+          <h5>Luồng thay thế</h5><ul>
+            <li>Đóng Profile Settings khi chưa lưu hoặc gặp lỗi lưu thì lần mở sau vẫn hiển thị dữ liệu đã lưu gần nhất.</li>
+            <li>Chủ hồ sơ gỡ avatar thành công thì slide dùng chữ cái. Xóa About và lưu thì phần giới thiệu biến mất.</li>
+          </ul>
+          <h5>Ví dụ</h5><p>Bình tự đổi Phone trong Profile Settings. HR tải lại slide của Bình và thấy số mới. HR chỉ có thể đổi số của chính mình trong Profile Settings của HR.</p>
+        </div>
+        <div class="uc">
+          <h4 id="UC-06-03">UC-06-03 · Xem dữ liệu mẫu từ PowerPoint</h4>
+          <dl>
+            <dt>Tác nhân</dt><dd>Mọi tài khoản SmartHire đang đăng nhập trên môi trường phát triển, không phân biệt Role.</dd>
+            <dt>Kích hoạt</dt><dd>Bấm Employee Details cạnh Table và Card khi chưa chọn bộ lọc, hoặc mở trực tiếp <code>/employees/details</code>.</dd>
+            <dt>Tiền điều kiện</dt><dd>Đã đăng nhập và có dữ liệu mẫu trên máy.</dd>
+            <dt>Phạm vi áp dụng</dt><dd>Chỉ dùng để kiểm tra bố cục. Tách riêng khỏi Employees và Profile Settings.</dd>
+          </dl>
+          <h5>Luồng chính</h5><ol>
+            <li>Tab mới mở thẳng hồ sơ 1/64. Chọn tên hoặc lướt theo thứ tự các trang nhân viên trong PowerPoint. Liên kết đến từng người giữ vị trí khi tải lại.</li>
+            <li>Đọc tên, ngày hoặc năm sinh, điện thoại và email bên cạnh ảnh mẫu. About gồm giới thiệu và sở thích có sẵn.</li>
+            <li>Đóng tab để trở về Table hoặc Card. Số nhân viên, hồ sơ và dữ liệu phân quyền ở hai chế độ này giữ nguyên.</li>
+          </ol>
+          <h5>Luồng thay thế</h5><ul>
+            <li>Nếu chỉ có năm thì hiển thị Year of birth. Không suy đoán ngày tháng hoặc thông tin liên hệ. Thiếu giới thiệu và sở thích thì để trống About.</li>
+            <li>Khi lọc Chapter, Employment Type hoặc Role, trình chiếu dùng kết quả SmartHire vì PowerPoint thiếu dữ liệu phân loại. Nếu bộ dữ liệu cục bộ thiếu, trống, lỗi hoặc ứng dụng chạy production, dùng hồ sơ thật theo quyền hiện hành. Hết phiên thì chuyển sang đăng nhập.</li>
+          </ul>
+          <h5>Ví dụ</h5><p>Slide có năm 1996 và sở thích đọc sách thì hiện Year of birth 1996 cùng sở thích trong About. Hồ sơ chính thức của người đó vẫn giữ nguyên.</p>
+        </div>
+  </main>
     </doc-page>
     <script src="../calendar/doc-page.js"></script>
   </body>

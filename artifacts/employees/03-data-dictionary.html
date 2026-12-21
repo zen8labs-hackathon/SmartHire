@@ -27,14 +27,14 @@
   <main>
   <h1>Từ điển dữ liệu — Employees</h1>
   <p class="ba-sub">Dữ liệu hiện có, dữ liệu bổ sung và cách hiển thị.</p>
-  <p class="ba-meta"><span>Phiên bản <b>0.1</b></span><span>Ngày <b>11/12/2026</b></span><span>Trạng thái <b>Draft</b></span></p>
+  <p class="ba-meta"><span>Phiên bản <b>0.2</b></span><span>Ngày <b>21/12/2026</b></span><span>Trạng thái <b>Draft</b></span></p>
 
   <h2 id="DD-01">DD-01 · Dữ liệu tài khoản và danh sách nhân viên</h2>
   <table>
     <thead><tr><th>Trường</th><th>Thông tin trên màn hình</th><th>Quy tắc hiển thị và sử dụng</th></tr></thead>
     <tbody>
       <tr><td class="id">Email</td><td>Tài khoản công ty</td><td>Email tự điền khi đăng nhập. Người xem đọc email ở Table, Card và hộp thoại hồ sơ.</td></tr>
-      <tr><td class="id">Display Name</td><td>Profile Settings</td><td>Tên hiển thị cạnh avatar. Người dùng đổi username của mình qua Edit Name.</td></tr>
+      <tr><td class="id">Display Name</td><td>Profile Settings</td><td>Tên hiển thị cạnh avatar. Đặt tại Edit Name. Tên được phép trùng, có khoảng trắng, chữ hoa, dấu tiếng Việt, emoji và ký tự đặc biệt. Khi chưa đặt hoặc xóa tên, dùng username hiện có.</td></tr>
       <tr><td class="id">Role</td><td>Quyền trong SmartHire</td><td>Hiển thị vai trò đã gán trong SmartHire: Employees, Recruiter, HR hoặc Admin. Employees là vai trò của nhân viên công ty. Trường Read-only trong hồ sơ. Bộ lọc Role dùng đúng các giá trị hiển thị này.</td></tr>
       <tr><td class="id">Chapter</td><td>Chapter của nhân viên</td><td>Hiển thị tên một Chapter hoặc None assigned. Chọn tên Chapter trong bộ lọc để chỉ thấy người thuộc Chapter đó.</td></tr>
       <tr><td class="id">Chapter Head</td><td>Vai trò trong Chapter</td><td>Hiện tên Chapter người này đứng đầu. Nếu không đứng đầu Chapter nào, hiện “No chapter head assignments”.</td></tr>
@@ -48,13 +48,23 @@
   <table>
     <thead><tr><th>Trường</th><th>Giá trị</th><th>Kiểm tra và hiển thị</th></tr></thead>
     <tbody>
-      <tr><td class="id">Avatar</td><td>Ảnh tùy chọn</td><td>Cho phép tải lên, thay và gỡ ảnh. Đề xuất JPEG, PNG, WebP và giới hạn 5 MB. Thiếu ảnh hoặc ảnh không tải được dùng avatar chữ cái. <a href="05-gap-log.html#Q-09">Q-09</a></td></tr>
+      <tr><td class="id">Avatar</td><td>Ảnh tùy chọn</td><td>Cho phép tải lên, thay và gỡ ảnh. JPEG, PNG, WebP tối đa 750 KB. Thiếu ảnh hoặc ảnh không tải được dùng avatar chữ cái. <a href="05-gap-log.html#Q-09">Q-09</a></td></tr>
       <tr><td class="id">Birth Date</td><td>Ngày lịch tùy chọn, không có giờ</td><td>Ngày hợp lệ trong quá khứ. Trống hiển thị “Not provided”.</td></tr>
       <tr><td class="id">About</td><td>Văn bản thuần tùy chọn</td><td>Bỏ khoảng trắng ở hai đầu, cho phép xuống dòng, giữ tiếng Việt. Giới hạn đề xuất 500 ký tự. Chuỗi chỉ có khoảng trắng được coi là trống.</td></tr>
       <tr><td class="id">Phone</td><td>Chuỗi tùy chọn</td><td>Cho phép số nội địa hoặc quốc tế. Giữ số 0 đầu và dấu + nếu có. Phương án đề xuất hỗ trợ khoảng trắng, dấu ngoặc và gạch nối khi nhập. Trống hiển thị “Not provided”.</td></tr>
     </tbody>
   </table>
-  <p class="note">Ảnh Card minh họa mã nhân viên, chức danh và ngày gia nhập. Danh sách nhân viên bản đầu dùng username, Role và Added Date theo dữ liệu hiện có.</p>
+  <p class="note">Ảnh Card minh họa mã nhân viên, chức danh và ngày gia nhập. Danh sách nhân viên bản đầu dùng Display Name, Role và Added Date theo dữ liệu hiện có.</p>
+  <h2 id="DD-06">DD-06 · Employee Details</h2>
+  <table><thead><tr><th>Trường</th><th>Nguồn và cách hiển thị</th><th>Quy tắc nhập</th></tr></thead><tbody>
+    <tr><td>Danh sách trình chiếu</td><td>Số thứ tự, avatar và Display Name theo bộ lọc. Chọn tên để chuyển slide.</td><td>Điều hướng</td></tr>
+    <tr><td>Name</td><td>Display Name từ Profile Settings, mặc định dùng username.</td><td>Read-only</td></tr>
+    <tr><td>Date of birth</td><td>Birth Date theo DD/MM/YYYY. Bản mẫu chỉ có năm dùng Year of birth. Thiếu dữ liệu hiển thị “—”.</td><td>Read-only</td></tr>
+    <tr><td>Phone</td><td>Phone trong Profile Settings, giữ số 0 đầu. Thiếu dữ liệu hiển thị “—”.</td><td>Read-only</td></tr>
+    <tr><td>Email</td><td>Email công ty của người được chọn. Bản mẫu thiếu email hiển thị “—”.</td><td>Read-only</td></tr>
+    <tr><td>About</td><td>Nội dung đã lưu, giữ xuống dòng. Bản mẫu dùng giới thiệu và sở thích nếu có. Trống thì ẩn.</td><td>Read-only</td></tr>
+    <tr><td>Avatar</td><td>Cùng ảnh với Profile Settings. Thiếu ảnh hoặc tải lỗi dùng chữ cái từ tên. Chỉ bản mẫu dùng ảnh từ slide.</td><td>Read-only</td></tr>
+  </tbody></table>
   </main>
 </doc-page>
 <script src="../calendar/doc-page.js"></script>

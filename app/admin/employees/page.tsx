@@ -3,7 +3,9 @@ import { redirect } from "next/navigation";
 
 import { getRequestAuth } from "@/lib/admin/request-auth";
 import { listChapters } from "@/lib/db/chapters";
+import { hasDevelopmentProfiles } from "@/lib/db/employee-samples";
 import { getPool } from "@/lib/db/config/client";
+import { employeeAvatarUrl } from "@/lib/employee-avatar";
 
 import { EmployeesDirectory } from "./employees-directory";
 import type { Employee } from "./employee-types";
@@ -14,17 +16,18 @@ type DirectoryRow = Pick<Employee, "id" | "username" | "email" | "role" | "added
   chapterId: string | null;
   chapterName: string | null;
   employmentType: NonNullable<Employee["employmentType"]> | null;
+  avatarKey: string | null;
 };
 
 export default async function EmployeesPage() {
-  const { user } = await getRequestAuth();
+  const { user, access } = await getRequestAuth();
   if (!user) redirect("/login?next=/admin/employees");
 
   const db = getPool();
   const [{ rows }, chapters] = await Promise.all([
     db.query<DirectoryRow>(`
       SELECT
-        u.id, u.username, u.email,
+        u.id, coalesce(ep.display_name, u.username) AS username, u.email,
         CASE u.role
           WHEN 'admin' THEN 'Admin'
           WHEN 'hr' THEN 'HR'
@@ -34,6 +37,7 @@ export default async function EmployeesPage() {
         to_char(u.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS "addedDate",
         c.id AS "chapterId",
         c.name AS "chapterName",
+        ep.avatar_key AS "avatarKey",
         CASE ep.employment_type
           WHEN 'full_time' THEN 'Full-time'
           WHEN 'intern' THEN 'Intern'
@@ -50,8 +54,9 @@ export default async function EmployeesPage() {
   ]);
 
   const employees: Employee[] = rows.map(
-    ({ chapterId, chapterName, employmentType, ...employee }) => ({
+    ({ chapterId, chapterName, employmentType, avatarKey, ...employee }) => ({
       ...employee,
+      avatar: employeeAvatarUrl(employee.id, avatarKey),
       chapter:
         chapterId && chapterName
           ? { id: chapterId, name: chapterName }
@@ -62,6 +67,9 @@ export default async function EmployeesPage() {
 
   return (
     <EmployeesDirectory
+      hasLocalSlides={process.env.NODE_ENV === "development" && !employees.length && await hasDevelopmentProfiles()}
+      canManageEmployees={access?.isHr === true}
+      currentUserId={user.id}
       data={{ employees, chapters: chapters.map(({ id, name }) => ({ id, name })) }}
     />
   );

@@ -1,22 +1,34 @@
 "use server";
 
-import { getRequestAuth } from "@/lib/admin/request-auth";
-import { hashPassword } from "@/lib/auth/password";
-import { getPool } from "@/lib/db/config/client";
-import { listChapters } from "@/lib/db/chapters";
-import { listMembershipsForUser } from "@/lib/db/profile-chapters";
-import { revokeAllRefreshTokensForUser } from "@/lib/db/refresh-tokens";
-import { getPublicUserById, updateUser, usernameExists } from "@/lib/db/users";
+import { randomUUID } from "node:crypto";
+import sharp from "sharp";
 import { z } from "zod";
 
-const USERNAME_RE = /^[a-z0-9_]{3,30}$/;
+import { getRequestAuth } from "@/lib/admin/request-auth";
+import { hashPassword } from "@/lib/auth/password";
+import { getPool, withTransaction } from "@/lib/db/config/client";
+import { listChapters } from "@/lib/db/chapters";
+import { revokeAllRefreshTokensForUser } from "@/lib/db/refresh-tokens";
+import { getPublicUserById, updateUser, type ProfileRole } from "@/lib/db/users";
+import { employeeAvatarUrl, MAX_AVATAR_BYTES } from "@/lib/employee-avatar";
+import { logApiError } from "@/lib/logger";
+import { deleteObject, uploadObject } from "@/lib/storage/s3";
+
+const roleLabels = {
+  admin: "Admin",
+  hr: "HR",
+  recruiter: "Recruiter",
+  none: "Employees",
+} satisfies Record<ProfileRole, string>;
 
 export type MyProfileFormState = { error?: string; message?: string } | null;
 
 export type MyProfileDetails = {
   username: string;
+  displayName: string;
   role: string;
-  chapterNames: string[];
+  headedChapterNames: string[];
+  avatar?: string;
   employeeProfile: {
     birthDate: string | null;
     about: string | null;
@@ -30,62 +42,185 @@ export async function getMyProfileDetails(): Promise<MyProfileDetails | null> {
   if (!user || !access) return null;
 
   const db = getPool();
-  const [current, memberships, chapters, employeeProfileResult] =
+  const [current, chapters, employeeProfileResult] =
     await Promise.all([
       getPublicUserById(db, user.id),
-      listMembershipsForUser(db, user.id),
       listChapters(db),
-      db.query<MyProfileDetails["employeeProfile"]>(
+      db.query<
+        MyProfileDetails["employeeProfile"] & { avatarKey: string | null; displayName: string | null }
+      >(
         `SELECT to_char(birth_date, 'YYYY-MM-DD') AS "birthDate",
-            about, phone
+            about, phone, avatar_key AS "avatarKey", display_name AS "displayName"
      FROM employee_profiles
      WHERE user_id = $1`,
         [user.id],
       ),
     ]);
-
-  const chapterNameById = new Map(chapters.map((c) => [c.id, c.name]));
-  const chapterNames = memberships
-    .map((m) => chapterNameById.get(m.chapterId))
-    .filter((name): name is string => typeof name === "string");
+  const profile = employeeProfileResult.rows[0];
+  const headedChapterNames = chapters
+    .filter((chapter) => access.headedChapterIds.includes(chapter.id))
+    .map((chapter) => chapter.name);
 
   return {
     username: current?.username ?? "",
-    role: access.role,
-    chapterNames,
-    employeeProfile: employeeProfileResult.rows[0] ?? {
-      birthDate: null,
-      about: null,
-      phone: null,
+    displayName: profile?.displayName ?? current?.username ?? "",
+    role: roleLabels[access.role],
+    headedChapterNames,
+    avatar: employeeAvatarUrl(user.id, profile?.avatarKey ?? null),
+    employeeProfile: {
+      birthDate: profile?.birthDate ?? null,
+      about: profile?.about ?? null,
+      phone: profile?.phone ?? null,
     },
   };
 }
 
-export async function updateMyUsername(
-  username: string,
-): Promise<MyProfileFormState> {
+export async function getMyAccountIdentity(): Promise<{ avatar?: string; displayName?: string }> {
+  const { user } = await getRequestAuth();
+  if (!user) return {};
+
+  try {
+    const { rows } = await getPool().query<{ avatar_key: string | null; display_name: string | null }>(
+      "SELECT avatar_key, display_name FROM employee_profiles WHERE user_id = $1",
+      [user.id],
+    );
+    return {
+      avatar: employeeAvatarUrl(user.id, rows[0]?.avatar_key ?? null),
+      displayName: rows[0]?.display_name ?? undefined,
+    };
+  } catch (error) {
+    logApiError("Failed to load account identity", error);
+    return {};
+  }
+}
+
+export async function getMyAvatar(): Promise<string | undefined> {
+  return (await getMyAccountIdentity()).avatar;
+}
+
+export async function removeMyAvatar(
+  displayedAvatar: string,
+): Promise<{ error: string } | { avatar: undefined; message: string }> {
   const { user } = await getRequestAuth();
   if (!user) return { error: "Not authenticated." };
 
-  const normalized = username.trim().toLowerCase();
-  if (!USERNAME_RE.test(normalized)) {
+  try {
+    const key = await withTransaction(async (db) => {
+      const { rows } = await db.query<{ avatar_key: string | null }>(
+        "SELECT avatar_key FROM employee_profiles WHERE user_id = $1 FOR UPDATE",
+        [user.id],
+      );
+      const current = rows[0]?.avatar_key;
+      if (!current) return null;
+      // A different tab may already have replaced the displayed photo.
+      if (employeeAvatarUrl(user.id, current) !== displayedAvatar) return false;
+      await db.query(
+        "UPDATE employee_profiles SET avatar_key = NULL, updated_at = now() WHERE user_id = $1",
+        [user.id],
+      );
+      return current;
+    });
+
+    if (key === false) {
+      return { error: "Your avatar changed. Reopen Profile Settings and try again." };
+    }
+    // Only clean up an owned object after the profile update has committed.
+    if (key?.startsWith(`employee-avatars/${user.id}/`)) {
+      try {
+        await deleteObject(key);
+      } catch (error) {
+        logApiError("Failed to clean up removed avatar", error);
+      }
+    }
+    return { avatar: undefined, message: "Avatar removed." };
+  } catch (error) {
+    logApiError("Failed to remove employee avatar", error);
+    return { error: "Could not remove your avatar. Please try again." };
+  }
+}
+
+export async function updateMyAvatar(
+  formData: FormData,
+): Promise<{ error: string } | { avatar: string; message: string }> {
+  const { user } = await getRequestAuth();
+  if (!user) return { error: "Not authenticated." };
+
+  const file = formData.get("avatar");
+  if (!(file instanceof File) || file.size === 0) {
+    return { error: "Choose a photo first." };
+  }
+
+  if (file.size > MAX_AVATAR_BYTES) {
+    return { error: "Choose a photo up to 750 KB." };
+  }
+
+  let bytes: Buffer;
+  try {
+    const image = sharp(Buffer.from(await file.arrayBuffer()), {
+      limitInputPixels: 16_000_000,
+    });
+    const { format } = await image.metadata();
+
+    if (format !== "jpeg" && format !== "png" && format !== "webp") {
+      return { error: "Choose a JPEG, PNG, or WebP image." };
+    }
+
+    bytes = await image
+      .rotate()
+      .resize(256, 256, { fit: "cover" })
+      .webp({ quality: 82 })
+      .toBuffer();
+  } catch {
     return {
-      error:
-        "Username must be 3-30 characters: lowercase letters, numbers, or underscores.",
+      error: "This photo could not be processed. Choose another image.",
     };
   }
 
-  const db = getPool();
-  const current = await getPublicUserById(db, user.id);
-  if (
-    normalized !== current?.username &&
-    (await usernameExists(db, normalized))
-  ) {
-    return { error: "That username is already taken." };
+  const avatarKey = `employee-avatars/${user.id}/${randomUUID()}.webp`;
+
+  try {
+    await uploadObject(avatarKey, bytes, "image/webp");
+
+    await getPool().query(
+      `INSERT INTO employee_profiles (user_id, avatar_key)
+       VALUES ($1, $2)
+       ON CONFLICT (user_id) DO UPDATE
+       SET avatar_key = EXCLUDED.avatar_key, updated_at = now()`,
+      [user.id, avatarKey],
+    );
+  } catch (error) {
+    logApiError("Failed to save employee avatar", error);
+    return { error: "Could not save your avatar. Please try again." };
   }
 
-  await updateUser(db, user.id, { username: normalized });
-  return { message: "Profile updated successfully!" };
+  return {
+    avatar: employeeAvatarUrl(user.id, avatarKey)!,
+    message: "Avatar updated successfully!",
+  };
+}
+
+// Display names are labels. The unique users.username is still used by recruiting workflows.
+export async function updateMyDisplayName(
+  name: string,
+): Promise<{ displayName: string } | { error: string }> {
+  const { user, access } = await getRequestAuth();
+  if (!user || !access) return { error: "Not authenticated." };
+  if (typeof name !== "string") return { error: "Enter a display name." };
+
+  const displayName = name.trim();
+  try {
+    await getPool().query(
+      `INSERT INTO employee_profiles (user_id, display_name)
+       VALUES ($1, $2)
+       ON CONFLICT (user_id) DO UPDATE SET
+         display_name = EXCLUDED.display_name, updated_at = now()`,
+      [user.id, displayName || null],
+    );
+    return { displayName: displayName || access.username };
+  } catch (error) {
+    logApiError("Failed to save display name", error);
+    return { error: "Could not save your display name. Please try again." };
+  }
 }
 
 /**
@@ -126,13 +261,12 @@ const employeeProfileSchema = z.object({
     ),
 });
 
-export async function updateMyEmployeeProfile(
-  formData: FormData,
-): Promise<
-  { error: string } | {
-    message: string;
-    employeeProfile: MyProfileDetails["employeeProfile"];
-  }
+export async function updateMyEmployeeProfile(formData: FormData): Promise<
+  | { error: string }
+  | {
+      message: string;
+      employeeProfile: MyProfileDetails["employeeProfile"];
+    }
 > {
   const { user } = await getRequestAuth();
   if (!user) return { error: "Not authenticated." };
@@ -156,9 +290,9 @@ export async function updateMyEmployeeProfile(
     return { error: "Enter a valid birth date that is today or earlier." };
   }
 
-  const { rows: [employeeProfile] } = await getPool().query<
-    MyProfileDetails["employeeProfile"]
-  >(
+  const {
+    rows: [employeeProfile],
+  } = await getPool().query<MyProfileDetails["employeeProfile"]>(
     `INSERT INTO employee_profiles (user_id, birth_date, about, phone)
      VALUES ($1, $2::date, $3, $4)
      ON CONFLICT (user_id) DO UPDATE SET

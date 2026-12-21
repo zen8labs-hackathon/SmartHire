@@ -2,7 +2,9 @@ import { z } from "zod";
 
 import { requireUserForRequest } from "@/lib/admin/require-staff-request";
 import { getPool } from "@/lib/db/config/client";
-import { createSignedDownloadUrl } from "@/lib/storage/s3";
+import { employeeAvatarUrl } from "@/lib/employee-avatar";
+
+import { employeeViewerAccessSql } from "./viewer-access";
 
 type ProfileRow = {
   birth_date: string | null;
@@ -45,7 +47,7 @@ export async function GET(
          FROM users viewer
          WHERE viewer.id = $2
            AND viewer.deleted_at IS NULL
-           AND viewer.first_company_sign_in_at IS NOT NULL
+           AND ${employeeViewerAccessSql}
       )`,
     [id, auth.userId],
   );
@@ -54,17 +56,13 @@ export async function GET(
     return Response.json({ error: "Profile unavailable" }, { status: 404 });
   }
 
-  const avatar = profile.avatar_key
-    ? await createSignedDownloadUrl(profile.avatar_key)
-    : undefined;
-
   return Response.json(
     {
       birthDate: profile.birth_date ?? undefined,
       about: profile.about ?? undefined,
       phone: profile.phone ?? undefined,
       chapterHead: profile.chapter_head,
-      avatar,
+      avatar: employeeAvatarUrl(id, profile.avatar_key),
     },
     { headers: { "Cache-Control": "private, no-store" } },
   );
