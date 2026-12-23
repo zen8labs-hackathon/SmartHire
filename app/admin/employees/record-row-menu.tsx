@@ -117,7 +117,7 @@ export function RecordRowMenu({
           className="fixed z-50 min-w-44 rounded-md border bg-white py-1 shadow-lg dark:bg-neutral-900"
           style={menu}
         >
-          <Link role="menuitem" className={itemClass} href={`/admin/employees/${record.id}`}>
+          <Link role="menuitem" className={itemClass} href={`/admin/employees?edit=${record.id}`}>
             Sửa
           </Link>
           <button
