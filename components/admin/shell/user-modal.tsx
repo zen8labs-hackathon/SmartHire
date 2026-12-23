@@ -7,21 +7,14 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   getMyProfileDetails,
-  removeMyAvatar,
-  updateMyAvatar,
-  updateMyEmployeeProfile,
   updateMyPassword,
   updateMyDisplayName,
   type MyProfileDetails,
 } from "@/app/account/actions";
 import { useToast } from "@/components/admin/toast-provider";
-import { Loader2, Shield, Compass, Mail, Upload } from "lucide-react";
-import { PROVINCES } from "@/lib/provinces";
+import { Loader2, Shield, Compass, Mail } from "lucide-react";
 import { logError } from "@/lib/logger";
-import { MAX_AVATAR_BYTES } from "@/lib/employee-avatar";
 
-const profileFieldClassName =
-  "w-full rounded-xl border border-divider bg-surface-secondary/40 px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-accent/20";
 
 export type UserModalProps = {
   open: boolean;
@@ -42,9 +35,7 @@ export function UserModal({
   const { success: triggerSuccess, error: triggerError } = useToast();
   const router = useRouter();
 
-  const [activeTab, setActiveTab] = useState<
-    "details" | "edit" | "employee" | "password"
-  >("details");
+  const [activeTab, setActiveTab] = useState<"details" | "edit" | "password">("details");
   const [displayName, setDisplayName] = useState("");
   const [loadingProfile, setLoadingProfile] = useState(false);
   const [updating, setUpdating] = useState(false);
@@ -114,64 +105,6 @@ export function UserModal({
       setActiveTab("details");
     } catch (err) {
       triggerError(err instanceof Error ? err.message : "Failed to update profile");
-    } finally {
-      setUpdating(false);
-    }
-  };
-
-  const handleUpdateAvatar = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (loadingProfile || updating) return;
-
-    const form = e.currentTarget;
-    const removing = (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "remove";
-    const formData = new FormData(form);
-    const file = removing ? null : formData.get("avatar");
-    if (file instanceof File && file.size > MAX_AVATAR_BYTES) {
-      triggerError("Choose a photo up to 750 KB.");
-      return;
-    }
-
-    setUpdating(true);
-    try {
-      const result = removing && avatar
-        ? await removeMyAvatar(avatar)
-        : await updateMyAvatar(formData);
-      if ("error" in result) {
-        triggerError(result.error);
-        return;
-      }
-
-      setAvatar(result.avatar);
-      form.reset();
-      triggerSuccess(result.message);
-      router.refresh();
-    } catch (err) {
-      logError("Error updating avatar", err instanceof Error ? err : undefined);
-      triggerError("Could not save your avatar. Please try again.");
-    } finally {
-      setUpdating(false);
-    }
-  };
-
-  const handleUpdateEmployeeProfile = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!employeeProfile || loadingProfile || updating) return;
-
-    const formData = new FormData(e.currentTarget);
-    setUpdating(true);
-    try {
-      const result = await updateMyEmployeeProfile(formData);
-      if ("error" in result) {
-        triggerError(result.error);
-        return;
-      }
-      setEmployeeProfile(result.employeeProfile);
-      triggerSuccess(result.message);
-      setActiveTab("details");
-    } catch (err) {
-      logError("Error saving employee profile", err instanceof Error ? err : undefined);
-      triggerError("Failed to update profile. Please try again.");
     } finally {
       setUpdating(false);
     }
@@ -269,17 +202,6 @@ export function UserModal({
               </button>
               <button
                 type="button"
-                onClick={() => setActiveTab("employee")}
-                className={`px-3 py-2.5 text-xs font-semibold tracking-wide border-b-2 transition-all duration-150 ${
-                  activeTab === "employee"
-                    ? "border-accent text-accent"
-                    : "border-transparent text-muted hover:text-foreground"
-                }`}
-              >
-                Edit Profile
-              </button>
-              <button
-                type="button"
                 onClick={() => setActiveTab("password")}
                 className={`px-3 py-2.5 text-xs font-semibold tracking-wide border-b-2 transition-all duration-150 ${
                   activeTab === "password"
@@ -354,6 +276,15 @@ export function UserModal({
                       </div>
                     </div>
                   </div>
+                  <div className="flex justify-end">
+                    <a
+                      href="/employees/details?profile=me"
+                      className="text-xs font-medium text-accent hover:underline"
+                      onClick={() => onOpenChange(false)}
+                    >
+                      Chỉnh sửa hồ sơ nhân viên →
+                    </a>
+                  </div>
                   {employeeProfile && !loadingProfile && (
                     <dl className="grid gap-2 sm:grid-cols-2">
                       {[
@@ -404,78 +335,6 @@ export function UserModal({
                     Save changes
                   </Button>
                 </form>
-              )}
-
-              {activeTab === "employee" && employeeProfile && !loadingProfile && (
-                <AvatarForm hasAvatar={!!avatar} updating={updating} onSubmit={handleUpdateAvatar} />
-              )}
-
-              {activeTab === "employee" && (
-                loadingProfile ? (
-                  <p className="text-sm text-muted" role="status">Loading profile...</p>
-                ) : employeeProfile ? (
-                  <form onSubmit={handleUpdateEmployeeProfile}>
-                    <fieldset disabled={updating} className="space-y-4">
-                      <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground/80">
-                        Birth Date
-                        <input
-                          type="date"
-                          name="birthDate"
-                          defaultValue={employeeProfile.birthDate ?? ""}
-                          className={profileFieldClassName}
-                        />
-                      </label>
-                      <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground/80">
-                        Phone
-                        <input
-                          type="tel"
-                          autoComplete="tel"
-                          name="phone"
-                          maxLength={32}
-                          defaultValue={employeeProfile.phone ?? ""}
-                          className={profileFieldClassName}
-                        />
-                      </label>
-                      <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground/80">
-                        Hometown
-                        <select
-                          name="hometown"
-                          defaultValue={employeeProfile.hometown ?? ""}
-                          className={profileFieldClassName}
-                        >
-                          <option value="">Not specified</option>
-                          {PROVINCES.map((province) => (
-                            <option key={province} value={province}>
-                              {province}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground/80">
-                        About
-                        <textarea
-                          name="about"
-                          rows={3}
-                          maxLength={500}
-                          defaultValue={employeeProfile.about ?? ""}
-                          className={profileFieldClassName}
-                        />
-                      </label>
-                      <Button
-                        type="submit"
-                        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-accent py-2.5 text-sm font-semibold text-accent-foreground shadow-md hover:bg-accent/90"
-                        isDisabled={updating}
-                      >
-                        {updating && <Loader2 className="h-4 w-4 animate-spin" />}
-                        Save changes
-                      </Button>
-                    </fieldset>
-                  </form>
-                ) : (
-                  <p className="text-sm text-muted" role="status">
-                    Unable to load your profile. Close and reopen Profile Settings to try again.
-                  </p>
-                )
               )}
 
               {activeTab === "password" && (
@@ -535,49 +394,3 @@ export function UserModal({
   );
 }
 
-function AvatarForm({ hasAvatar, updating, onSubmit }: {
-  hasAvatar: boolean;
-  updating: boolean;
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
-}) {
-  const [filename, setFilename] = useState("");
-
-  return (
-    <form onSubmit={onSubmit} onReset={() => setFilename("")} className="mb-5 space-y-3 border-b border-divider pb-5">
-      <div className="space-y-2">
-        <p className="text-xs font-semibold text-foreground/80">Avatar</p>
-        <div className="flex min-w-0 items-center gap-3">
-          <label className="relative shrink-0 rounded-lg focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-2">
-            <input
-              type="file"
-              name="avatar"
-              accept="image/jpeg,image/png,image/webp"
-              required
-              disabled={updating}
-              onChange={(event) => setFilename(event.target.files?.[0]?.name ?? "")}
-              className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
-            />
-            <span className="sh-btn sh-btn--secondary sh-btn--sm pointer-events-none">
-              <Upload size={14} aria-hidden />
-              Choose photo
-            </span>
-          </label>
-          <span className="min-w-0 truncate text-xs text-muted" title={filename} aria-live="polite">
-            {filename || "No file selected"}
-          </span>
-        </div>
-        <p className="text-xs text-muted">JPEG, PNG, or WebP up to 750 KB.</p>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" size="sm" variant="primary" isDisabled={updating || !filename}>
-          Save Avatar
-        </Button>
-        {hasAvatar && (
-          <Button type="submit" size="sm" value="remove" formNoValidate variant="danger-soft" isDisabled={updating}>
-            Remove Avatar
-          </Button>
-        )}
-      </div>
-    </form>
-  );
-}

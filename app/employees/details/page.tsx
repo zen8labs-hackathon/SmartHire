@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
+import { getMyProfileDetails } from "@/app/account/actions";
 import { getRequestAuth } from "@/lib/admin/request-auth";
 import { getEmployeeSlide } from "@/lib/db/employee-details";
 import { getDevelopmentSlide } from "@/lib/db/employee-samples";
+import { MyProfileDialog } from "./my-profile-dialog";
 import { SlideDeck } from "./slide-deck";
 
 export const metadata: Metadata = { title: "Hồ sơ nhân viên | Smart Hire", robots: { index: false, follow: false } };
@@ -13,6 +15,7 @@ const query = z.object({
   chapter: z.string().default(""),
   role: z.string().default(""),
   id: z.uuid().optional(),
+  profile: z.literal("me").optional(),
 });
 
 export default async function EmployeeDetailsPage({ searchParams }: {
@@ -22,7 +25,8 @@ export default async function EmployeeDetailsPage({ searchParams }: {
   if (!user) redirect("/login?next=/employees/details");
   const parsed = query.safeParse(await searchParams);
   if (!parsed.success) notFound();
-  const { id, ...filters } = parsed.data;
+  const { id, profile, ...filters } = parsed.data;
+
   // PowerPoint has no Chapter or Role. Respect filtered links.
   const unfiltered = !filters.chapter && !filters.role;
   const local = process.env.NODE_ENV === "development" && unfiltered
@@ -30,7 +34,6 @@ export default async function EmployeeDetailsPage({ searchParams }: {
     : null;
   const slide = local ?? await getEmployeeSlide(user.id, filters, id);
   if (!slide) {
-    // The landing page itself must not 404 when there is nothing to show.
     if (id || !unfiltered) notFound();
     return (
       <main className="mx-auto max-w-6xl p-6">
@@ -39,5 +42,25 @@ export default async function EmployeeDetailsPage({ searchParams }: {
       </main>
     );
   }
-  return <SlideDeck {...slide} />;
+
+  // Build stable hrefs for opening/closing the "My profile" dialog.
+  const baseParams = new URLSearchParams();
+  if (filters.chapter) baseParams.set("chapter", filters.chapter);
+  if (filters.role) baseParams.set("role", filters.role);
+  if (id) baseParams.set("id", id);
+  const baseSearch = baseParams.size ? "?" + baseParams.toString() : "";
+  const closeHref = "/employees/details" + baseSearch;
+  const myProfileHref = "/employees/details?" +
+    new URLSearchParams({ ...Object.fromEntries(baseParams), profile: "me" }).toString();
+
+  const profileData = profile === "me" ? await getMyProfileDetails() : null;
+
+  return (
+    <>
+      <SlideDeck {...slide} viewerId={user.id} myProfileHref={myProfileHref} />
+      {profile === "me" && profileData && (
+        <MyProfileDialog profile={profileData} email={user.email} closeHref={closeHref} />
+      )}
+    </>
+  );
 }
