@@ -2,6 +2,8 @@ import { z } from "zod";
 
 const details = z.object({
   birthDate: z.iso.date().optional(),
+  birthYear: z.number().int().optional(),
+  hometown: z.string().optional(),
   phone: z.string().optional(),
   about: z.string().optional(),
   avatar: z.string().optional(),
