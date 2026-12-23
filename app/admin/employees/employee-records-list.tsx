@@ -1,25 +1,53 @@
 "use client";
 
+import { useMemo, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { EmployeeAvatar } from "./employee-profile";
-import { RecordRowMenu } from "./record-row-menu";
+import { Calendar, CheckCircle, TriangleAlert } from "lucide-react";
+import { type EmployeeRecord, foldText } from "@/lib/employee-records";
+import { type EmployeeListQuery, employeeListSearch } from "@/lib/employee-list-query";
+import { PROVINCES } from "@/lib/provinces";
 import { employeeAvatarUrl } from "@/lib/employee-avatar";
-import {
-  EMPLOYMENT_STATUSES,
-  STATUS_LABELS,
-  foldText,
-  missingProfileFields,
-  profilePercent,
-  type EmployeeRecord,
-} from "@/lib/employee-records";
-import { employeeListSearch, type EmployeeListQuery, type EmployeeSortKey } from "@/lib/employee-list-query";
+import { AddEmployeeButton } from "./add-employee-button";
 
-const PAGE_SIZE = 25;
-type SortKey = EmployeeSortKey;
-export type ChapterOption = { id: string; name: string };
+type ChapterOption = { id: string; name: string };
 
-const formatDate = (iso: string | null) => (iso ? iso.split("-").reverse().join("/") : "—");
+function formatDate(iso: string) {
+  const [y, m, d] = iso.slice(0, 10).split("-");
+  return `${d}/${m}/${y}`;
+}
+
+function EmployeeRowAvatar({ record }: { record: EmployeeRecord }) {
+  const url = employeeAvatarUrl(record.id, record.avatarKey);
+  const initials = (record.displayName ?? record.email)
+    .trim()
+    .split(/\s+/)
+    .slice(-2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
+  if (url) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={url}
+        alt=""
+        width={36}
+        height={36}
+        className="rounded-full object-cover shrink-0"
+        style={{ width: 36, height: 36 }}
+      />
+    );
+  }
+  return (
+    <div
+      className="sh-avatar sh-avatar--sm shrink-0 flex items-center justify-center rounded-full text-xs font-semibold"
+      style={{ width: 36, height: 36 }}
+    >
+      {initials}
+    </div>
+  );
+}
 
 export function EmployeeRecordsList({
   records,
@@ -34,125 +62,241 @@ export function EmployeeRecordsList({
   viewerId: string;
   viewerIsAdmin: boolean;
 }) {
-  const [query, setQuery] = useState(initial.q);
-  const [status, setStatus] = useState(initial.status);
+  const router = useRouter();
+  const [, startTransition] = useTransition();
+  const [q, setQ] = useState(initial.q);
+  const [tab, setTab] = useState(initial.tab);
   const [chapter, setChapter] = useState(initial.chapter);
-  const [incomplete, setIncomplete] = useState(initial.incomplete);
-  const [sort, setSort] = useState<{ key: SortKey; asc: boolean }>({ key: initial.sort, asc: initial.asc });
-  const [page, setPage] = useState(initial.page);
+  const [hometown, setHometown] = useState(initial.hometown);
+  const [intro, setIntro] = useState(initial.intro);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
-    const search = employeeListSearch({ q: query, status, chapter, incomplete, sort: sort.key, asc: sort.asc, page });
-    window.history.replaceState(null, "", `${window.location.pathname}${search}`);
-  }, [query, status, chapter, incomplete, sort, page]);
-
-  const rows = useMemo(() => {
-    const needle = foldText(query.trim());
-    const found = records.filter((r) => {
-      if (status === "active" ? r.status === "left" : status !== "all" && r.status !== status) return false;
-      if (chapter === "none" ? r.chapters.length > 0 : chapter !== "" && !r.chapters.some((c) => c.id === chapter)) return false;
-      if (incomplete && missingProfileFields(r).length === 0) return false;
-      return !needle || foldText(`${r.displayName ?? ""} ${r.email} ${r.phone ?? ""}`).includes(needle);
+  function navigate(next: Partial<EmployeeListQuery>) {
+    const updated: EmployeeListQuery = { q, tab, chapter, hometown, intro, page: 1, ...next };
+    startTransition(() => {
+      router.push("/admin/employees" + employeeListSearch(updated), { scroll: false });
     });
-    const direction = sort.asc ? 1 : -1;
-    return found.sort((a, b) => {
-      if (sort.key === "percent") return direction * (profilePercent(a) - profilePercent(b));
-      if (sort.key === "joined") return direction * (a.joinedOn ?? "").localeCompare(b.joinedOn ?? "");
-      return direction * (a.displayName ?? a.email).localeCompare(b.displayName ?? b.email, "vi");
-    });
-  }, [records, query, status, chapter, incomplete, sort]);
+  }
 
-  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
-  const current = Math.min(page, pages);
-  const visible = rows.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
-  const reset = () => { setQuery(""); setStatus("active"); setChapter(""); setIncomplete(false); setPage(1); };  const sortHeader = (key: SortKey, label: string) => (
-    <th aria-sort={sort.key === key ? (sort.asc ? "ascending" : "descending") : "none"}>
-      <button type="button" onClick={() => setSort({ key, asc: sort.key === key ? !sort.asc : true })}>
-        {label} {sort.key === key ? (sort.asc ? "↑" : "↓") : ""}
-      </button>
-    </th>
-  );
+  function onSearch(value: string) {
+    setQ(value);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => navigate({ q: value }), 300);
+  }
+
+  const countWorking = records.filter((r) => r.status === "working" || r.status === "on_leave").length;
+  const countLeft = records.filter((r) => r.status === "left").length;
+  const countAll = records.length;
+
+  const filtered = useMemo(() => {
+    return records.filter((r) => {
+      if (tab === "working" && r.status !== "working" && r.status !== "on_leave") return false;
+      if (tab === "left" && r.status !== "left") return false;
+      if (q) {
+        const fold = foldText(q);
+        if (!foldText(r.displayName ?? "").includes(fold) && !foldText(r.email).includes(fold))
+          return false;
+      }
+      if (chapter && !r.chapters.some((c) => c.id === chapter)) return false;
+      if (hometown && !foldText(r.hometown ?? "").includes(foldText(hometown))) return false;
+      if (intro === "written" && !r.about) return false;
+      if (intro === "missing" && r.about) return false;
+      return true;
+    });
+  }, [records, q, tab, chapter, hometown, intro]);
+
+  const missingCount = records.filter((r) => !r.avatarKey || !r.about).length;
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2" onChange={() => setPage(1)}>
-        <input type="search" className="sh-select min-w-[240px]" placeholder="Tìm tên, email, số điện thoại" aria-label="Tìm nhân sự" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <select className="sh-select" aria-label="Trạng thái" value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="active">Đang làm + Nghỉ phép</option>
-          {EMPLOYMENT_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
-          <option value="all">Tất cả trạng thái</option>
-        </select>
-        <select className="sh-select" aria-label="Chapter" value={chapter} onChange={(e) => setChapter(e.target.value)}>
-          <option value="">Tất cả Chapter</option>
-          {chapters.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          <option value="none">Chưa có Chapter</option>
-        </select>
-        <label className="flex items-center gap-2 text-caption">
-          <input type="checkbox" checked={incomplete} onChange={(e) => setIncomplete(e.target.checked)} />
-          Thiếu thông tin
-        </label>
+    <div>
+      {/* Page header */}
+      <div className="mb-6 flex flex-wrap items-start gap-4">
+        <div className="min-w-0 flex-1">
+          <h1 style={{ fontSize: 22, fontWeight: 700, color: "var(--fg)" }}>Employees</h1>
+          <p style={{ fontSize: 14, color: "var(--fg-2)", marginTop: 2 }}>
+            Hồ sơ nhân sự đã và đang làm việc tại công ty
+          </p>
+        </div>
+        <AddEmployeeButton />
       </div>
 
-      {rows.length === 0 ? (
-        <div className="sh-card p-8 text-center">
-          <p className="text-muted">Không có nhân sự phù hợp.</p>
-          <button type="button" className="mt-2 underline" onClick={reset}>Xoá bộ lọc</button>
-        </div>
-      ) : (
-        <div className="sh-table-wrap">
-          <table className="sh-table min-w-[900px]">
-            <thead>
-              <tr>
-                {sortHeader("name", "Họ tên")}
-                <th>SĐT</th>
-                <th>Chapter</th>
-                <th>Chức danh</th>
-                {sortHeader("joined", "Ngày vào")}
-                <th>Trạng thái</th>
-                {sortHeader("percent", "Hồ sơ")}
-              <th>
-                <span className="sr-only">Thao tác</span>
-              </th>
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map((r) => {
-                const name = r.displayName ?? r.email;
-                const missing = missingProfileFields(r);
-                return (
-                  <tr key={r.id}>
-                    <td>
-                      <Link href={`/admin/employees?edit=${r.id}`} className="flex items-center gap-3">
-                        <EmployeeAvatar person={{ username: name, avatar: employeeAvatarUrl(r.id, r.avatarKey) }} />
-                        <span>
-                          <span className="block font-medium">{name}</span>
-                          <span className="block text-caption text-muted">{r.email}</span>
-                        </span>
-                      </Link>
-                    </td>
-                    <td>{r.phone ?? "—"}</td>
-                    <td>{r.chapters.map((c) => c.name).join(", ") || "—"}</td>
-                    <td>{r.jobTitle ?? "—"}</td>
-                    <td>{formatDate(r.joinedOn)}</td>
-                    <td>{STATUS_LABELS[r.status]}</td>
-                    <td title={missing.length ? `Thiếu: ${missing.join(", ")}` : undefined}>{profilePercent(r)}%</td>
-                  <td>
-                    <RecordRowMenu record={r} viewerId={viewerId} viewerIsAdmin={viewerIsAdmin} />
-                  </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+      {/* Tabs */}
+      <div className="sh-tabs mb-4" role="tablist">
+        {(
+          [
+            ["all", "All", countAll],
+            ["working", "Working", countWorking],
+            ["left", "Former", countLeft],
+          ] as const
+        ).map(([key, label, count]) => (
+          <button
+            key={key}
+            role="tab"
+            aria-selected={tab === key}
+            className={`sh-tab${tab === key ? " sh-tab--active" : ""}`}
+            onClick={() => {
+              setTab(key);
+              navigate({ tab: key });
+            }}
+          >
+            {label} ({count})
+          </button>
+        ))}
+      </div>
+
+      {/* Filters */}
+      <div className="mb-4 flex flex-wrap gap-2">
+        <input
+          type="search"
+          placeholder="Search…"
+          className="sh-input"
+          style={{ flex: "0 1 300px" }}
+          value={q}
+          onChange={(e) => onSearch(e.target.value)}
+        />
+        <select
+          className="sh-input"
+          style={{ width: 160 }}
+          value={chapter}
+          onChange={(e) => {
+            setChapter(e.target.value);
+            navigate({ chapter: e.target.value });
+          }}
+        >
+          <option value="">All chapters</option>
+          {chapters.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+        <select
+          className="sh-input"
+          style={{ width: 180 }}
+          value={hometown}
+          onChange={(e) => {
+            setHometown(e.target.value);
+            navigate({ hometown: e.target.value });
+          }}
+        >
+          <option value="">All cities</option>
+          {PROVINCES.map((p) => (
+            <option key={p} value={p}>
+              {p}
+            </option>
+          ))}
+        </select>
+        <select
+          className="sh-input"
+          style={{ width: 200 }}
+          value={intro}
+          onChange={(e) => {
+            const val = e.target.value as EmployeeListQuery["intro"];
+            setIntro(val);
+            navigate({ intro: val });
+          }}
+        >
+          <option value="any">Any introduction</option>
+          <option value="written">Written</option>
+          <option value="missing">Missing</option>
+        </select>
+      </div>
+
+      {/* Banner */}
+      {missingCount > 0 && (
+        <div className="sh-banner sh-banner--neutral mb-4">
+          {missingCount} profile{missingCount !== 1 ? "s have" : " has"} no photo or introduction. It
+          still appears in Meet the team, with initials in place of the photo.
         </div>
       )}
 
-      <div className="flex items-center justify-between text-caption text-muted">
-        <span>{rows.length} nhân sự · trang {current}/{pages}</span>
-        <span className="flex gap-3">
-          <button type="button" disabled={current === 1} onClick={() => setPage(current - 1)}>Trước</button>
-          <button type="button" disabled={current === pages} onClick={() => setPage(current + 1)}>Sau</button>
-        </span>
+      {/* Table */}
+      <div className="sh-table-wrap">
+        <table className="sh-table">
+          <thead>
+            <tr>
+              <th style={{ width: "23%" }}>Employee</th>
+              <th style={{ width: "9%" }}>Chapter</th>
+              <th style={{ width: "11%" }}>Date of birth</th>
+              <th style={{ width: "11%" }}>Hometown</th>
+              <th style={{ width: "12%" }}>Phone</th>
+              <th style={{ width: "12%" }}>Introduction</th>
+              <th style={{ width: "11%" }}>Status</th>
+              <th style={{ width: "11%" }}>Last updated</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.map((r) => (
+              <tr key={r.id}>
+                <td>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <EmployeeRowAvatar record={r} />
+                    <div className="min-w-0">
+                      <Link
+                        href={`/admin/employees?edit=${r.id}`}
+                        className="block truncate hover:underline"
+                        style={{ fontSize: 14, fontWeight: 600, color: "var(--fg)" }}
+                      >
+                        {r.displayName ?? r.email}
+                      </Link>
+                      <span
+                        className="block truncate"
+                        style={{ fontSize: 12, color: "var(--fg-2)" }}
+                      >
+                        {r.email}
+                      </span>
+                    </div>
+                  </div>
+                </td>
+                <td>{r.chapters[0]?.name ?? ""}</td>
+                <td>
+                  {r.birthDate
+                    ? r.birthDate.slice(0, 4)
+                    : r.birthYear
+                      ? String(r.birthYear)
+                      : ""}
+                </td>
+                <td>{r.hometown ?? ""}</td>
+                <td>{r.phone ?? ""}</td>
+                <td>
+                  {r.about ? (
+                    <span className="sh-chip sh-chip--outline inline-flex items-center gap-1">
+                      <CheckCircle size={14} />
+                      Written
+                    </span>
+                  ) : (
+                    <span className="sh-chip sh-chip--warning inline-flex items-center gap-1">
+                      <TriangleAlert size={14} />
+                      Missing
+                    </span>
+                  )}
+                </td>
+                <td>
+                  {r.status === "working" || r.status === "on_leave" ? (
+                    <span className="sh-chip sh-chip--success">Working</span>
+                  ) : (
+                    <span className="sh-chip sh-chip--neutral inline-flex items-center gap-1">
+                      <Calendar size={14} />
+                      Former
+                    </span>
+                  )}
+                </td>
+                <td style={{ color: "var(--fg-2)" }}>{formatDate(r.updatedAt)}</td>
+              </tr>
+            ))}
+            {filtered.length === 0 && (
+              <tr>
+                <td
+                  colSpan={8}
+                  className="text-center py-8"
+                  style={{ color: "var(--fg-2)", fontSize: 14 }}
+                >
+                  No employees match the current filters.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
       </div>
     </div>
   );

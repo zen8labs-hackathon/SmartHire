@@ -32,7 +32,7 @@ export function AddEmployeeButton() {
       if (result.status === "ok") {
         toast.success(result.message);
         close();
-        router.push(`/admin/employees/${result.id}`);
+        router.push(`/admin/employees?edit=${result.id}`);
       } else {
         setError(result);
       }
@@ -54,9 +54,9 @@ export function AddEmployeeButton() {
   );
 
   return (
-    <div className="mb-4 flex justify-end gap-2">
+    <>
       <Button variant="primary" onClick={() => setOpen(true)}>
-        Thêm nhân sự
+        Add employee
       </Button>
       {open && (
         <div className="sh-backdrop" onMouseDown={(e) => e.target === e.currentTarget && !pending && close()}>
@@ -74,7 +74,7 @@ export function AddEmployeeButton() {
               {error && (
                 <p role="alert" className="mt-3 text-danger">
                   {error.message}{" "}
-                  {error.id && <Link href={`/admin/employees/${error.id}`}>Mở hồ sơ</Link>}
+                  {error.id && <Link href={`/admin/employees?edit=${error.id}`}>Mở hồ sơ</Link>}
                 </p>
               )}
             </div>
@@ -89,6 +89,6 @@ export function AddEmployeeButton() {
           </form>
         </div>
       )}
-    </div>
+    </>
   );
 }

@@ -219,6 +219,122 @@ export async function deleteEmployeeRecord(id: string): Promise<ActionResult> {
   }
 }
 
+const dialogSchema = z.object({
+  displayName: name,
+  birthDate: optionalDate,
+  hometown: optionalText(100, "Quê quán"),
+  phone: optionalText(32, "Số điện thoại").refine(
+    (v) => !v || /^\+?[\d ()-]+$/.test(v),
+    "Số điện thoại không hợp lệ.",
+  ),
+  about: optionalText(500, "Giới thiệu"),
+  email: email,
+  chapterId: z.string(),
+  status: z.enum(["working", "left"]),
+  leftOn: optionalDate,
+});
+
+export async function saveEmployeeDialog(
+  id: string,
+  input: unknown,
+  expectedUpdatedAt?: string,
+): Promise<ActionResult> {
+  const auth = await requireHr();
+  if (!auth) return DENIED;
+  if (!UUID_RE.test(id)) return fail("Yêu cầu không hợp lệ.");
+
+  const parsed = dialogSchema.safeParse(input);
+  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ.");
+  const data = parsed.data;
+
+  try {
+    const record = await getEmployeeRecord(getPool(), id);
+    if (!record) return fail("Không tìm thấy hồ sơ.");
+
+    const isAdmin = auth.access.isAdmin;
+    const isSelf = auth.user.id === id;
+
+    if (data.about !== (record.about ?? "") && !isAdmin && !isSelf) {
+      return fail("HR không được sửa phần Giới thiệu của người khác.");
+    }
+    if (data.email !== record.email && record.hasSignedIn) {
+      return fail("Không thể đổi email sau khi nhân sự đã đăng nhập bằng SSO.");
+    }
+    if (record.role === "admin" && !isAdmin) {
+      return fail("Chỉ Admin được đổi trạng thái tài khoản Admin.");
+    }
+    if (data.status === "left" && id === auth.user.id) {
+      return fail("Bạn không thể tự chuyển mình sang Đã nghỉ.");
+    }
+    if (data.status === "left" && !data.leftOn) {
+      return fail("Vui lòng nhập ngày nghỉ việc.");
+    }
+    if (data.status === "left" && record.joinedOn && data.leftOn && data.leftOn < record.joinedOn) {
+      return fail("Ngày nghỉ không được trước ngày vào.");
+    }
+
+    let chapters: { chapterId: string; role: "head" | "member" }[] = [];
+    if (data.chapterId) {
+      if (!UUID_RE.test(data.chapterId)) return fail("Chapter không hợp lệ.");
+      const existing = await findExistingChapterIds(getPool(), [data.chapterId]);
+      if (existing.length !== 1) return fail("Chapter không hợp lệ.");
+      const existingRole = record.chapters.find((c) => c.id === data.chapterId)?.role ?? "member";
+      chapters = [{ chapterId: data.chapterId, role: existingRole }];
+    }
+
+    const patch: EmployeePatch = {
+      displayName: data.displayName,
+      birthDate: data.birthDate,
+      hometown: data.hometown,
+      phone: data.phone,
+      email: data.email,
+      chapters,
+      status: data.status,
+      leftOn: data.status === "left" ? data.leftOn : null,
+    };
+    if (isAdmin || isSelf) patch.about = data.about;
+    if (patch.birthDate) patch.birthYear = Number(patch.birthDate.slice(0, 4));
+
+    const result = await withTransaction(async (tx) => {
+      const outcome = await updateEmployeeRecord(tx, id, auth.user.id, patch, expectedUpdatedAt);
+      if (outcome === "ok" && data.status === "left") await revokeAllRefreshTokensForUser(tx, id);
+      return outcome;
+    });
+    if (result === "not_found") return fail("Không tìm thấy hồ sơ.");
+    if (result === "conflict") return fail("Hồ sơ vừa được người khác cập nhật. Hãy tải lại trang rồi sửa lại.");
+    revalidate();
+    return { status: "ok", message: "Đã lưu thay đổi." };
+  } catch (error) {
+    if (isUniqueViolation(error)) return fail("Email này đã được dùng cho một tài khoản khác.");
+    logApiError("Failed to save employee dialog", error);
+    return fail("Không thể lưu. Vui lòng thử lại.");
+  }
+}
+
+export async function removeEmployeeAvatar(id: string): Promise<ActionResult> {
+  const auth = await requireHr();
+  if (!auth) return DENIED;
+  if (!UUID_RE.test(id)) return fail("Yêu cầu không hợp lệ.");
+
+  try {
+    const record = await getEmployeeRecord(getPool(), id);
+    if (!record) return fail("Không tìm thấy hồ sơ.");
+    if (!record.avatarKey) return { status: "ok", message: "Không có ảnh để xoá." };
+    await withTransaction(async (tx) => {
+      await tx.query(
+        "UPDATE employee_profiles SET avatar_key = NULL, updated_at = now() WHERE user_id = $1",
+        [id],
+      );
+      await logEmployeeChange(tx, id, auth.user.id, "avatar", record.avatarKey, null);
+    });
+    revalidate();
+    return { status: "ok", message: "Đã xoá ảnh." };
+  } catch (error) {
+    logApiError("Failed to remove employee avatar", error);
+    return fail("Không thể xoá ảnh. Vui lòng thử lại.");
+  }
+}
+
 export async function uploadEmployeeAvatar(id: string, formData: FormData): Promise<ActionResult> {
   const auth = await requireHr();
   if (!auth) return DENIED;

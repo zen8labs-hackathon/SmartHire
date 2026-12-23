@@ -1,12 +1,9 @@
-export type EmployeeSortKey = "name" | "joined" | "percent";
-
 export type EmployeeListQuery = {
   q: string;
-  status: string;
+  tab: "working" | "left" | "all";
   chapter: string;
-  incomplete: boolean;
-  sort: EmployeeSortKey;
-  asc: boolean;
+  hometown: string;
+  intro: "any" | "written" | "missing";
   page: number;
 };
 
@@ -18,15 +15,15 @@ const text = (params: Params, key: string) => {
 };
 
 export function parseEmployeeListQuery(params: Params): EmployeeListQuery {
-  const sort = text(params, "sort");
+  const tab = text(params, "tab");
+  const intro = text(params, "intro");
   const page = Number(text(params, "page"));
   return {
     q: text(params, "q"),
-    status: text(params, "status") || "active",
+    tab: tab === "working" || tab === "left" ? tab : "all",
     chapter: text(params, "chapter"),
-    incomplete: text(params, "incomplete") === "1",
-    sort: sort === "joined" || sort === "percent" ? sort : "name",
-    asc: text(params, "asc") !== "0",
+    hometown: text(params, "hometown"),
+    intro: intro === "written" || intro === "missing" ? intro : "any",
     page: Number.isInteger(page) && page > 1 ? page : 1,
   };
 }
@@ -35,11 +32,10 @@ export function parseEmployeeListQuery(params: Params): EmployeeListQuery {
 export function employeeListSearch(query: EmployeeListQuery): string {
   const params = new URLSearchParams();
   if (query.q) params.set("q", query.q);
-  if (query.status !== "active") params.set("status", query.status);
+  if (query.tab !== "all") params.set("tab", query.tab);
   if (query.chapter) params.set("chapter", query.chapter);
-  if (query.incomplete) params.set("incomplete", "1");
-  if (query.sort !== "name") params.set("sort", query.sort);
-  if (!query.asc) params.set("asc", "0");
+  if (query.hometown) params.set("hometown", query.hometown);
+  if (query.intro !== "any") params.set("intro", query.intro);
   if (query.page > 1) params.set("page", String(query.page));
   const search = params.toString();
   return search ? `?${search}` : "";

@@ -1,17 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, useTransition, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
+import { Eye, Lock, Mail, Phone, X } from "lucide-react";
 import { useToast } from "@/components/admin/toast-provider";
-import { Button } from "@/components/ui";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { missingProfileFields, profilePercent, type EmployeeChange, type EmployeeRecord } from "@/lib/employee-records";
-import { Tabs } from "../position-management-2/ext";
-import { deleteEmployeeRecord } from "./actions";
-import { HistoryTab } from "./[id]/history-tab";
-import { PersonalSection } from "./[id]/personal-section";
-import { StatusSection } from "./[id]/status-section";
-import { WorkSection } from "./[id]/work-section";
+import { type EmployeeChange, type EmployeeRecord } from "@/lib/employee-records";
+import { PROVINCES } from "@/lib/provinces";
+import { employeeAvatarUrl } from "@/lib/employee-avatar";
+import { removeEmployeeAvatar, saveEmployeeDialog, uploadEmployeeAvatar } from "./actions";
+
+type ChapterOption = { id: string; name: string };
+function formatDate(iso: string | null) {
+  if (!iso) return "";
+  const [y, m, d] = iso.slice(0, 10).split("-");
+  return `${d}/${m}/${y}`;
+}
+
+function statusChip(status: EmployeeRecord["status"]) {
+  if (status === "working" || status === "on_leave") {
+    return <span className="sh-chip sh-chip--success">Working</span>;
+  }
+  return <span className="sh-chip sh-chip--neutral">Former</span>;
+}
 
 export function EditEmployeeDialog({
   record,
@@ -23,101 +33,526 @@ export function EditEmployeeDialog({
 }: {
   record: EmployeeRecord;
   changes: EmployeeChange[];
-  chapters: { id: string; name: string }[];
+  chapters: ChapterOption[];
   viewerIsAdmin: boolean;
   viewerId: string;
   closeHref: string;
 }) {
   const router = useRouter();
   const toast = useToast();
-  const [tab, setTab] = useState("profile");
-  const [confirming, setConfirming] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  const [pending, startTransition] = useTransition();
+  const fileRef = useRef<HTMLInputElement>(null);
 
-  const isSelf = record.id === viewerId;
-  const adminAccountLocked = record.role === "admin" && !viewerIsAdmin;
-  const missing = missingProfileFields(record);
-  const name = record.displayName ?? record.email;
+  const initChapterId = record.chapters[0]?.id ?? "";
 
-  async function remove() {
-    setDeleting(true);
-    const result = await deleteEmployeeRecord(record.id);
-    if (result.status === "ok") {
-      toast.success(result.message);
-      router.push("/admin/employees");
-      return;
-    }
-    toast.error(result.message);
-    setDeleting(false);
-    setConfirming(false);
+  const [form, setForm] = useState({
+    displayName: record.displayName ?? "",
+    birthDate: record.birthDate ?? "",
+    hometown: record.hometown ?? "",
+    phone: record.phone ?? "",
+    about: record.about ?? "",
+    email: record.email,
+    chapterId: initChapterId,
+    status: (record.status === "left" ? "left" : "working") as "working" | "left",
+    leftOn: record.leftOn ?? "",
+  });
+
+  const [photoUrl, setPhotoUrl] = useState<string | undefined>(
+    employeeAvatarUrl(record.id, record.avatarKey),
+  );
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const isHr = !viewerIsAdmin;
+  const isSelf = viewerId === record.id;
+  const bioReadonly = isHr && !isSelf;
+
+  function set<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
+    setForm((f) => ({ ...f, [key]: value }));
   }
+
+  async function onPhotoChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPhotoUploading(true);
+    const fd = new FormData();
+    fd.append("avatar", file);
+    const result = await uploadEmployeeAvatar(record.id, fd);
+    setPhotoUploading(false);
+    if (result.status === "ok" && result.id) {
+      setPhotoUrl(result.id);
+      toast.success("Photo updated.");
+    } else {
+      toast.error(result.message);
+    }
+    if (fileRef.current) fileRef.current.value = "";
+  }
+
+  function onRemovePhoto() {
+    startTransition(async () => {
+      const result = await removeEmployeeAvatar(record.id);
+      if (result.status === "ok") {
+        setPhotoUrl(undefined);
+      } else {
+        toast.error(result.message);
+      }
+    });
+  }
+
+  function onSave() {
+    setError(null);
+    startTransition(async () => {
+      const result = await saveEmployeeDialog(record.id, form, record.updatedAt);
+      if (result.status === "ok") {
+        toast.success(result.message);
+        router.push(closeHref);
+      } else {
+        setError(result.message);
+      }
+    });
+  }
+
+  // --- Live preview values ---
+  const previewName = form.displayName || record.email;
+  const previewChapter = chapters.find((c) => c.id === form.chapterId)?.name ?? null;
+  const previewBirthYear = form.birthDate
+    ? form.birthDate.slice(0, 4)
+    : record.birthYear
+      ? String(record.birthYear)
+      : null;
+  const previewMeta = [
+    previewBirthYear ? `Born ${previewBirthYear}` : null,
+    form.hometown ? `from ${form.hometown}` : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  const lastChange = changes[0];
 
   return (
     <div
       className="sh-backdrop"
-      onMouseDown={(e) => { if (e.target === e.currentTarget) router.push(closeHref); }}
+      onMouseDown={(e) => e.target === e.currentTarget && !pending && router.push(closeHref)}
     >
       <div
-        className="sh-dialog w-full max-w-2xl"
-        style={{ maxHeight: "90vh", display: "flex", flexDirection: "column" }}
+        className="sh-dialog"
+        style={{ maxWidth: 1040, width: "100%" }}
+        onKeyDown={(e) => e.key === "Escape" && !pending && router.push(closeHref)}
       >
-        <div className="sh-dialog__head">
-          <div className="flex flex-1 flex-col gap-0.5">
-            <h2 className="sh-dialog__title">{name}</h2>
-            <p className="text-caption text-muted">
-              Hồ sơ hoàn thiện {profilePercent(record)}%
-              {missing.length ? ` · Còn thiếu: ${missing.join(", ")}` : ""}
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            {!isSelf && !adminAccountLocked && (
-              <Button variant="danger-ghost" onClick={() => setConfirming(true)}>Xóa hồ sơ</Button>
+        {/* Head */}
+        <div className="sh-dialog__head" style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <h2
+            className="sh-dialog__title"
+            style={{ flex: 1, fontSize: 18, fontWeight: 600, margin: 0 }}
+          >
+            Edit profile: {record.displayName ?? record.email}
+          </h2>
+          {statusChip(form.status === "left" ? "left" : record.status)}
+          <button
+            type="button"
+            className="sh-iconbtn"
+            onClick={() => router.push(closeHref)}
+            aria-label="Close"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div
+          className="sh-dialog__body"
+          style={{ display: "flex", flexWrap: "wrap", gap: 32, padding: "24px 24px 0" }}
+        >
+          {/* Form column */}
+          <div style={{ flex: "2 1 480px", minWidth: 0 }}>
+            {/* Photo */}
+            <div className="mb-5" style={{ display: "flex", alignItems: "flex-start", gap: 16 }}>
+              <div
+                style={{
+                  width: 72,
+                  height: 90,
+                  borderRadius: 8,
+                  border: "1px solid var(--border)",
+                  overflow: "hidden",
+                  flexShrink: 0,
+                  background: "var(--surface-2)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {photoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={photoUrl}
+                    alt=""
+                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                  />
+                ) : (
+                  <span style={{ fontSize: 20, fontWeight: 600, color: "var(--fg-2)" }}>
+                    {previewName
+                      .trim()
+                      .split(/\s+/)
+                      .slice(-2)
+                      .map((w) => w[0])
+                      .join("")
+                      .toUpperCase()}
+                  </span>
+                )}
+              </div>
+              <div>
+                <div style={{ display: "flex", gap: 8, marginBottom: 6 }}>
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    onChange={onPhotoChange}
+                  />
+                  <button
+                    type="button"
+                    className="sh-btn sh-btn--secondary sh-btn--sm"
+                    onClick={() => fileRef.current?.click()}
+                    disabled={photoUploading || pending}
+                  >
+                    {photoUploading ? "Uploading…" : "Replace photo"}
+                  </button>
+                  {photoUrl && (
+                    <button
+                      type="button"
+                      className="sh-btn sh-btn--danger-ghost sh-btn--sm"
+                      onClick={onRemovePhoto}
+                      disabled={pending}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+                <p style={{ fontSize: 12, color: "var(--fg-2)", margin: 0 }}>
+                  Portrait, cropped to 4:5.
+                </p>
+              </div>
+            </div>
+
+            {/* Fields grid */}
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "14px 16px" }}>
+              {/* Full name */}
+              <label style={{ flex: "1 1 240px", display: "flex", flexDirection: "column", gap: 4 }}>
+                <span className="sh-field__label">Full name</span>
+                <input
+                  className="sh-input"
+                  value={form.displayName}
+                  onChange={(e) => set("displayName", e.target.value)}
+                  maxLength={100}
+                  disabled={pending}
+                />
+              </label>
+
+              {/* Date of birth */}
+              <label style={{ flex: "1 1 240px", display: "flex", flexDirection: "column", gap: 4 }}>
+                <span className="sh-field__label">Date of birth</span>
+                <input
+                  className="sh-input"
+                  type="date"
+                  value={form.birthDate}
+                  onChange={(e) => set("birthDate", e.target.value)}
+                  disabled={pending}
+                />
+                <span style={{ fontSize: 12, color: "var(--fg-2)" }}>
+                  Colleagues only see YEAR.
+                </span>
+              </label>
+
+              {/* Hometown */}
+              <label style={{ flex: "1 1 240px", display: "flex", flexDirection: "column", gap: 4 }}>
+                <span className="sh-field__label">Hometown</span>
+                <select
+                  className="sh-input"
+                  value={form.hometown}
+                  onChange={(e) => set("hometown", e.target.value)}
+                  disabled={pending}
+                >
+                  <option value="">—</option>
+                  {PROVINCES.map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              {/* Chapter */}
+              <label style={{ flex: "1 1 240px", display: "flex", flexDirection: "column", gap: 4 }}>
+                <span className="sh-field__label">Chapter</span>
+                <select
+                  className="sh-input"
+                  value={form.chapterId}
+                  onChange={(e) => set("chapterId", e.target.value)}
+                  disabled={pending}
+                >
+                  <option value="">—</option>
+                  {chapters.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+                <span style={{ fontSize: 12, color: "var(--fg-2)" }}>
+                  Shown under the name in Meet the team.
+                </span>
+              </label>
+
+              {/* Phone */}
+              <label style={{ flex: "1 1 240px", display: "flex", flexDirection: "column", gap: 4 }}>
+                <span className="sh-field__label">Phone</span>
+                <input
+                  className="sh-input"
+                  type="tel"
+                  value={form.phone}
+                  onChange={(e) => set("phone", e.target.value)}
+                  maxLength={32}
+                  disabled={pending}
+                />
+              </label>
+
+              {/* Company email */}
+              <label style={{ flex: "1 1 240px", display: "flex", flexDirection: "column", gap: 4 }}>
+                <span className="sh-field__label">Company email</span>
+                <input
+                  className="sh-input"
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => set("email", e.target.value)}
+                  maxLength={254}
+                  disabled={pending || record.hasSignedIn}
+                />
+                <span style={{ fontSize: 12, color: "var(--fg-2)" }}>
+                  {record.hasSignedIn
+                    ? "Cannot change after the employee has signed in."
+                    : "Must match the Azure AD sign-in."}
+                </span>
+              </label>
+
+              {/* Employment status */}
+              <label style={{ flex: "1 1 240px", display: "flex", flexDirection: "column", gap: 4 }}>
+                <span className="sh-field__label">Employment status</span>
+                <select
+                  className="sh-input"
+                  value={form.status}
+                  onChange={(e) => set("status", e.target.value as "working" | "left")}
+                  disabled={pending || (record.role === "admin" && !viewerIsAdmin) || record.id === viewerId}
+                >
+                  <option value="working">Working</option>
+                  <option value="left">Former</option>
+                </select>
+                <span style={{ fontSize: 12, color: "var(--fg-2)" }}>
+                  Former employees are removed from Meet the team.
+                </span>
+              </label>
+
+              {/* Date left – shown only when Former */}
+              {form.status === "left" && (
+                <label
+                  style={{ flex: "1 1 240px", display: "flex", flexDirection: "column", gap: 4 }}
+                >
+                  <span className="sh-field__label">Date left</span>
+                  <input
+                    className="sh-input"
+                    type="date"
+                    value={form.leftOn}
+                    onChange={(e) => set("leftOn", e.target.value)}
+                    disabled={pending}
+                  />
+                </label>
+              )}
+            </div>
+
+            {/* Introduction */}
+            <div className="mt-4">
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+                <span className="sh-field__label" style={{ margin: 0 }}>
+                  Introduction
+                </span>
+                {bioReadonly && (
+                  <span className="sh-chip sh-chip--lock inline-flex items-center gap-1">
+                    <Lock size={12} />
+                    Read-only for HR
+                  </span>
+                )}
+              </div>
+              <textarea
+                className="sh-input"
+                style={{ width: "100%", minHeight: 100, resize: "vertical" }}
+                value={form.about}
+                onChange={(e) => set("about", e.target.value)}
+                maxLength={500}
+                readOnly={bioReadonly}
+                disabled={pending}
+              />
+              <p style={{ fontSize: 12, color: "var(--fg-2)", marginTop: 4 }}>
+                {bioReadonly
+                  ? `These are ${record.displayName ?? "this person"}'s own words. Only ${record.displayName ?? "they"} or an Admin can change them.`
+                  : `Written by ${record.displayName ?? record.email}. As Admin you can edit it.`}
+              </p>
+            </div>
+
+            {/* Error */}
+            {error && (
+              <p role="alert" style={{ color: "var(--danger)", fontSize: 14, marginTop: 12 }}>
+                {error}
+              </p>
             )}
-            <button
-              type="button"
-              className="rounded-md px-2 py-1 text-muted hover:bg-black/5 dark:hover:bg-white/10"
-              aria-label="Đóng"
-              onClick={() => router.push(closeHref)}
+          </div>
+
+          {/* Preview column */}
+          <div style={{ flex: "1 1 280px", maxWidth: 320 }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                marginBottom: 12,
+                fontSize: 14,
+                fontWeight: 600,
+                color: "var(--fg-2)",
+              }}
             >
-              ✕
-            </button>
+              <Eye size={16} />
+              What colleagues see
+            </div>
+            <div className="sh-card" style={{ overflow: "hidden", padding: 0 }}>
+              {/* Photo */}
+              <div
+                style={{
+                  width: "100%",
+                  height: 270,
+                  background: "var(--surface-2)",
+                  overflow: "hidden",
+                }}
+              >
+                {photoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={photoUrl}
+                    alt=""
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      objectPosition: "50% 40%",
+                    }}
+                  />
+                ) : (
+                  <div
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: 36,
+                      fontWeight: 700,
+                      color: "var(--fg-2)",
+                    }}
+                  >
+                    {previewName
+                      .trim()
+                      .split(/\s+/)
+                      .slice(-2)
+                      .map((w) => w[0])
+                      .join("")
+                      .toUpperCase()}
+                  </div>
+                )}
+              </div>
+
+              {/* Info */}
+              <div style={{ padding: "16px 16px 12px" }}>
+                <div
+                  style={{ fontSize: 20, fontWeight: 600, color: "var(--fg)", marginBottom: 2 }}
+                >
+                  {previewName}
+                </div>
+                {previewChapter && (
+                  <div
+                    style={{ fontSize: 14, color: "var(--accent)", marginBottom: 4 }}
+                  >
+                    {previewChapter} chapter
+                  </div>
+                )}
+                {previewMeta && (
+                  <div
+                    style={{ fontSize: 14, color: "var(--fg-2)", marginBottom: 8 }}
+                  >
+                    {previewMeta}
+                  </div>
+                )}
+                {form.about && (
+                  <p
+                    style={{
+                      fontSize: 14,
+                      lineHeight: 1.65,
+                      color: "var(--fg)",
+                      margin: "0 0 10px",
+                    }}
+                  >
+                    {form.about}
+                  </p>
+                )}
+                <div
+                  style={{
+                    borderTop: "1px solid var(--border)",
+                    paddingTop: 10,
+                    fontSize: 13,
+                    color: "var(--fg-2)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 2,
+                  }}
+                >
+                  {form.email && (
+                    <span className="inline-flex items-center gap-1">
+                      <Mail size={12} />
+                      {form.email}
+                    </span>
+                  )}
+                  {form.phone && (
+                    <span className="inline-flex items-center gap-1">
+                      <Phone size={12} />
+                      {form.phone}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div className="overflow-y-auto px-6 pb-6">
-          <Tabs
-            value={tab}
-            onChange={setTab}
-            variant="segmented"
-            tabs={[
-              { id: "profile", label: "Hồ sơ" },
-              { id: "history", label: "Lịch sử", count: changes.length },
-            ]}
-          />
-          <div className={tab === "profile" ? "flex flex-col gap-4 pt-4" : "hidden"}>
-            <PersonalSection record={record} aboutReadOnly={!viewerIsAdmin && !isSelf} />
-            <WorkSection record={record} chapters={chapters} />
-            <StatusSection record={record} readOnly={adminAccountLocked} isSelf={isSelf} />
-          </div>
-          {tab === "history" && (
-            <div className="pt-4">
-              <HistoryTab changes={changes} />
-            </div>
-          )}
+        {/* Footer */}
+        <div className="sh-dialog__foot">
+          <span style={{ fontSize: 12, color: "var(--fg-2)", marginRight: "auto" }}>
+            {lastChange
+              ? `Updated ${formatDate(lastChange.changedAt)} by ${lastChange.editor ?? "system"}`
+              : `Updated ${formatDate(record.updatedAt)}`}
+          </span>
+          <button
+            type="button"
+            className="sh-btn sh-btn--secondary"
+            disabled={pending}
+            onClick={() => router.push(closeHref)}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="sh-btn sh-btn--primary"
+            disabled={pending}
+            onClick={onSave}
+          >
+            {pending ? "Saving…" : "Save changes"}
+          </button>
         </div>
       </div>
-
-      <ConfirmDialog
-        open={confirming}
-        title="Xóa hồ sơ nhân sự?"
-        consequence={`Toàn bộ dữ liệu của ${name} sẽ bị xóa vĩnh viễn. Nếu người này đã nghỉ việc, hãy đổi trạng thái thay vì xóa.`}
-        confirmLabel="Xóa"
-        cancelLabel="Hủy"
-        destructive
-        loading={deleting}
-        onConfirm={remove}
-        onCancel={() => setConfirming(false)}
-      />
     </div>
   );
 }

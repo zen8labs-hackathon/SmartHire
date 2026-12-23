@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { PageHeader } from "@/components/admin/shell/page-header";
 import { getRequestAuth } from "@/lib/admin/request-auth";
 import { listChapters } from "@/lib/db/chapters";
 import { getPool } from "@/lib/db/config/client";
 import { getEmployeeRecord, listEmployeeChanges, listEmployeeRecords } from "@/lib/db/employee-records";
 import { parseEmployeeListQuery } from "@/lib/employee-list-query";
-import { AddEmployeeButton } from "./add-employee-button";
 import { EditEmployeeDialog } from "./edit-employee-dialog";
 import { EmployeeRecordsList } from "./employee-records-list";
 
@@ -44,8 +42,6 @@ export default async function EmployeeRecordsPage({
 
   return (
     <>
-      <PageHeader title="Hồ sơ nhân sự" description="Dữ liệu nhân sự đã và đang làm việc tại công ty" />
-      <AddEmployeeButton />
       <EmployeeRecordsList
         records={records}
         chapters={chapterOptions}
