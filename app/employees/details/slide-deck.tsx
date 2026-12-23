@@ -11,6 +11,8 @@ type DeckProps = {
   person: EmployeeDetails;
   position: SlidePosition;
   slides: EmployeeSlideLink[];
+  viewerId?: string;
+  myProfileHref?: string;
 };
 
 function atEdge(element: HTMLElement, delta: number) {
@@ -19,7 +21,7 @@ function atEdge(element: HTMLElement, delta: number) {
     : element.scrollTop + element.clientHeight >= element.scrollHeight - 1;
 }
 
-export function SlideDeck({ person, position, slides }: DeckProps) {
+export function SlideDeck({ person, position, slides, viewerId, myProfileHref }: DeckProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const stage = useRef<HTMLDivElement>(null);
@@ -135,6 +137,15 @@ export function SlideDeck({ person, position, slides }: DeckProps) {
           <Presentation aria-hidden size={22} className="hidden sm:block" /> Hồ sơ nhân viên
         </h1>
         <div className="flex items-center gap-4">
+          {person.id === viewerId && myProfileHref && (
+            <button
+              type="button"
+              className="sh-btn sh-btn--secondary sh-btn--sm"
+              onClick={() => navigate(myProfileHref)}
+            >
+              Hồ sơ của tôi
+            </button>
+          )}
           <div className="hidden h-1.5 w-28 overflow-hidden rounded-full bg-surface-subtle sm:block">
             <div className="h-full rounded-full bg-heading motion-safe:transition-all"
               style={{ width: `${100 * position.index / position.count}%` }} />
