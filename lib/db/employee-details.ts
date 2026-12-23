@@ -13,13 +13,18 @@ type DetailsRow = {
   phone: string | null;
   about: string | null;
   avatar_key: string | null;
+  chapter: string | null;
 };
 
 export async function getEmployeeDetails(id: string, viewerId: string): Promise<EmployeeDetails | null> {
   if (!z.uuid().safeParse(id).success) return null;
   const { rows: [row] } = await getPool().query<DetailsRow>(
     `SELECT target.id, coalesce(ep.display_name, target.username) AS username, target.email,
-            coalesce(extract(year FROM ep.birth_date)::int, ep.birth_year)::text AS birth_year, ep.hometown, ep.phone, ep.about, ep.avatar_key
+            coalesce(extract(year FROM ep.birth_date)::int, ep.birth_year)::text AS birth_year,
+            ep.hometown, ep.phone, ep.about, ep.avatar_key,
+            (SELECT string_agg(c.name, ', ' ORDER BY c.name)
+               FROM profile_chapters pc JOIN chapters c ON c.id = pc.chapter_id
+               WHERE pc.profile_id = target.id) AS chapter
      FROM users target
      JOIN users viewer ON viewer.id = $2 AND viewer.deleted_at IS NULL
      JOIN employee_profiles ep ON ep.user_id = target.id AND ep.employment_status <> 'left'
@@ -31,6 +36,7 @@ export async function getEmployeeDetails(id: string, viewerId: string): Promise<
     id: row.id,
     username: row.username,
     email: row.email,
+    chapter: row.chapter ?? undefined,
     avatar: employeeAvatarUrl(row.id, row.avatar_key),
     fields: {
       birthYear: row.birth_year ?? "",

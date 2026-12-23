@@ -22,6 +22,7 @@ export type EmployeeDetails = {
   id: string;
   username: string;
   email: string;
+  chapter?: string;
   fields: EmployeeFields;
   avatar?: string;
 };
