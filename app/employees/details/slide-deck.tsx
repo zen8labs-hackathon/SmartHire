@@ -1,11 +1,10 @@
 "use client";
 
-import { Presentation } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useTransition } from "react";
-import { EmployeeAvatar } from "@/app/admin/employees/employee-profile";
 import type { EmployeeDetails, EmployeeSlideLink, SlidePosition } from "@/lib/employee-details";
-import { EmployeeDetailView } from "./employee-details";
+import { EmployeeDetailView, PeekPhoto } from "./employee-details";
 
 type DeckProps = {
   person: EmployeeDetails;
@@ -25,33 +24,26 @@ export function SlideDeck({ person, position, slides, viewerId, myProfileHref }:
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const stage = useRef<HTMLDivElement>(null);
-  const list = useRef<HTMLElement>(null);
-  const selected = useRef<HTMLButtonElement>(null);
   const lastIndex = useRef(position.index);
   const wheel = useRef({ time: 0, distance: 0, consumed: false });
   const { previous, next } = position;
 
-  useEffect(() => {
-    const nav = list.current;
-    if (!nav) return;
-    const reveal = () => selected.current?.scrollIntoView({ block: "nearest", inline: "center" });
-    const observer = new ResizeObserver(reveal);
-    observer.observe(nav);
-    return () => observer.disconnect();
-  }, []);
+  const leftSlide = slides[position.index - 2];
+  const rightSlide = slides[position.index];
 
   useEffect(() => {
     const area = stage.current;
     if (!area) return;
     const direction = Math.sign(position.index - lastIndex.current);
     lastIndex.current = position.index;
-    area.scrollTop = 0;
-    selected.current?.scrollIntoView({ block: "nearest", inline: "center" });
     if (direction && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      area.firstElementChild?.animate([
-        { transform: `translateY(${direction * 44}px)`, opacity: 0.5 },
-        { transform: "translateY(0)", opacity: 1 },
-      ], { duration: 220, easing: "ease-out" });
+      area.querySelector("article")?.animate(
+        [
+          { transform: `translateY(${direction * 28}px)`, opacity: 0.5 },
+          { transform: "translateY(0)", opacity: 1 },
+        ],
+        { duration: 200, easing: "ease-out" },
+      );
     }
   }, [person.id, position.index]);
 
@@ -63,12 +55,8 @@ export function SlideDeck({ person, position, slides, viewerId, myProfileHref }:
   useEffect(() => {
     const area = stage.current;
     if (!area) return;
-    function move(delta: number) {
-      navigate(delta > 0 ? next : previous);
-    }
+    function move(delta: number) { navigate(delta > 0 ? next : previous); }
 
-    // A trackpad can send many events after fingers leave the pad. Consume
-    // only one slide per gesture, including while the next profile loads.
     function onWheel(event: WheelEvent) {
       if (event.ctrlKey || event.metaKey || event.defaultPrevented) return;
       const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
@@ -80,7 +68,7 @@ export function SlideDeck({ person, position, slides, viewerId, myProfileHref }:
         gesture.consumed = false;
       }
       gesture.time = event.timeStamp;
-      if (pending || (!horizontal && !atEdge(area!, delta))) {
+      if (pending || (!horizontal && !atEdge(area as HTMLElement, delta))) {
         gesture.consumed = true;
         return;
       }
@@ -97,7 +85,7 @@ export function SlideDeck({ person, position, slides, viewerId, myProfileHref }:
       const finger = event.touches[0];
       touch = event.touches.length === 1 && !pending ? {
         x: finger.clientX, y: finger.clientY,
-        top: atEdge(area!, -1), bottom: atEdge(area!, 1),
+        top: atEdge(area as HTMLElement, -1), bottom: atEdge(area as HTMLElement, 1),
       } : undefined;
     }
     function onEnd(event: TouchEvent) {
@@ -132,64 +120,75 @@ export function SlideDeck({ person, position, slides, viewerId, myProfileHref }:
 
   return (
     <main className="flex h-dvh flex-col overflow-hidden bg-surface-subtle text-foreground">
-      <header className="flex min-h-16 shrink-0 items-center justify-between gap-2 border-b border-divider bg-surface px-4 md:px-6">
-        <h1 className="flex items-center gap-3 text-page font-semibold text-heading">
-          <Presentation aria-hidden size={22} className="hidden sm:block" /> Hồ sơ nhân viên
-        </h1>
-        <div className="flex items-center gap-4">
-          {person.id === viewerId && myProfileHref && (
-            <button
-              type="button"
-              className="sh-btn sh-btn--secondary sh-btn--sm"
-              onClick={() => navigate(myProfileHref)}
-            >
-              Hồ sơ của tôi
-            </button>
-          )}
-          <div className="hidden h-1.5 w-28 overflow-hidden rounded-full bg-surface-subtle sm:block">
-            <div className="h-full rounded-full bg-heading motion-safe:transition-all"
-              style={{ width: `${100 * position.index / position.count}%` }} />
-          </div>
-          <span className="whitespace-nowrap text-sm font-medium tabular-nums text-heading" aria-live="polite">
-            {position.index} / {position.count}
-          </span>
-        </div>
+      <header className="flex min-h-16 shrink-0 items-center justify-between gap-4 border-b border-divider bg-surface px-6 md:px-12">
+        <h1 className="text-lg font-semibold text-heading">Meet the team</h1>
+        {person.id === viewerId && myProfileHref && (
+          <button
+            type="button"
+            className="sh-btn sh-btn--secondary sh-btn--sm"
+            onClick={() => navigate(myProfileHref)}
+          >
+            Hồ sơ của tôi
+          </button>
+        )}
       </header>
-      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        <nav ref={list} aria-label="Nhân viên" className="shrink-0 overflow-auto overscroll-contain border-b border-divider bg-surface p-3 md:w-60 md:border-r md:border-b-0 md:p-4 xl:w-72">
-          <h2 className="mb-3 hidden px-1 text-sm font-semibold text-muted md:block">Nhân viên</h2>
-          <ol className="flex w-max min-w-full gap-2 md:w-full md:flex-col">
-            {slides.map((slide, i) => {
-              const active = slide.id === person.id;
-              return (
-                <li key={slide.id} className="shrink-0">
-                  <button
-                    ref={active ? selected : undefined}
-                    type="button"
-                    aria-current={active ? "step" : undefined}
-                    aria-label={slide.username}
-                    disabled={pending}
-                    onClick={() => !active && navigate(slide.href)}
-                    className={`flex max-w-64 items-center gap-3 rounded-xl border p-2.5 text-left md:w-full md:py-4 ${active
-                      ? "border-heading bg-emerald-50 text-heading ring-1 ring-inset ring-heading"
-                      : "border-divider hover:bg-surface-subtle"} disabled:cursor-default`}
-                  >
-                    <span className="text-xs tabular-nums text-muted">{i + 1}</span>
-                    <EmployeeAvatar person={slide} size={36} />
-                    <span className="min-w-0 truncate text-sm font-semibold" title={slide.username}>{slide.username}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-        </nav>
-        <div ref={stage} role="region" aria-label="Trang hồ sơ nhân viên" aria-busy={pending}
-          className="flex min-h-0 min-w-0 flex-1 touch-pan-y touch-pinch-zoom flex-col overflow-y-auto overscroll-contain p-3 md:p-6 xl:p-10">
-          <div className="mx-auto my-auto w-full max-w-6xl shrink-0 [&_.sh-avatar]:text-4xl" inert={pending}>
-            <EmployeeDetailView key={person.id} person={person} />
-          </div>
+
+      <div
+        ref={stage}
+        className="flex min-h-0 flex-1 items-center justify-center gap-10 overflow-hidden px-6 py-6 md:px-12"
+        inert={pending || undefined}
+        aria-busy={pending}
+      >
+        {leftSlide ? (
+          <PeekPhoto
+            slide={leftSlide}
+            label={`Previous: ${leftSlide.username}`}
+            onClick={() => navigate(previous)}
+            disabled={pending}
+          />
+        ) : (
+          <div className="hidden min-w-0 flex-[0_1_260px] md:block" />
+        )}
+
+        <div className="min-w-0 flex-[0_1_480px]">
+          <EmployeeDetailView key={person.id} person={person} />
         </div>
+
+        {rightSlide ? (
+          <PeekPhoto
+            slide={rightSlide}
+            label={`Next: ${rightSlide.username}`}
+            onClick={() => navigate(next)}
+            disabled={pending}
+          />
+        ) : (
+          <div className="hidden min-w-0 flex-[0_1_260px] md:block" />
+        )}
       </div>
+
+      <footer className="flex shrink-0 items-center justify-center gap-6 pb-7 pt-2">
+        <button
+          type="button"
+          aria-label="Previous colleague"
+          disabled={!previous || pending}
+          onClick={() => navigate(previous)}
+          className="grid size-10 place-items-center rounded-full border border-divider bg-surface text-heading transition-colors hover:bg-surface-subtle disabled:cursor-default disabled:opacity-40"
+        >
+          <ArrowLeft aria-hidden size={20} strokeWidth={1.8} />
+        </button>
+        <span className="min-w-14 text-center text-sm tabular-nums text-muted" aria-live="polite">
+          {position.index} of {position.count}
+        </span>
+        <button
+          type="button"
+          aria-label="Next colleague"
+          disabled={!next || pending}
+          onClick={() => navigate(next)}
+          className="grid size-10 place-items-center rounded-full bg-heading text-surface transition-colors hover:opacity-90 disabled:cursor-default disabled:opacity-40"
+        >
+          <ArrowRight aria-hidden size={20} strokeWidth={1.8} />
+        </button>
+      </footer>
     </main>
   );
 }
