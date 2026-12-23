@@ -69,7 +69,7 @@ describe("Profile Settings identity", () => {
 
   it("keeps username, avatar and personal details for the signed-in user", async () => {
     signIn("admin");
-    const personal = { birthDate: "1996-03-24", about: "About me", phone: "0123456789" };
+    const personal = { birthDate: "1996-03-24", hometown: "Hue", about: "About me", phone: "0123456789" };
     query.mockResolvedValue({ rows: [{ ...personal, avatarKey: "photos/example.webp" }] });
     expect(await getMyProfileDetails()).toMatchObject({
       username: "test_user",

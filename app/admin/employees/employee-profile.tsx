@@ -1,7 +1,7 @@
 "use client";
 
 import { Modal } from "@heroui/react";
-import { AlignLeft, Briefcase, CalendarDays, Compass, Mail, Phone, Shield, type LucideIcon } from "lucide-react";
+import { AlignLeft, CalendarDays, Compass, Mail, Phone, Shield, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -9,7 +9,6 @@ import { Banner, Button, Chip } from "@/components/ui";
 
 import { formatEmployeeDate, type Employee } from "./employee-types";
 import { isEmptyProfile, requestProfile, type ProfileResult } from "./profile-request";
-import { EmploymentTypeForm } from "./employment-types/employment-type-form";
 
 export function EmployeeAvatar({
   person,
@@ -137,15 +136,6 @@ function ProfileDetails({ person, canManageEmployees }: { person: Employee; canM
         <ProfileValue label="Chapter Head" icon={Compass}>{chapterHead}</ProfileValue>
         <ProfileValue label="Birth Date" icon={CalendarDays}>{person.birthDate ? formatEmployeeDate(person.birthDate) : "Not provided"}</ProfileValue>
         <ProfileValue label="Phone" icon={Phone}>{person.phone?.trim() || "Not provided"}</ProfileValue>
-        <ProfileValue label="Employment Type" icon={Briefcase} className="sm:col-span-2">
-          {canManageEmployees ? (
-            <EmploymentTypeForm
-              employeeId={person.id}
-              username={person.username}
-              employmentType={person.employmentType}
-            />
-          ) : person.employmentType ?? "Not specified"}
-        </ProfileValue>
         <ProfileValue label="About" icon={AlignLeft} className="sm:col-span-2">{person.about?.trim() ? person.about : "Not provided"}</ProfileValue>
       </dl>
     </>

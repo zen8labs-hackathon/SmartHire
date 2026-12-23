@@ -19,6 +19,7 @@ describe("buildMenu", () => {
         "work2:candidates2",
         "work2:employees",
         "setup:users",
+        "setup:employeeRecords",
         "setup:chapters",
         "setup:templates",
       ]

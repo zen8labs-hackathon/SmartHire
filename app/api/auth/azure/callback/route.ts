@@ -132,6 +132,14 @@ export async function GET(request: NextRequest) {
     if (!user) {
       return loginRedirect(request, "sso-not-invited");
     }
+    // A departed employee keeps their HR record but may no longer sign in.
+    const { rows: departed } = await getPool().query(
+      `SELECT 1 FROM employee_profiles WHERE user_id = $1 AND employment_status = 'left'`,
+      [user.id],
+    );
+    if (departed.length > 0) {
+      return loginRedirect(request, "sso-left");
+    }
     const publicUser = toPublicUser(user);
     const session = await withTransaction(async (tx) => {
       const { rows } = await tx.query<{ id: string }>(
@@ -144,6 +152,11 @@ export async function GET(request: NextRequest) {
       if (rows.length === 0) {
         throw new Error("Active user not found while issuing company session");
       }
+      // Everyone who signs in with a company account has an HR record.
+      await tx.query(
+        `INSERT INTO employee_profiles (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING`,
+        [publicUser.id],
+      );
 
       return issueSession(tx, publicUser, meta);
     });

@@ -8,7 +8,9 @@ const samples = z.array(z.object({
   id: z.uuid(),
   username: z.string(),
   email: z.string(),
-  fields: z.object({ birthDate: z.string(), phone: z.string(), about: z.string() }),
+  // The local export still carries a full date; only the year leaves this module.
+  fields: z.object({ birthDate: z.string(), hometown: z.string().default(""), phone: z.string(), about: z.string() })
+    .transform(({ birthDate, ...rest }) => ({ ...rest, birthYear: birthDate.match(/\d{4}/)?.[0] ?? "" })),
 }));
 
 // The page and image route authenticate the viewer before reading local files.

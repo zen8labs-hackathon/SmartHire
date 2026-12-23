@@ -11,6 +11,8 @@ import { listChapters } from "@/lib/db/chapters";
 import { revokeAllRefreshTokensForUser } from "@/lib/db/refresh-tokens";
 import { getPublicUserById, updateUser, type ProfileRole } from "@/lib/db/users";
 import { employeeAvatarUrl, MAX_AVATAR_BYTES } from "@/lib/employee-avatar";
+import { logEmployeeChange } from "@/lib/db/employee-records";
+import { PROVINCES } from "@/lib/provinces";
 import { logApiError } from "@/lib/logger";
 import { deleteObject, uploadObject } from "@/lib/storage/s3";
 
@@ -31,6 +33,7 @@ export type MyProfileDetails = {
   avatar?: string;
   employeeProfile: {
     birthDate: string | null;
+    hometown: string | null;
     about: string | null;
     phone: string | null;
   };
@@ -50,7 +53,7 @@ export async function getMyProfileDetails(): Promise<MyProfileDetails | null> {
         MyProfileDetails["employeeProfile"] & { avatarKey: string | null; displayName: string | null }
       >(
         `SELECT to_char(birth_date, 'YYYY-MM-DD') AS "birthDate",
-            about, phone, avatar_key AS "avatarKey", display_name AS "displayName"
+            hometown, about, phone, avatar_key AS "avatarKey", display_name AS "displayName"
      FROM employee_profiles
      WHERE user_id = $1`,
         [user.id],
@@ -69,6 +72,7 @@ export async function getMyProfileDetails(): Promise<MyProfileDetails | null> {
     avatar: employeeAvatarUrl(user.id, profile?.avatarKey ?? null),
     employeeProfile: {
       birthDate: profile?.birthDate ?? null,
+      hometown: profile?.hometown ?? null,
       about: profile?.about ?? null,
       phone: profile?.phone ?? null,
     },
@@ -167,7 +171,7 @@ export async function updateMyAvatar(
 
     bytes = await image
       .rotate()
-      .resize(256, 256, { fit: "cover" })
+      .resize(800, 800, { fit: "cover" })
       .webp({ quality: 82 })
       .toBuffer();
   } catch {
@@ -247,8 +251,19 @@ export async function updateMyPassword(
   return { message: "Password changed successfully!" };
 }
 
+type ProfileRow = MyProfileDetails["employeeProfile"] & { birthYear: number | null };
+
+const PROFILE_COLUMNS = `to_char(birth_date, 'YYYY-MM-DD') AS "birthDate",
+  birth_year AS "birthYear", hometown, about, phone`;
+
 const employeeProfileSchema = z.object({
   birthDate: z.union([z.literal(""), z.iso.date()]),
+  hometown: z
+    .string()
+    .refine(
+      (value) => value === "" || (PROVINCES as readonly string[]).includes(value),
+      "Choose a valid hometown.",
+    ),
   about: z.string().trim().max(500),
   phone: z
     .string()
@@ -273,6 +288,7 @@ export async function updateMyEmployeeProfile(formData: FormData): Promise<
 
   const parsed = employeeProfileSchema.safeParse({
     birthDate: formData.get("birthDate"),
+    hometown: formData.get("hometown") ?? "",
     about: formData.get("about"),
     phone: formData.get("phone"),
   });
@@ -281,7 +297,7 @@ export async function updateMyEmployeeProfile(formData: FormData): Promise<
     return { error: parsed.error.issues[0]?.message ?? "Invalid profile." };
   }
 
-  const { birthDate, about, phone } = parsed.data;
+  const { birthDate, hometown, about, phone } = parsed.data;
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Ho_Chi_Minh",
   }).format(new Date());
@@ -290,19 +306,40 @@ export async function updateMyEmployeeProfile(formData: FormData): Promise<
     return { error: "Enter a valid birth date that is today or earlier." };
   }
 
-  const {
-    rows: [employeeProfile],
-  } = await getPool().query<MyProfileDetails["employeeProfile"]>(
-    `INSERT INTO employee_profiles (user_id, birth_date, about, phone)
-     VALUES ($1, $2::date, $3, $4)
-     ON CONFLICT (user_id) DO UPDATE SET
-       birth_date = EXCLUDED.birth_date,
-       about = EXCLUDED.about,
-       phone = EXCLUDED.phone,
-       updated_at = now()
-     RETURNING to_char(birth_date, 'YYYY-MM-DD') AS "birthDate", about, phone`,
-    [user.id, birthDate || null, about || null, phone || null],
-  );
+  const employeeProfile = await withTransaction(async (db) => {
+    const {
+      rows: [before],
+    } = await db.query<ProfileRow>(
+      `SELECT ${PROFILE_COLUMNS} FROM employee_profiles
+       WHERE user_id = $1 FOR UPDATE`,
+      [user.id],
+    );
+    // An empty birth date keeps the birth year that HR recorded.
+    const {
+      rows: [after],
+    } = await db.query<ProfileRow>(
+      `INSERT INTO employee_profiles (user_id, birth_date, birth_year, hometown, about, phone)
+       VALUES ($1, $2::date, extract(year FROM $2::date)::int, $3, $4, $5)
+       ON CONFLICT (user_id) DO UPDATE SET
+         birth_date = EXCLUDED.birth_date,
+         birth_year = COALESCE(EXCLUDED.birth_year, employee_profiles.birth_year),
+         hometown = EXCLUDED.hometown,
+         about = EXCLUDED.about,
+         phone = EXCLUDED.phone,
+         updated_at = now()
+       RETURNING ${PROFILE_COLUMNS}`,
+      [user.id, birthDate || null, hometown || null, about || null, phone || null],
+    );
+    for (const field of ["birthDate", "birthYear", "hometown", "about", "phone"] as const) {
+      await logEmployeeChange(db, user.id, user.id, field, before?.[field] ?? null, after[field]);
+    }
+    return {
+      birthDate: after.birthDate,
+      hometown: after.hometown,
+      about: after.about,
+      phone: after.phone,
+    };
+  });
 
   return { message: "Profile updated successfully!", employeeProfile };
 }

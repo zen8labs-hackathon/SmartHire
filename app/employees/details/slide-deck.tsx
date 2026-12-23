@@ -132,7 +132,7 @@ export function SlideDeck({ person, position, slides }: DeckProps) {
     <main className="flex h-dvh flex-col overflow-hidden bg-surface-subtle text-foreground">
       <header className="flex min-h-16 shrink-0 items-center justify-between gap-2 border-b border-divider bg-surface px-4 md:px-6">
         <h1 className="flex items-center gap-3 text-page font-semibold text-heading">
-          <Presentation aria-hidden size={22} className="hidden sm:block" /> Employee Details
+          <Presentation aria-hidden size={22} className="hidden sm:block" /> Hồ sơ nhân viên
         </h1>
         <div className="flex items-center gap-4">
           <div className="hidden h-1.5 w-28 overflow-hidden rounded-full bg-surface-subtle sm:block">
@@ -145,8 +145,8 @@ export function SlideDeck({ person, position, slides }: DeckProps) {
         </div>
       </header>
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        <nav ref={list} aria-label="Employees" className="shrink-0 overflow-auto overscroll-contain border-b border-divider bg-surface p-3 md:w-60 md:border-r md:border-b-0 md:p-4 xl:w-72">
-          <h2 className="mb-3 hidden px-1 text-sm font-semibold text-muted md:block">Employees</h2>
+        <nav ref={list} aria-label="Nhân viên" className="shrink-0 overflow-auto overscroll-contain border-b border-divider bg-surface p-3 md:w-60 md:border-r md:border-b-0 md:p-4 xl:w-72">
+          <h2 className="mb-3 hidden px-1 text-sm font-semibold text-muted md:block">Nhân viên</h2>
           <ol className="flex w-max min-w-full gap-2 md:w-full md:flex-col">
             {slides.map((slide, i) => {
               const active = slide.id === person.id;
@@ -172,7 +172,7 @@ export function SlideDeck({ person, position, slides }: DeckProps) {
             })}
           </ol>
         </nav>
-        <div ref={stage} role="region" aria-label="Employee slide" aria-busy={pending}
+        <div ref={stage} role="region" aria-label="Trang hồ sơ nhân viên" aria-busy={pending}
           className="flex min-h-0 min-w-0 flex-1 touch-pan-y touch-pinch-zoom flex-col overflow-y-auto overscroll-contain p-3 md:p-6 xl:p-10">
           <div className="mx-auto my-auto w-full max-w-6xl shrink-0 [&_.sh-avatar]:text-4xl" inert={pending}>
             <EmployeeDetailView key={person.id} person={person} />

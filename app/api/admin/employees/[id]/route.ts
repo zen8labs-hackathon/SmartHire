@@ -4,7 +4,6 @@ import { requireUserForRequest } from "@/lib/admin/require-staff-request";
 import { getPool } from "@/lib/db/config/client";
 import { employeeAvatarUrl } from "@/lib/employee-avatar";
 
-import { employeeViewerAccessSql } from "./viewer-access";
 
 type ProfileRow = {
   birth_date: string | null;
@@ -41,13 +40,12 @@ export async function GET(
      LEFT JOIN employee_profiles ep ON ep.user_id = u.id
      WHERE u.id = $1
        AND u.deleted_at IS NULL
-       AND u.first_company_sign_in_at IS NOT NULL
        AND EXISTS (
          SELECT 1
          FROM users viewer
          WHERE viewer.id = $2
            AND viewer.deleted_at IS NULL
-           AND ${employeeViewerAccessSql}
+           AND viewer.role IN ('admin','hr')
       )`,
     [id, auth.userId],
   );

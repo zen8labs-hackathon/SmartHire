@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spec trang landing page — Employees | SmartHire BA</title>
+<link rel="stylesheet" href="../calendar/tokens/fonts.css">
+<link rel="stylesheet" href="../calendar/tokens/colors.css">
+<link rel="stylesheet" href="../calendar/tokens/typography.css">
+<link rel="stylesheet" href="../calendar/tokens/spacing.css">
+<link rel="stylesheet" href="../calendar/ba-doc.css">
+<link rel="stylesheet" href="employees-doc.css">
+</head>
+<body>
+<doc-page margin="0.6in">
+<nav class="ba-nav" aria-label="Tài liệu Employees">
+<a class="home" href="index.html">← Mục lục</a>
+<a href="09-admin-page-spec.html">09 Spec trang quản trị</a>
+<a class="on" aria-current="page" href="10-landing-page-spec.html">10 Spec trang landing</a>
+</nav>
+<main>
+<h1>Spec — Landing page "Con người của chúng ta"</h1>
+<p class="ba-sub">Trang đích cuối là chế độ trình chiếu hồ sơ nhân viên. Trang tổng quan dạng cuộn đã được bỏ.</p>
+<p class="ba-meta">Phiên bản 0.3 · Ngày 22/12/2026 · Trạng thái Draft</p>
+
+<h2 id="goal">1. Mục tiêu</h2>
+<p>Giới thiệu từng đồng nghiệp ở mức tổng quan, không dùng làm trang tra cứu.</p>
+
+<h2 id="routes">2. Đường dẫn</h2>
+<ul>
+<li><code>/employees/details</code>: trang đích, trình chiếu mỗi người một trang.</li>
+<li><code>/employees</code> (mục menu Employees): chuyển thẳng sang <code>/employees/details</code>.</li>
+</ul>
+
+<h2 id="content">3. Nội dung mỗi trang chiếu</h2>
+<ul>
+<li>Avatar, nhãn "Nhân viên", phần "Giới thiệu".</li>
+<li>"Năm sinh": chỉ hiện năm, ẩn ngày và tháng.</li>
+<li>"Quê quán": tỉnh/thành phố; hiện "—" khi chưa nhập.</li>
+<li>"Số điện thoại" và "Email" (mail công ty).</li>
+</ul>
+
+<h2 id="behaviour">4. Hành vi</h2>
+<ul>
+<li>Chỉ đọc; chuyển trang bằng phím mũi tên trái, phải.</li>
+<li>Giao diện tiếng Việt; trang không cho công cụ tìm kiếm lập chỉ mục.</li>
+<li>Không có hồ sơ hoặc không có quyền xem: hiện thông báo liên hệ HR; admin và HR có thêm liên kết "Đi tới trang quản trị" (<code>/admin/employees</code>).</li>
+<li>Mã nhân viên trên đường dẫn không hợp lệ: trang 404.</li>
+</ul>
+
+<h2 id="ac">5. Tiêu chí nghiệm thu</h2>
+<ul>
+<li>Mở <code>/employees</code> thì thấy trang trình chiếu.</li>
+<li>Không có dữ liệu thì thấy thông báo, không phải trang 404.</li>
+<li>Không hiển thị ngày và tháng sinh.</li>
+</ul>
+</main>
+</doc-page>
+</body>
+</html>

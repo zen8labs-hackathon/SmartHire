@@ -16,6 +16,7 @@ import {
 } from "@/app/account/actions";
 import { useToast } from "@/components/admin/toast-provider";
 import { Loader2, Shield, Compass, Mail, Upload } from "lucide-react";
+import { PROVINCES } from "@/lib/provinces";
 import { logError } from "@/lib/logger";
 import { MAX_AVATAR_BYTES } from "@/lib/employee-avatar";
 
@@ -358,6 +359,7 @@ export function UserModal({
                       {[
                         { label: "Birth Date", value: employeeProfile.birthDate },
                         { label: "Phone", value: employeeProfile.phone },
+                        { label: "Hometown", value: employeeProfile.hometown },
                         { label: "About", value: employeeProfile.about },
                       ].map(({ label, value }) => (
                         <div
@@ -433,6 +435,21 @@ export function UserModal({
                           defaultValue={employeeProfile.phone ?? ""}
                           className={profileFieldClassName}
                         />
+                      </label>
+                      <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground/80">
+                        Hometown
+                        <select
+                          name="hometown"
+                          defaultValue={employeeProfile.hometown ?? ""}
+                          className={profileFieldClassName}
+                        >
+                          <option value="">Not specified</option>
+                          {PROVINCES.map((province) => (
+                            <option key={province} value={province}>
+                              {province}
+                            </option>
+                          ))}
+                        </select>
                       </label>
                       <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground/80">
                         About

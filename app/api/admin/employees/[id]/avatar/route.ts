@@ -33,9 +33,9 @@ export async function GET(
          AND ep.avatar_key IS NOT NULL
          AND (
            target.id = viewer.id
+           OR viewer.role IN ('admin','hr')
            OR (
-             target.first_company_sign_in_at IS NOT NULL
-             AND ${employeeViewerAccessSql}
+             ep.employment_status <> 'left' AND ${employeeViewerAccessSql}
            )
          )`,
       [id, auth.userId],

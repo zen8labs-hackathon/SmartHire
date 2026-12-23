@@ -5,11 +5,10 @@ import { GET as signInCallback } from "@/app/api/auth/azure/callback/route";
 import { revalidatePath } from "next/cache";
 
 import { deleteEmployee } from "@/app/admin/actions";
-import EmployeesPage from "@/app/admin/employees/page";
-import type { Employee } from "@/app/admin/employees/employee-types";
 import { getStaffProfileAccess } from "@/lib/admin/profile-access";
 import { getRequestAuth } from "@/lib/admin/request-auth";
 import { getPool } from "@/lib/db/config/client";
+import { listEmployeeRecords } from "@/lib/db/employee-records";
 
 vi.mock("next/headers", () => ({
   cookies: async () => new Map([["test_state", {
@@ -23,7 +22,6 @@ vi.mock("@/lib/auth/azure", () => ({
 }));
 vi.mock("@/lib/auth/request-meta", () => ({ getRequestMeta: async () => ({}) }));
 vi.mock("@/lib/admin/request-auth", () => ({ getRequestAuth: vi.fn() }));
-vi.mock("@/app/admin/employees/employees-directory", () => ({ EmployeesDirectory: () => null }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/logger", () => ({ logApiError: vi.fn() }));
 
@@ -65,7 +63,9 @@ beforeAll(async () => {
     CREATE TABLE refresh_tokens (
       user_id uuid, revoked_at timestamptz, token_hash text, expires_at timestamptz, user_agent text, ip text
     );
-    CREATE TABLE employee_profiles (user_id uuid, employment_type text, avatar_key text, display_name text);
+    CREATE TABLE employee_profiles (user_id uuid, employment_type text, avatar_key text, display_name text,
+      birth_date date, birth_year int, hometown text, phone text, about text, job_title text,
+      joined_on date, left_on date, employment_status text, updated_at timestamptz DEFAULT now());
     CREATE TABLE chapters (id text, name text);
     CREATE TABLE profile_chapters (profile_id uuid, role text, chapter_id text);
     INSERT INTO chapters VALUES ('be','Backend'), ('ux','Design');
@@ -101,6 +101,8 @@ beforeEach(async () => {
     [ids.head, ids.target]);
   await db.query("INSERT INTO employee_profiles (user_id, employment_type, avatar_key) VALUES ($1,'full_time',NULL),($2,'intern',NULL)",
     [ids.head, ids.target]);
+  await db.query("INSERT INTO employee_profiles (user_id) SELECT id FROM users WHERE id <> ALL($1::uuid[])",
+    [[ids.head, ids.target]]);
 });
 
 async function identity(actor: Actor) {
@@ -125,28 +127,22 @@ async function active(id: string) {
 describe("Employees directory and Delete User", () => {
   it("keeps two matching display names distinct by user id and email", async () => {
     await signIn("hr");
-    await getPool().query("UPDATE employee_profiles SET display_name=$1", ["Đạt Nguyễn"]);
-    const { props } = await EmployeesPage();
-    const people: Employee[] = props.data.employees;
-    expect(people.filter(p => p.username === "Đạt Nguyễn").map(p => [p.id, p.email])).toEqual([
+    await getPool().query("UPDATE employee_profiles SET display_name=$1 WHERE user_id = ANY($2::uuid[])", ["Đạt Nguyễn", [ids.head, ids.target]]);
+    const people = await listEmployeeRecords(getPool());
+    expect(people.filter(p => p.displayName === "Đạt Nguyễn").map(p => [p.id, p.email])).toEqual([
       [ids.head, "head@example.test"], [ids.target, "target@example.test"],
     ]);
   });
 
-  it.each(["admin", "hr", "recruiter", "head", "employee"] as const)(
-    "maps permissions, chapters, employment types and roles for %s", async actor => {
-      await signIn(actor);
-      const { props } = await EmployeesPage();
-      expect(props.canManageEmployees).toBe(actor === "admin" || actor === "hr");
-      expect(props.currentUserId).toBe(ids[actor]);
-      const people: Employee[] = props.data.employees;
-      expect(people.map(p => p.username)).toEqual(["admin", "employee", "head", "hr", "otherAdmin", "recruiter", "target"]);
-      expect(people.map(p => p.role)).toEqual(["Admin", "Employees", "Recruiter", "HR", "Admin", "Recruiter", "Employees"]);
-      expect(people.filter(p => p.chapter?.id === "be").map(p => [p.username, p.employmentType]))
-        .toEqual([["head", "Full-time"], ["target", "Intern"]]);
-      expect(people.find(p => p.id === ids.employee)).toMatchObject({ chapter: undefined, employmentType: undefined });
-    },
-  );
+  it("lists every live account with its raw role and chapters", async () => {
+    const people = await listEmployeeRecords(getPool());
+    const byId = new Map(people.map((p) => [p.id, p]));
+    expect(people).toHaveLength(8);
+    expect(byId.get(ids.head)?.chapters.map((c) => c.id)).toEqual(["be"]);
+    expect(byId.get(ids.target)?.chapters.map((c) => c.id)).toEqual(["be"]);
+    expect(byId.get(ids.employee)?.chapters).toEqual([]);
+    expect(byId.get(ids.employee)?.role).toBe("none");
+  });
 
   it.each(["anonymous", "recruiter", "head", "employee"] as const)(
     "rejects a direct call from %s", async actor => {
@@ -186,7 +182,7 @@ describe("Employees directory and Delete User", () => {
         expect(tokens.rows).toHaveLength(3);
         expect(tokens.rows[0].revoked_at).toEqual(new Date("2000-01-01T00:00:00Z"));
         expect(revalidatePath).toHaveBeenCalledWith("/admin/employees");
-        expect((await EmployeesPage()).props.data.employees).not.toContainEqual(expect.objectContaining({ id: ids.target }));
+        expect(await listEmployeeRecords(getPool())).not.toContainEqual(expect.objectContaining({ id: ids.target }));
         expect(await deleteEmployee(ids.target)).toMatchObject({ status: "not_found" });
       });
     });
@@ -212,11 +208,11 @@ describe("Employees directory and Delete User", () => {
       const response = await signInCallback(new NextRequest("https://example.test/callback?state=test&code=fixture"));
       expect(response.headers.get("location")).toBe("https://example.test/admin/employees");
     }
-    const employees: Employee[] = (await EmployeesPage()).props.data.employees;
+    const employees = await listEmployeeRecords(getPool());
     const matches = employees.filter(person => person.email === "target@example.test");
     expect(matches).toHaveLength(1);
     expect(matches[0].id).not.toBe(ids.target);
-    expect(matches[0]).toMatchObject({ role: "Employees", chapter: undefined, employmentType: undefined });
+    expect(matches[0]).toMatchObject({ role: "none", chapters: [] });
     expect(await active(ids.target)).toEqual({ active: false, sessions: 0 });
   });
 

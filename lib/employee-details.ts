@@ -1,10 +1,10 @@
-export type SlideFilters = { chapter: string; employmentType: string; role: string };
+export type SlideFilters = { chapter: string; role: string };
 export type EmployeeSlideLink = { id: string; username: string; avatar?: string; href: string };
 export type SlidePosition = { index: number; count: number; previous?: string; next?: string };
 
 export function employeeSlidesUrl(filters: SlideFilters, id?: string) {
   const params = new URLSearchParams();
-  for (const key of ["chapter", "employmentType", "role"] as const) {
+  for (const key of ["chapter", "role"] as const) {
     if (filters[key]) params.set(key, filters[key]);
   }
   if (id) params.set("id", id);
@@ -12,7 +12,8 @@ export function employeeSlidesUrl(filters: SlideFilters, id?: string) {
 }
 
 export type EmployeeFields = {
-  birthDate: string;
+  birthYear: string;
+  hometown: string;
   phone: string;
   about: string;
 };

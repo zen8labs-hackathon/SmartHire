@@ -47,7 +47,7 @@ export async function getUserByEmailForAuth(
   email: string,
 ): Promise<UserRow | null> {
   const { rows } = await db.query<UserRow>(
-    `SELECT * FROM users WHERE lower(email) = lower($1) AND deleted_at IS NULL`,
+    `SELECT * FROM users WHERE lower(email) = lower($1) AND deleted_at IS NULL AND NOT EXISTS (SELECT 1 FROM employee_profiles WHERE employee_profiles.user_id = users.id AND employment_status = 'left')`,
     [email],
   );
   return rows[0] ?? null;
@@ -59,7 +59,7 @@ export async function getUserByIdForAuth(
   id: string,
 ): Promise<UserRow | null> {
   const { rows } = await db.query<UserRow>(
-    `SELECT * FROM users WHERE id = $1 AND deleted_at IS NULL`,
+    `SELECT * FROM users WHERE id = $1 AND deleted_at IS NULL AND NOT EXISTS (SELECT 1 FROM employee_profiles WHERE employee_profiles.user_id = users.id AND employment_status = 'left')`,
     [id],
   );
   return rows[0] ?? null;

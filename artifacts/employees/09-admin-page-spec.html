@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spec trang quản trị nhân sự — Employees | SmartHire BA</title>
+<link rel="stylesheet" href="../calendar/tokens/fonts.css">
+<link rel="stylesheet" href="../calendar/tokens/colors.css">
+<link rel="stylesheet" href="../calendar/tokens/typography.css">
+<link rel="stylesheet" href="../calendar/tokens/spacing.css">
+<link rel="stylesheet" href="../calendar/ba-doc.css">
+<link rel="stylesheet" href="employees-doc.css">
+</head>
+<body>
+<doc-page margin="0.6in">
+<nav class="ba-nav" aria-label="Tài liệu Employees">
+<a class="home" href="index.html">← Mục lục</a>
+<a class="on" aria-current="page" href="09-admin-page-spec.html">09 Spec trang quản trị</a>
+<a href="10-landing-page-spec.html">10 Spec trang landing</a>
+</nav>
+<main>
+<h1>Spec — Trang quản trị nhân sự</h1>
+<p class="ba-sub">Nơi Admin và HR lưu trữ, tra cứu và cập nhật hồ sơ của nhân sự đã và đang làm việc tại công ty. Ứng viên (candidate) không thuộc trang này.</p>
+<p class="ba-meta"><span>Phiên bản <b>0.2</b></span><span>Ngày <b>22/12/2026</b></span><span>Trạng thái <b>Draft</b></span></p>
+<p>Tài liệu này mô tả thiết kế <b>mục tiêu</b>, chưa được xây dựng. Ở những điểm khác với tài liệu 01–08 (quyền xem, quyền sửa, phạm vi dữ liệu), spec này là đề xuất thay thế và cần được duyệt.</p>
+
+<h2 id="scope">1 · Phạm vi</h2>
+<table>
+<thead><tr><th>Trong phạm vi</th><th>Ngoài phạm vi (đợt này)</th></tr></thead>
+<tbody>
+<tr><td>Danh sách, tìm kiếm, lọc; chi tiết và chỉnh sửa hồ sơ; thêm thủ công; trạng thái làm việc; lịch sử thay đổi</td><td>Hợp đồng, lương, chấm công, nghỉ phép chi tiết; sơ đồ tổ chức; luồng duyệt thay đổi hồ sơ; xoá vĩnh viễn dữ liệu</td></tr>
+</tbody>
+</table>
+
+<h2 id="roles">2 · Quyền truy cập</h2>
+<table>
+<thead><tr><th>Hành động</th><th>Admin</th><th>HR</th><th>Recruiter</th><th>Employees</th></tr></thead>
+<tbody>
+<tr><td>Mở trang quản trị, xem hồ sơ quản trị</td><td>Có</td><td>Có</td><td>Không</td><td>Không</td></tr>
+<tr><td>Thêm, sửa</td><td>Có</td><td>Có, trừ Giới thiệu của người khác</td><td>Không</td><td>Không</td></tr>
+<tr><td>Đổi trạng thái (cho nghỉ, nhận lại)</td><td>Có</td><td>Có, trừ tài khoản Admin</td><td>Không</td><td>Không</td></tr>
+<tr><td>Xoá hồ sơ tạo nhầm</td><td>Có</td><td>Có, trừ tài khoản Admin</td><td>Không</td><td>Không</td></tr>
+<tr><td>Sửa hồ sơ của chính mình (Profile Settings)</td><td>Có</td><td>Có</td><td>Có</td><td>Có</td></tr>
+</tbody>
+</table>
+<p>Quyền được kiểm tra ở server cho cả trang, API và server action. Người không có quyền nhận 403 (API) hoặc được chuyển về trang landing. Vai trò hệ thống vẫn chỉ đổi ở trang <code>/admin/users</code>.</p>
+
+<h2 id="ia">3 · Cấu trúc trang</h2>
+<table>
+<thead><tr><th>Màn hình</th><th>Đường dẫn đề xuất</th><th>Nội dung chính</th></tr></thead>
+<tbody>
+<tr><td>A · Danh sách</td><td><code>/admin/employees</code></td><td>Thẻ tổng hợp, thanh tìm và lọc, bảng nhân sự</td></tr>
+<tr><td>B · Hồ sơ chi tiết</td><td><code>/admin/employees/[id]</code></td><td>Xem và sửa toàn bộ thông tin, lịch sử thay đổi</td></tr>
+<tr><td>C · Thêm nhân sự</td><td>Hộp thoại trên A</td><td>Form nhập tối thiểu</td></tr>
+</tbody>
+</table>
+
+<h2 id="list">4 · Màn A — Danh sách</h2>
+<pre>
+Quản lý nhân sự                              [+ Thêm nhân sự]
+
+[Tìm tên, email, SĐT...]  [Trạng thái ▾] [Chapter ▾] [Thiếu thông tin ▾]
+
+Họ tên + email | SĐT | Chapter | Chức danh | Ngày vào | Trạng thái | Hồ sơ % | ⋯
+</pre>
+<table>
+<thead><tr><th>ID</th><th>Yêu cầu</th></tr></thead>
+<tbody>
+<tr><td>ADM-01</td><td>Danh sách gồm mọi người có hồ sơ nhân sự, kể cả người chưa từng đăng nhập và người đã nghỉ. Mặc định lọc <b>Đang làm + Nghỉ phép</b>.</td></tr>
+<tr><td>ADM-02</td><td>Tìm theo tên, email, số điện thoại; không phân biệt hoa thường và dấu tiếng Việt.</td></tr>
+<tr><td>ADM-03</td><td>Lọc theo trạng thái, Chapter (gồm "Chưa có Chapter"), trường còn thiếu. Bấm thẻ tổng hợp sẽ áp bộ lọc tương ứng.</td></tr>
+<tr><td>ADM-04</td><td>Sắp xếp theo tên, ngày vào, % hồ sơ. Phân trang 25 dòng. Bộ lọc nằm trên URL.</td></tr>
+<tr><td>ADM-05</td><td>Bấm một dòng để mở màn B. Menu ⋯ có: Sửa, Đổi trạng thái, Xoá (hồ sơ tạo nhầm).</td></tr>
+<tr><td>ADM-07</td><td>Có trạng thái đang tải, lỗi (kèm nút thử lại), không có kết quả (kèm nút xoá lọc).</td></tr>
+</tbody>
+</table>
+
+<h2 id="detail">5 · Màn B — Hồ sơ chi tiết</h2>
+<table>
+<thead><tr><th>Nhóm</th><th>Trường</th><th>Quy tắc</th><th>Nhân sự tự sửa</th><th>Hiện ở landing</th></tr></thead>
+<tbody>
+<tr><td rowspan="6">Cá nhân</td><td>Ảnh đại diện</td><td>JPEG/PNG/WebP, lưu vuông 800×800</td><td>Có</td><td>Có</td></tr>
+<tr><td>Họ tên hiển thị</td><td>Bắt buộc, ≤ 100 ký tự</td><td>Có</td><td>Có</td></tr>
+<tr><td>Ngày sinh</td><td>dd/mm/yyyy, hoặc chỉ năm nếu chưa rõ ngày; không ở tương lai</td><td>Có</td><td>Chỉ năm sinh, kèm tuổi</td></tr>
+<tr><td>Quê quán (tỉnh/thành)</td><td>Chọn từ danh sách tỉnh/thành, có mục "Khác"</td><td>Có</td><td>Có</td></tr>
+<tr><td>Số điện thoại</td><td>≤ 32 ký tự</td><td>Có</td><td>Có</td></tr>
+<tr><td>Giới thiệu</td><td>≤ 500 ký tự; HR chỉ xem, không sửa được</td><td>Có</td><td>Có</td></tr>
+<tr><td rowspan="6">Công việc</td><td>Email công ty</td><td>Bắt buộc, không trùng; khoá sau khi đã đăng nhập SSO</td><td>Không</td><td>Có</td></tr>
+<tr><td>Chapter và vai trò head/member</td><td>Chọn từ danh sách Chapter</td><td>Không</td><td>Có</td></tr>
+<tr><td>Chức danh</td><td>≤ 100 ký tự</td><td>Không</td><td>Có</td></tr>
+<tr><td>Ngày vào làm</td><td>Bắt buộc khi thêm mới</td><td>Không</td><td>Dùng cho mục "Thành viên mới"</td></tr>
+<tr><td>Trạng thái, ngày nghỉ</td><td>Xem mục 6</td><td>Không</td><td>Không</td></tr>
+</tbody>
+</table>
+<table>
+<thead><tr><th>ID</th><th>Yêu cầu</th></tr></thead>
+<tbody>
+<tr><td>ADM-10</td><td>Admin sửa được mọi trường ở bảng trên. HR sửa được mọi trường, gồm cả ảnh, trừ Giới thiệu của người khác (chỉ chính nhân sự đó và Admin sửa). Lưu theo từng nhóm; lỗi hiện ngay dưới trường và giữ dữ liệu đã nhập. Server chặn HR ghi vào Giới thiệu, không chỉ ẩn ô nhập.</td></tr>
+<tr><td>ADM-11</td><td>Nếu hồ sơ đã được người khác sửa sau khi mở form, từ chối lưu và yêu cầu tải lại, không ghi đè âm thầm.</td></tr>
+<tr><td>ADM-12</td><td>Tab "Lịch sử": thời điểm, người sửa, trường, giá trị cũ và mới. Ghi cả thay đổi do nhân sự tự sửa.</td></tr>
+<tr><td>ADM-13</td><td>% hồ sơ tính trên 7 trường: ảnh, họ tên, ngày sinh đầy đủ, quê quán, số điện thoại, giới thiệu, ngày vào làm.</td></tr>
+<tr><td>ADM-14</td><td>Rời form khi còn thay đổi chưa lưu thì hỏi xác nhận.</td></tr>
+</tbody>
+</table>
+
+<h2 id="status">6 · Trạng thái làm việc</h2>
+<table>
+<thead><tr><th>Trạng thái</th><th>Đăng nhập</th><th>Hiện ở landing / slide</th><th>Chuyển được sang</th></tr></thead>
+<tbody>
+<tr><td>Đang làm</td><td>Được</td><td>Có</td><td>Nghỉ phép, Đã nghỉ</td></tr>
+<tr><td>Nghỉ phép</td><td>Được</td><td>Có</td><td>Đang làm, Đã nghỉ</td></tr>
+<tr><td>Đã nghỉ</td><td>Bị chặn</td><td>Không</td><td>Đang làm (nhận lại)</td></tr>
+</tbody>
+</table>
+<ul>
+<li>Chuyển sang <b>Đã nghỉ</b>: bắt buộc nhập ngày nghỉ (không trước ngày vào), có hộp xác nhận, thu hồi phiên đăng nhập ngay. Hồ sơ được giữ lại.</li>
+<li>Đăng nhập SSO bằng email của người đã nghỉ bị từ chối và <b>không</b> tạo tài khoản mới.</li>
+<li>Nhận lại: dùng lại hồ sơ cũ, không tạo bản ghi trùng.</li>
+<li>Xoá chỉ dành cho hồ sơ tạo nhầm; không xoá được chính mình.</li>
+</ul>
+
+<h2 id="add">7 · Màn C — Thêm nhân sự</h2>
+<table>
+<thead><tr><th>ID</th><th>Yêu cầu</th></tr></thead>
+<tbody>
+<tr><td>ADM-20</td><td>Thêm thủ công: bắt buộc họ tên, email công ty, ngày vào làm. Tài khoản tạo ra có vai trò Employees; lần đăng nhập SSO đầu tiên gắn vào hồ sơ này theo email.</td></tr>
+<tr><td>ADM-21</td><td>Email đã tồn tại (kể cả hồ sơ đã nghỉ hoặc đã xoá) thì không tạo mới, mà dẫn tới hồ sơ đó.</td></tr>
+</tbody>
+</table>
+
+<h2 id="data">8 · Thay đổi dữ liệu</h2>
+<table>
+<thead><tr><th>Đối tượng</th><th>Thay đổi</th></tr></thead>
+<tbody>
+<tr><td><code>employee_profiles</code></td><td>Thêm <code>hometown</code>, <code>job_title</code>, <code>birth_year</code> (khi chỉ biết năm), <code>joined_on</code>, <code>left_on</code>, <code>employment_status</code> (<code>working</code> | <code>on_leave</code> | <code>left</code>). Bỏ cột <code>employment_type</code> và màn hình quản lý loại hình (<code>/admin/employees/employment-types</code>), kể cả chỗ hiển thị trên slide deck</td></tr>
+<tr><td>Bảng mới <code>employee_profile_changes</code></td><td>Người sửa, người được sửa, trường, giá trị cũ, giá trị mới, thời điểm</td></tr>
+<tr><td>Điều kiện "là nhân sự"</td><td>Đổi từ "đã đăng nhập SSO công ty" sang "có hồ sơ nhân sự". Migration tạo hồ sơ <code>working</code> cho mọi user đã đăng nhập và chưa xoá.</td></tr>
+<tr><td>Đăng nhập</td><td>Thêm kiểm tra trạng thái <code>left</code></td></tr>
+<tr><td>Ảnh đại diện</td><td>Nâng từ 256×256 lên 800×800; ảnh cũ giữ nguyên đến khi được tải lại</td></tr>
+</tbody>
+</table>
+<p>Trường <code>full_name</code> và <code>profile_photo_key</code> đã có trong DB nhưng đang không dùng: khi triển khai cần quyết định dùng hoặc bỏ, không tạo trường trùng nghĩa.</p>
+
+<h2 id="ac">9 · Tiêu chí nghiệm thu</h2>
+<table>
+<thead><tr><th>ID</th><th>Cho / Khi</th><th>Thì</th></tr></thead>
+<tbody>
+<tr><td>ADM-AC1</td><td>Recruiter hoặc Employees gõ thẳng URL trang quản trị hoặc gọi API</td><td>Bị từ chối, không lộ dữ liệu</td></tr>
+<tr><td>ADM-AC2</td><td>HR thêm người mới, người đó đăng nhập SSO lần đầu</td><td>Vào đúng hồ sơ đã tạo, không sinh bản ghi thứ hai</td></tr>
+<tr><td>ADM-AC3</td><td>HR sửa quê quán của một nhân sự</td><td>Landing hiển thị giá trị mới sau khi tải lại; Lịch sử ghi nhận</td></tr>
+<tr><td>ADM-AC4</td><td>HR chuyển một người sang Đã nghỉ</td><td>Phiên bị thu hồi, không đăng nhập lại được, biến khỏi landing và slide, vẫn lọc thấy ở trang quản trị</td></tr>
+<tr><td>ADM-AC6</td><td>Hai người cùng sửa một hồ sơ</td><td>Người lưu sau được báo xung đột</td></tr>
+<tr><td>ADM-AC7</td><td>Tìm "nguyen" với người tên "Nguyễn"</td><td>Có kết quả</td></tr>
+<tr><td>ADM-AC8</td><td>HR gửi yêu cầu sửa Giới thiệu của người khác (kể cả gọi thẳng server) thì bị từ chối; sửa ảnh thì thành công.</td></tr>
+</tbody>
+</table>
+
+<h2 id="phase">10 · Thứ tự triển khai đề xuất</h2>
+<table>
+<thead><tr><th>Đợt</th><th>Nội dung</th></tr></thead>
+<tbody>
+<tr><td>P0</td><td>Khoá quyền trang quản trị; migration trường mới; màn B; trạng thái làm việc; tìm, lọc, phân trang</td></tr>
+<tr><td>P1</td><td>Thêm thủ công; % hồ sơ</td></tr>
+<tr><td>P2</td><td>Lịch sử thay đổi (bảng nên tạo từ P0 để không mất dữ liệu); nhắc bổ sung hồ sơ</td></tr>
+</tbody>
+</table>
+<p>Khoá quyền trang quản trị chỉ nên phát hành cùng lúc với trang landing, vì hiện mọi nhân sự đang xem danh bạ tại <code>/admin/employees</code>.</p>
+
+<h2 id="open">11 · Câu hỏi mở</h2>
+<table>
+<thead><tr><th>#</th><th>Câu hỏi</th><th>Quyết định (22/12/2026)</th></tr></thead>
+<tbody>
+<tr><td>Q1</td><td>HR có được sửa cả giới thiệu và ảnh của nhân sự không, hay chỉ thông tin công việc?</td><td>HR chỉ được sửa ảnh, không sửa giới thiệu.</td></tr>
+<tr><td>Q2</td><td>Cộng tác viên, thử việc có cần thêm loại hình riêng không?</td><td>Bỏ trường loại hình.</td></tr>
+<tr><td>Q3</td><td>Dữ liệu người đã nghỉ lưu bao lâu?</td><td>Giữ không thời hạn.</td></tr>
+</tbody>
+</table>
+</main>
+</doc-page>
+</body>
+</html>

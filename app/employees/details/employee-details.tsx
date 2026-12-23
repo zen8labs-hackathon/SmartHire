@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, Mail, Phone, type LucideIcon } from "lucide-react";
+import { CalendarDays, Mail, MapPin, Phone, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import { EmployeeAvatar } from "@/app/admin/employees/employee-profile";
@@ -45,8 +45,7 @@ function Portrait({ person }: { person: EmployeeDetails }) {
 }
 
 export function EmployeeDetailView({ person }: { person: EmployeeDetails }) {
-  const { birthDate, phone, about } = person.fields;
-  const yearOnly = /^\d{4}$/.test(birthDate);
+  const { birthYear, hometown, phone, about } = person.fields;
   return (
     <article className="grid overflow-hidden rounded-3xl border border-divider bg-surface shadow-sm lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <div className="order-last flex min-w-0 flex-col justify-center p-6 sm:p-10 lg:order-first xl:p-16">
@@ -55,14 +54,14 @@ export function EmployeeDetailView({ person }: { person: EmployeeDetails }) {
         </h2>
         <div aria-hidden className="mt-5 h-1 w-14 rounded-full bg-[#f6b344]" />
         <dl className="mt-8 grid gap-5">
-          <Contact icon={CalendarDays} label={yearOnly ? "Year of birth" : "Date of birth"}
-            value={birthDate.split("-").reverse().join("/")} />
-          <Contact icon={Phone} label="Phone" value={phone} />
+          <Contact icon={CalendarDays} label="Năm sinh" value={birthYear} />
+          <Contact icon={MapPin} label="Quê quán" value={hometown} />
+          <Contact icon={Phone} label="Số điện thoại" value={phone} />
           <Contact icon={Mail} label="Email" value={person.email} />
         </dl>
         {about.trim() && (
           <section className="mt-8 border-t border-divider pt-6">
-            <h3 className="text-lg font-semibold text-heading">About</h3>
+            <h3 className="text-lg font-semibold text-heading">Giới thiệu</h3>
             <p className="mt-2 leading-relaxed whitespace-pre-wrap text-muted [overflow-wrap:anywhere]">{about}</p>
           </section>
         )}

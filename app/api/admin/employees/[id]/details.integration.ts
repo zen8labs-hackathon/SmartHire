@@ -39,8 +39,8 @@ connection.searchParams.set("options", "-c search_path=" + schema);
 const ids = { owner: randomUUID(), hr: randomUUID(), admin: randomUUID(),
   employee: randomUUID(), head: randomUUID(), recruiter: randomUUID() };
 type Actor = keyof typeof ids;
-const empty = { birthDate: "", phone: "", about: "" };
-const fields = { birthDate: "1996-02-29", phone: "+84 901 234 567", about: "Hello\nWorld" };
+const empty = { birthDate: "", hometown: "", phone: "", about: "" };
+const fields = { birthDate: "1996-02-29", hometown: "Đà Nẵng", phone: "+84 901 234 567", about: "Hello\nWorld" };
 const owner = ids.owner;
 let created = false;
 
@@ -204,7 +204,7 @@ describe("automatic development deck", () => {
   it("keeps filters and existing real profile links scoped to the database", async () => {
     await getPool().query("INSERT INTO chapters VALUES ('be','Backend')");
     expect((await open({ chapter: "be" })).props.position.count).toBe(2);
-    expect((await open({ employmentType: "Intern" })).props.person.id).toBe(owner);
+    expect((await open({ chapter: "" })).props.person.id).toBe(owner);
     expect((await open({ role: "HR" })).props.person.id).toBe(ids.hr);
     expect(localFile).not.toHaveBeenCalled();
     expect((await open({ id: owner })).props.person.id).toBe(owner);
@@ -237,7 +237,7 @@ describe("automatic development deck", () => {
   });
 });
 
-const all = { chapter: "", employmentType: "", role: "" };
+const all = { chapter: "", role: "" };
 
 it.each(["Tuan Dat Nguyen", "Đạt Nguyễn (Đạt) 🎉", "A", "🤗", "a".repeat(250), "A  B & C / O'Neil"])(
   "saves display name %s independently from login identity and personal fields", async name => {
@@ -294,19 +294,16 @@ it("lists only navigation data in directory order and links to the right profile
   expect(deck?.position.index).toBe(5);
 });
 
-it("combines all three filters and preserves them on adjacent slides", async () => {
+it("combines both filters and preserves them on adjacent slides", async () => {
   await getPool().query("INSERT INTO chapters VALUES ('be','Backend')");
-  const filters = { chapter: "be", employmentType: "Intern", role: "Employees" };
+  const filters = { chapter: "be", role: "Employees" };
   const slide = await getEmployeeSlide(owner, filters);
   expect(slide?.person.id).toBe(owner);
   expect(slide?.slides.map(item => item.href)).toEqual([
-    "/employees/details?chapter=be&employmentType=Intern&role=Employees&id=" + owner,
+    "/employees/details?chapter=be&role=Employees&id=" + owner,
   ]);
   expect(slide?.position).toEqual({ index: 1, count: 1, previous: undefined, next: undefined });
   expect(await getEmployeeSlide(owner, filters, ids.head)).toBeNull();
-  expect(await getEmployeeSlide(owner, { ...filters, employmentType: "Full-time" })).toBeNull();
-  await getPool().query("INSERT INTO employee_profiles(user_id, employment_type) VALUES ($1,'full_time')", [ids.head]);
-  expect((await getEmployeeSlide(owner, { ...all, employmentType: "Full-time" }))?.person.id).toBe(ids.head);
   const two = await getEmployeeSlide(owner, { ...all, chapter: "be" });
   expect(two?.position.next).toBe("/employees/details?chapter=be&id=" + owner);
 });

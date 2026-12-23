@@ -31,6 +31,11 @@ const REASON_MESSAGES: Record<string, { title: string; description: string }> =
       description:
         "This email is already registered with a different sign-in method. Contact your HR administrator.",
     },
+    "sso-left": {
+      title: "Account deactivated",
+      description:
+        "This account belongs to a former employee and can no longer sign in. Contact your HR administrator.",
+    },
     "sso-failed": {
       title: "Microsoft sign-in failed",
       description:

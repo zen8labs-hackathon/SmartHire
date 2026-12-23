@@ -58,9 +58,8 @@ async function open(t, view, viewer = "Ha", results = [], empty = false, hasLoca
   const tab = name => page.getByRole("tab", { name, exact: true });
   const dialog = page.getByRole("dialog");
   const confirm = dialog.getByRole("button", { name: "Delete User" });
-  async function filters(chapter = "", type = "", role = "") {
+  async function filters(chapter = "", role = "") {
     await select("Chapter").selectOption(chapter);
-    await select("Employment Type").selectOption(type);
     await select("Role").selectOption(role);
   }
   async function expectRows(names, mode = view) {
@@ -91,7 +90,7 @@ for (const view of ["Table", "Card"]) {
     it("opens the default development deck for an employee even with no database rows", async t => {
       const { page, button, filters } = await open(t, view, "Binh", [], true, true);
       const details = button("Employee Details");
-      await filters("", "", "Admin");
+      await filters("", "Admin");
       assert(await details.isDisabled());
       await button("Reset").click();
       const opened = page.waitForEvent("popup");
@@ -104,64 +103,58 @@ for (const view of ["Table", "Card"]) {
 
     it("opens Employee Details in a new tab and keeps all filters", async t => {
       const { page, filters, button, expectRows } = await open(t, view, "An");
-      await filters("ux", "Intern", "Admin");
+      await filters("ux", "Admin");
       assert(await button("Employee Details").isDisabled());
-      await filters("be", "Intern", "Employees");
+      await filters("be", "Employees");
       const opened = page.waitForEvent("popup");
       await button("Employee Details").click();
       const details = await opened;
-      await details.waitForURL("http://employees.test/employees/details?chapter=be&employmentType=Intern&role=Employees");
+      await details.waitForURL("http://employees.test/employees/details?chapter=be&role=Employees");
       assert(await details.evaluate(() => window.opener === null));
       await details.close();
       await page.getByRole("menu").waitFor({ state: "hidden" });
       await expectRows(["Binh"]);
     });
 
-    it("filters head, members, unassigned employees, both types and all roles", async t => {
+    it("filters head, members, unassigned employees, and all roles", async t => {
       const { page, button, filters, expectRows } = await open(t, view);
       await expectRows(all);
       assert(await button("Reset").isDisabled());
       const unassigned = page.locator(view === "Table" ? "tbody tr" : "article").filter({ has: button("Actions for Mai") });
       assert.match(await unassigned.innerText(), /None assigned/);
-      assert.match(await unassigned.innerText(), /Not specified/);
-      for (const [chapter, type, role, names] of [
-        ["be", "", "", ["An", "Binh", "Dao", "Son"]],
-        ["ux", "", "", ["Chi", "Ha"]],
-        ["", "Full-time", "", ["An", "Ha", "Son"]],
-        ["", "Intern", "", ["Binh", "Chi", "Dao"]],
-        ["", "", "Employees", ["Binh", "Chi", "Mai"]],
-        ["", "", "Recruiter", ["An", "Dao"]],
-        ["", "", "HR", ["Ha", "Lan"]],
-        ["", "", "Admin", ["Nam", "Son"]],
-        ["be", "Full-time", "", ["An", "Son"]],
-        ["be", "", "Recruiter", ["An", "Dao"]],
-        ["", "Intern", "Employees", ["Binh", "Chi"]],
-        ["be", "Intern", "Recruiter", ["Dao"]],
-        ["be", "Intern", "Employees", ["Binh"]],
+      for (const [chapter, role, names] of [
+        ["be", "", ["An", "Binh", "Dao", "Son"]],
+        ["ux", "", ["Chi", "Ha"]],
+        ["", "Employees", ["Binh", "Chi", "Mai"]],
+        ["", "Recruiter", ["An", "Dao"]],
+        ["", "HR", ["Ha", "Lan"]],
+        ["", "Admin", ["Nam", "Son"]],
+        ["be", "Recruiter", ["An", "Dao"]],
+        ["be", "Employees", ["Binh"]],
       ]) {
-        await filters(chapter, type, role);
+        await filters(chapter, role);
         await expectRows(names);
       }
     });
 
     it("retains filters across views, clears one, then resets all", async t => {
       const { filters, select, button, tab, expectRows } = await open(t, view);
-      await filters("be", "Intern", "Employees");
+      await filters("be", "Employees");
       await tab(other(view)).click();
       await expectRows(["Binh"], other(view));
       await tab(view).click();
       await expectRows(["Binh"]);
       await select("Role").selectOption("");
-      await expectRows(["Binh", "Dao"]);
+      await expectRows(["An", "Binh", "Dao", "Son"]);
       await select("Role").selectOption("HR");
       await button("Reset").click();
       await expectRows(all);
-      for (const field of ["Chapter", "Employment Type", "Role"]) assert.equal(await select(field).inputValue(), "");
+      for (const field of ["Chapter", "Role"]) assert.equal(await select(field).inputValue(), "");
     });
 
     it("shows only the no-match message with one toolbar Reset", async t => {
       const { page, button, filters, expectRows } = await open(t, view);
-      await filters("be", "Intern", "HR");
+      await filters("be", "HR");
       await expectRows([]);
       await page.getByText("No employees match your filters").waitFor();
       assert.equal(await button("Reset").count(), 1);
@@ -199,7 +192,7 @@ for (const view of ["Table", "Card"]) {
     for (const viewer of ["Ha", "Nam"]) {
       it(viewer + " cancels, dismisses and confirms the selected employee only", async t => {
         const { page, state, prompt, filters, expectRows, confirm, button, tab, dialog } = await open(t, view, viewer);
-        await filters("be", "Intern");
+        await filters("be");
         await prompt("Dao");
         await button("Cancel").click();
         await dialog.waitFor({ state: "hidden" });
@@ -207,15 +200,15 @@ for (const view of ["Table", "Card"]) {
         await page.keyboard.press("Escape");
         await dialog.waitFor({ state: "hidden" });
         assert.deepEqual((await state()).calls, []);
-        await expectRows(["Binh", "Dao"]);
+        await expectRows(["An", "Binh", "Dao", "Son"]);
         await prompt("Binh");
         await confirm.click();
         await dialog.waitFor({ state: "hidden" });
         assert.deepEqual((await state()).calls, ["binh"]);
         assert.equal((await state()).messages[0][0], "success");
-        await expectRows(["Dao"]);
+        await expectRows(["An", "Dao", "Son"]);
         await tab(other(view)).click();
-        await expectRows(["Dao"], other(view));
+        await expectRows(["An", "Dao", "Son"], other(view));
         await button("Reset").click();
         await expectRows(all.filter(name => name !== "Binh"), other(view));
       });
@@ -237,7 +230,7 @@ for (const view of ["Table", "Card"]) {
 
     it("refreshes stale results when another manager already deleted the target", async t => {
       const { page, filters, prompt, confirm, dialog, state, expectRows } = await open(t, view, "Ha", ["not_found"]);
-      await filters("be", "Intern", "Employees");
+      await filters("be", "Employees");
       await prompt("Binh");
       await confirm.click();
       await dialog.waitFor({ state: "hidden" });
@@ -276,7 +269,7 @@ describe("Employee Details", () => {
     await page.goto("http://employees.test/employees/details");
     await page.evaluate(details => { window.scenario = { details, calls: [], messages: [] }; }, {
       id: "binh", username: "Binh", email: "binh@example.test",
-      fields: { about: "", phone: "", birthDate: "" },
+      fields: { about: "", phone: "", birthYear: "", hometown: "" },
       ...overrides,
     });
     await page.addStyleTag({ content: styles });
@@ -287,7 +280,7 @@ describe("Employee Details", () => {
 
   it("scrolls one profile per gesture, selects a name, and respects both ends", async t => {
     const { page, button } = await details(t);
-    const stage = page.getByRole("region", { name: "Employee slide" });
+    const stage = page.getByRole("region", { name: "Trang hồ sơ nhân viên" });
     const active = async name => {
       await page.locator("article h2").getByText(name, { exact: true }).waitFor();
       assert.equal(await button(name).getAttribute("aria-current"), "step");
@@ -318,16 +311,16 @@ describe("Employee Details", () => {
 
   it("keeps gestures within the list or a long profile", async t => {
     const { page, button } = await details(t, {
-      fields: { about: "Line\n".repeat(90), phone: "", birthDate: "" },
+      fields: { about: "Line\n".repeat(90), phone: "", birthYear: "", hometown: "" },
     });
-    const stage = page.getByRole("region", { name: "Employee slide" });
+    const stage = page.getByRole("region", { name: "Trang hồ sơ nhân viên" });
     await page.setViewportSize({ width: 1000, height: 500 });
-    await page.getByRole("navigation", { name: "Employees" }).hover();
+    await page.getByRole("navigation", { name: "Nhân viên" }).hover();
     await page.mouse.wheel(0, 125);
     await page.waitForFunction(() => document.querySelector("nav").scrollTop > 0);
     await stage.hover();
     await page.mouse.wheel(0, 160);
-    await page.waitForFunction(() => document.querySelector("[aria-label='Employee slide']").scrollTop > 0);
+    await page.waitForFunction(() => document.querySelector("[aria-label='Trang hồ sơ nhân viên']").scrollTop > 0);
     assert.equal(await button("Binh").getAttribute("aria-current"), "step");
     assert.deepEqual(await page.evaluate(() => window.scenario.calls), []);
   });
@@ -364,8 +357,8 @@ describe("Employee Details", () => {
       const { page } = await details(t, { canEdit, canEditPhoto, photo: "/old" });
       assert.equal(await page.locator("form, input, textarea, [contenteditable], header button, article button").count(), 0);
       assert.equal(await page.locator("article .sh-avatar").innerText(), "B");
-      assert.deepEqual(await page.locator("article dd").allTextContents(), ["—", "—", "binh@example.test"]);
-      assert.equal(await page.getByText("About").count(), 0);
+      assert.deepEqual(await page.locator("article dd").allTextContents(), ["—", "—", "—", "binh@example.test"]);
+      assert.equal(await page.getByText("Giới thiệu").count(), 0);
       assert.deepEqual(await page.evaluate(() => window.scenario.calls), []);
     });
   }
@@ -373,25 +366,25 @@ describe("Employee Details", () => {
   it("shows the saved profile avatar, formatted date, contact details and About", async t => {
     const avatar = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
     const { page } = await details(t, {
-      avatar, fields: { birthDate: "2000-02-29", phone: "0123456789", about: "Music\nTravel" },
+      avatar, fields: { birthYear: "2000", hometown: "Đà Nẵng", phone: "0123456789", about: "Music\nTravel" },
     });
     const image = page.locator("article img");
     await image.waitFor();
     assert.equal(await image.getAttribute("src"), avatar);
-    assert.deepEqual(await page.locator("article dd").allTextContents(), ["29/02/2000", "0123456789", "binh@example.test"]);
+    assert.deepEqual(await page.locator("article dd").allTextContents(), ["2000", "Đà Nẵng", "0123456789", "binh@example.test"]);
     assert.equal(await page.locator("article section p").textContent(), "Music\nTravel");
   });
 
   it("keeps partial dates intact and handles unavailable images and very long names on mobile", async t => {
     const { page } = await details(t, {
       avatar: "/broken", username: "A".repeat(180), email: "b".repeat(90) + "@example.test",
-      fields: { birthDate: "1996", phone: "", about: " " },
+      fields: { birthYear: "1996", hometown: "", phone: "", about: " " },
     });
     await page.setViewportSize({ width: 375, height: 812 });
     await page.locator("article .sh-avatar").waitFor();
-    await page.getByText("Year of birth").waitFor();
+    await page.getByText("Năm sinh").waitFor();
     assert.equal(await page.locator("article dd").first().textContent(), "1996");
-    assert.equal(await page.getByText("About").count(), 0);
+    assert.equal(await page.getByText("Giới thiệu").count(), 0);
     assert(await page.locator("article").evaluate(el => el.scrollWidth <= el.clientWidth));
   });
 });

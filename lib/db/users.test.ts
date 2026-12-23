@@ -34,7 +34,7 @@ describe("getUserByEmailForAuth", () => {
 
     expect(result).toEqual(row);
     expect(db.query).toHaveBeenCalledWith(
-      `SELECT * FROM users WHERE lower(email) = lower($1) AND deleted_at IS NULL`,
+      `SELECT * FROM users WHERE lower(email) = lower($1) AND deleted_at IS NULL AND NOT EXISTS (SELECT 1 FROM employee_profiles WHERE employee_profiles.user_id = users.id AND employment_status = 'left')`,
       ["A@B.com"],
     );
   });
@@ -54,7 +54,7 @@ describe("getUserByIdForAuth", () => {
 
     expect(result).toEqual(row);
     expect(db.query).toHaveBeenCalledWith(
-      `SELECT * FROM users WHERE id = $1 AND deleted_at IS NULL`,
+      `SELECT * FROM users WHERE id = $1 AND deleted_at IS NULL AND NOT EXISTS (SELECT 1 FROM employee_profiles WHERE employee_profiles.user_id = users.id AND employment_status = 'left')`,
       ["u-1"],
     );
   });

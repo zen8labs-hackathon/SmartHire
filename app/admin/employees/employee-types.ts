@@ -1,5 +1,4 @@
 export const ROLES = ["Employees", "Recruiter", "HR", "Admin"] as const;
-export const EMPLOYMENT_TYPES = ["Full-time", "Intern"] as const;
 
 export type Role = (typeof ROLES)[number];
 export type Employee = {
@@ -10,7 +9,6 @@ export type Employee = {
   addedDate: string;
   chapter?: { id: string; name: string };
   chapterHead?: boolean;
-  employmentType?: (typeof EMPLOYMENT_TYPES)[number];
   avatar?: string;
   birthDate?: string;
   about?: string;
