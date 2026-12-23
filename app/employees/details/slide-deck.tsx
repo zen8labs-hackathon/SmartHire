@@ -131,8 +131,8 @@ export function SlideDeck({ person, position, slides, viewerId, myProfileHref }:
   }, [pending, next, previous, navigate]);
 
   return (
-    <main className="flex h-dvh flex-col overflow-hidden bg-surface-subtle text-foreground">
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-4 border-b border-divider bg-surface px-6 pb-4 pt-7 md:px-12">
+    <div className="sh-deck flex h-full flex-col text-foreground">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-4 px-6 pt-7 md:px-12">
         <div>
           <h1 className="text-xl font-semibold text-heading">Meet the team</h1>
           <p className="mt-0.5 text-sm text-muted">One colleague at a time.</p>
@@ -158,7 +158,7 @@ export function SlideDeck({ person, position, slides, viewerId, myProfileHref }:
 
       <div
         ref={stage}
-        className="min-h-0 flex-1 overflow-y-auto"
+        className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto"
         inert={pending || undefined}
         aria-busy={pending}
       >
@@ -170,7 +170,7 @@ export function SlideDeck({ person, position, slides, viewerId, myProfileHref }:
         />
       </div>
 
-      <footer className="flex shrink-0 items-center gap-5 border-t border-divider bg-surface px-6 pb-7 pt-4 md:px-12">
+      <footer className="sticky bottom-0 z-10 flex shrink-0 items-center gap-5 bg-background px-6 pb-7 pt-4 md:px-12">
         <button
           type="button"
           aria-label="Previous colleague"
@@ -204,6 +204,6 @@ export function SlideDeck({ person, position, slides, viewerId, myProfileHref }:
           <ArrowRight aria-hidden size={20} strokeWidth={1.8} />
         </button>
       </footer>
-    </main>
+    </div>
   );
 }

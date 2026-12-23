@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Calendar, CheckCircle, TriangleAlert } from "lucide-react";
+import { Calendar, CheckCircle, Info, Search } from "lucide-react";
 import { type EmployeeRecord, foldText } from "@/lib/employee-records";
 import { type EmployeeListQuery, employeeListSearch } from "@/lib/employee-list-query";
 import { PROVINCES } from "@/lib/provinces";
@@ -11,6 +11,11 @@ import { employeeAvatarUrl } from "@/lib/employee-avatar";
 import { AddEmployeeButton } from "./add-employee-button";
 
 type ChapterOption = { id: string; name: string };
+
+function formatPhone(phone: string | null | undefined) {
+  if (!phone) return "";
+  return /^\d{10}$/.test(phone) ? phone.replace(/^(\d{4})(\d{3})(\d{3})$/, "$1 $2 $3") : phone;
+}
 
 function formatDate(iso: string) {
   const [y, m, d] = iso.slice(0, 10).split("-");
@@ -68,11 +73,10 @@ export function EmployeeRecordsList({
   const [tab, setTab] = useState(initial.tab);
   const [chapter, setChapter] = useState(initial.chapter);
   const [hometown, setHometown] = useState(initial.hometown);
-  const [intro, setIntro] = useState(initial.intro);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   function navigate(next: Partial<EmployeeListQuery>) {
-    const updated: EmployeeListQuery = { q, tab, chapter, hometown, intro, page: 1, ...next };
+    const updated: EmployeeListQuery = { q, tab, chapter, hometown, page: 1, ...next };
     startTransition(() => {
       router.push("/admin/employees" + employeeListSearch(updated), { scroll: false });
     });
@@ -99,64 +103,67 @@ export function EmployeeRecordsList({
       }
       if (chapter && !r.chapters.some((c) => c.id === chapter)) return false;
       if (hometown && !foldText(r.hometown ?? "").includes(foldText(hometown))) return false;
-      if (intro === "written" && !r.about) return false;
-      if (intro === "missing" && r.about) return false;
       return true;
     });
-  }, [records, q, tab, chapter, hometown, intro]);
+  }, [records, q, tab, chapter, hometown]);
 
-  const missingCount = records.filter((r) => !r.avatarKey || !r.about).length;
+  const missingCount = records.filter((r) => !r.avatarKey).length;
 
   return (
     <div>
       {/* Page header */}
       <div className="mb-6 flex flex-wrap items-start gap-4">
         <div className="min-w-0 flex-1">
-          <h1 style={{ fontSize: 22, fontWeight: 700, color: "var(--fg)" }}>Employees</h1>
-          <p style={{ fontSize: 14, color: "var(--fg-2)", marginTop: 2 }}>
-            Hồ sơ nhân sự đã và đang làm việc tại công ty
+          <h1 style={{ fontSize: 20, fontWeight: 600, color: "var(--heading)" }}>Employees</h1>
+          <p style={{ fontSize: 14, color: "var(--muted)", marginTop: 2 }}>
+            Current and former staff. Applicants stay in Candidates.
           </p>
         </div>
-        <AddEmployeeButton />
+        <div className="flex items-center gap-2">
+          <AddEmployeeButton chapters={chapters} viewerIsAdmin={viewerIsAdmin} viewerId={viewerId} />
+        </div>
       </div>
 
       {/* Tabs */}
-      <div className="sh-tabs mb-4" role="tablist">
+      <div className="sh-tabs mb-4" role="tablist" aria-label="Employment status">
         {(
           [
-            ["all", "All", countAll],
             ["working", "Working", countWorking],
             ["left", "Former", countLeft],
+            ["all", "All", countAll],
           ] as const
         ).map(([key, label, count]) => (
           <button
             key={key}
             role="tab"
             aria-selected={tab === key}
-            className={`sh-tab${tab === key ? " sh-tab--active" : ""}`}
+            type="button"
+            className="sh-tab"
             onClick={() => {
               setTab(key);
               navigate({ tab: key });
             }}
           >
-            {label} ({count})
+            {label} <span className="sh-tab__count">{count}</span>
           </button>
         ))}
       </div>
 
       {/* Filters */}
       <div className="mb-4 flex flex-wrap gap-2">
+        <label className="sh-input" style={{ flex: "0 1 300px" }}>
+          <Search size={16} />
         <input
           type="search"
-          placeholder="Search…"
-          className="sh-input"
-          style={{ flex: "0 1 300px" }}
+          placeholder="Search by name, email or phone"
+          aria-label="Search by name, email or phone"
           value={q}
           onChange={(e) => onSearch(e.target.value)}
         />
+        </label>
+        <label className="sh-input" style={{ width: 160 }}>
         <select
-          className="sh-input"
-          style={{ width: 160 }}
+          aria-label="Chapter"
           value={chapter}
           onChange={(e) => {
             setChapter(e.target.value);
@@ -170,66 +177,61 @@ export function EmployeeRecordsList({
             </option>
           ))}
         </select>
+        </label>
+        <label className="sh-input" style={{ width: 180 }}>
         <select
-          className="sh-input"
-          style={{ width: 180 }}
+          aria-label="Hometown"
           value={hometown}
           onChange={(e) => {
             setHometown(e.target.value);
             navigate({ hometown: e.target.value });
           }}
         >
-          <option value="">All cities</option>
+          <option value="">All hometowns</option>
           {PROVINCES.map((p) => (
             <option key={p} value={p}>
               {p}
             </option>
           ))}
         </select>
-        <select
-          className="sh-input"
-          style={{ width: 200 }}
-          value={intro}
-          onChange={(e) => {
-            const val = e.target.value as EmployeeListQuery["intro"];
-            setIntro(val);
-            navigate({ intro: val });
-          }}
-        >
-          <option value="any">Any introduction</option>
-          <option value="written">Written</option>
-          <option value="missing">Missing</option>
-        </select>
+        </label>
       </div>
 
       {/* Banner */}
       {missingCount > 0 && (
-        <div className="sh-banner sh-banner--neutral mb-4">
-          {missingCount} profile{missingCount !== 1 ? "s have" : " has"} no photo or introduction. It
-          still appears in Meet the team, with initials in place of the photo.
+        <div className="sh-banner sh-banner--neutral mb-4" role="status">
+          <span className="sh-banner__icon" style={{ display: "flex", paddingTop: 2 }}>
+            <Info size={16} />
+          </span>
+          <span>
+            <span className="sh-banner__title">
+              {missingCount} profile{missingCount !== 1 ? "s have" : " has"} no photo or introduction.
+            </span>{" "}
+            <span style={{ color: "var(--muted)" }}>
+              It still appears in Meet the team, with initials in place of the photo.
+            </span>
+          </span>
         </div>
       )}
 
       {/* Table */}
       <div className="sh-table-wrap">
-        <table className="sh-table">
+        <table className="sh-table sh-table--people">
           <thead>
             <tr>
-              <th style={{ width: "23%" }}>Employee</th>
-              <th style={{ width: "9%" }}>Chapter</th>
-              <th style={{ width: "11%" }}>Date of birth</th>
-              <th style={{ width: "11%" }}>Hometown</th>
-              <th style={{ width: "12%" }}>Phone</th>
-              <th style={{ width: "12%" }}>Introduction</th>
-              <th style={{ width: "11%" }}>Status</th>
-              <th style={{ width: "11%" }}>Last updated</th>
+              <th style={{ width: "28%" }}>Employee</th>
+              <th style={{ width: "12%" }}>Chapter</th>
+              <th style={{ width: "14%" }}>Date of birth</th>
+              <th style={{ width: "14%" }}>Hometown</th>
+              <th style={{ width: "16%" }}>Phone</th>
+              <th style={{ width: "16%" }}>Status</th>
             </tr>
           </thead>
           <tbody>
             {filtered.map((r) => (
               <tr key={r.id}>
                 <td>
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0" style={{ lineHeight: 1.4 }}>
                     <EmployeeRowAvatar record={r} />
                     <div className="min-w-0">
                       <Link
@@ -251,43 +253,32 @@ export function EmployeeRecordsList({
                 <td>{r.chapters[0]?.name ?? ""}</td>
                 <td>
                   {r.birthDate
-                    ? r.birthDate.slice(0, 4)
+                      ? formatDate(r.birthDate)
                     : r.birthYear
                       ? String(r.birthYear)
                       : ""}
                 </td>
                 <td>{r.hometown ?? ""}</td>
-                <td>{r.phone ?? ""}</td>
-                <td>
-                  {r.about ? (
-                    <span className="sh-chip sh-chip--outline inline-flex items-center gap-1">
-                      <CheckCircle size={14} />
-                      Written
-                    </span>
-                  ) : (
-                    <span className="sh-chip sh-chip--warning inline-flex items-center gap-1">
-                      <TriangleAlert size={14} />
-                      Missing
-                    </span>
-                  )}
-                </td>
+                <td>{formatPhone(r.phone)}</td>
                 <td>
                   {r.status === "working" || r.status === "on_leave" ? (
-                    <span className="sh-chip sh-chip--success">Working</span>
+                    <span className="sh-chip sh-chip--success inline-flex items-center gap-1">
+                      <CheckCircle size={12} />
+                      Working
+                    </span>
                   ) : (
                     <span className="sh-chip sh-chip--neutral inline-flex items-center gap-1">
-                      <Calendar size={14} />
+                      <Calendar size={12} />
                       Former
                     </span>
                   )}
                 </td>
-                <td style={{ color: "var(--fg-2)" }}>{formatDate(r.updatedAt)}</td>
               </tr>
             ))}
             {filtered.length === 0 && (
               <tr>
                 <td
-                  colSpan={8}
+                  colSpan={6}
                   className="text-center py-8"
                   style={{ color: "var(--fg-2)", fontSize: 14 }}
                 >

@@ -2,12 +2,17 @@
 
 import { useRef, useState, useTransition, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, Lock, Mail, Phone, X } from "lucide-react";
+import { Camera, Eye, Lock, Mail, Phone, X } from "lucide-react";
 import { useToast } from "@/components/admin/toast-provider";
 import { type EmployeeChange, type EmployeeRecord } from "@/lib/employee-records";
 import { PROVINCES } from "@/lib/provinces";
 import { employeeAvatarUrl } from "@/lib/employee-avatar";
-import { removeEmployeeAvatar, saveEmployeeDialog, uploadEmployeeAvatar } from "./actions";
+import {
+  createEmployee,
+  removeEmployeeAvatar,
+  saveEmployeeDialog,
+  uploadEmployeeAvatar,
+} from "./actions";
 
 type ChapterOption = { id: string; name: string };
 function formatDate(iso: string | null) {
@@ -30,42 +35,51 @@ export function EditEmployeeDialog({
   viewerIsAdmin,
   viewerId,
   closeHref,
+  onClose,
 }: {
-  record: EmployeeRecord;
+  record: EmployeeRecord | null;
   changes: EmployeeChange[];
   chapters: ChapterOption[];
   viewerIsAdmin: boolean;
   viewerId: string;
-  closeHref: string;
+  closeHref?: string;
+  onClose?: () => void;
 }) {
   const router = useRouter();
   const toast = useToast();
   const [pending, startTransition] = useTransition();
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const initChapterId = record.chapters[0]?.id ?? "";
+  const creating = record === null;
+  const close = () => (onClose ? onClose() : router.push(closeHref!));
+  const initChapterId = record?.chapters[0]?.id ?? "";
 
   const [form, setForm] = useState({
-    displayName: record.displayName ?? "",
-    birthDate: record.birthDate ?? "",
-    hometown: record.hometown ?? "",
-    phone: record.phone ?? "",
-    about: record.about ?? "",
-    email: record.email,
+    displayName: record?.displayName ?? "",
+    birthDate: record?.birthDate ?? "",
+    hometown: record?.hometown ?? "",
+    phone: record?.phone ?? "",
+    about: record?.about ?? "",
+    email: record?.email ?? "",
     chapterId: initChapterId,
-    status: (record.status === "left" ? "left" : "working") as "working" | "left",
-    leftOn: record.leftOn ?? "",
+    status: (record?.status === "left" ? "left" : "working") as "working" | "left",
+    leftOn: record?.leftOn ?? "",
+    joinedOn: "",
+    jobTitle: "",
   });
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [duplicateId, setDuplicateId] = useState<string | null>(null);
 
   const [photoUrl, setPhotoUrl] = useState<string | undefined>(
-    employeeAvatarUrl(record.id, record.avatarKey),
+    record ? employeeAvatarUrl(record.id, record.avatarKey) : undefined,
   );
   const [photoUploading, setPhotoUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const isHr = !viewerIsAdmin;
-  const isSelf = viewerId === record.id;
+  const isSelf = record !== null && viewerId === record.id;
   const bioReadonly = isHr && !isSelf;
+  const personName = record?.displayName;
 
   function set<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -74,6 +88,12 @@ export function EditEmployeeDialog({
   async function onPhotoChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (!record) {
+      // No account yet: keep the file and upload it after the record is created.
+      setPhotoFile(file);
+      setPhotoUrl(URL.createObjectURL(file));
+      return;
+    }
     setPhotoUploading(true);
     const fd = new FormData();
     fd.append("avatar", file);
@@ -89,6 +109,11 @@ export function EditEmployeeDialog({
   }
 
   function onRemovePhoto() {
+    if (!record) {
+      setPhotoFile(null);
+      setPhotoUrl(undefined);
+      return;
+    }
     startTransition(async () => {
       const result = await removeEmployeeAvatar(record.id);
       if (result.status === "ok") {
@@ -101,11 +126,30 @@ export function EditEmployeeDialog({
 
   function onSave() {
     setError(null);
+    setDuplicateId(null);
     startTransition(async () => {
+      if (!record) {
+        const created = await createEmployee(form);
+        if (created.status !== "ok") {
+          setError(created.message);
+          setDuplicateId(created.id ?? null);
+          return;
+        }
+        if (photoFile && created.id) {
+          const fd = new FormData();
+          fd.append("avatar", photoFile);
+          const uploaded = await uploadEmployeeAvatar(created.id, fd);
+          if (uploaded.status !== "ok") toast.error(uploaded.message);
+        }
+        toast.success(created.message);
+        close();
+        router.push(`/admin/employees?edit=${created.id}`);
+        return;
+      }
       const result = await saveEmployeeDialog(record.id, form, record.updatedAt);
       if (result.status === "ok") {
         toast.success(result.message);
-        router.push(closeHref);
+        close();
       } else {
         setError(result.message);
       }
@@ -113,11 +157,11 @@ export function EditEmployeeDialog({
   }
 
   // --- Live preview values ---
-  const previewName = form.displayName || record.email;
+  const previewName = form.displayName || form.email || "New employee";
   const previewChapter = chapters.find((c) => c.id === form.chapterId)?.name ?? null;
   const previewBirthYear = form.birthDate
     ? form.birthDate.slice(0, 4)
-    : record.birthYear
+    : record?.birthYear
       ? String(record.birthYear)
       : null;
   const previewMeta = [
@@ -132,26 +176,26 @@ export function EditEmployeeDialog({
   return (
     <div
       className="sh-backdrop"
-      onMouseDown={(e) => e.target === e.currentTarget && !pending && router.push(closeHref)}
+      onMouseDown={(e) => e.target === e.currentTarget && !pending && close()}
     >
       <div
         className="sh-dialog"
         style={{ maxWidth: 1040, width: "100%" }}
-        onKeyDown={(e) => e.key === "Escape" && !pending && router.push(closeHref)}
+        onKeyDown={(e) => e.key === "Escape" && !pending && close()}
       >
         {/* Head */}
-        <div className="sh-dialog__head" style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <div className="sh-dialog__head" style={{ display: "flex", alignItems: "center", gap: 12, borderBottom: "1px solid var(--border)", padding: "14px 24px" }}>
           <h2
             className="sh-dialog__title"
             style={{ flex: 1, fontSize: 18, fontWeight: 600, margin: 0 }}
           >
-            Edit profile: {record.displayName ?? record.email}
+            {record ? `Edit profile: ${record.displayName ?? record.email}` : "Add employee"}
           </h2>
-          {statusChip(form.status === "left" ? "left" : record.status)}
+          {statusChip(form.status === "left" ? "left" : record?.status ?? "working")}
           <button
             type="button"
             className="sh-iconbtn"
-            onClick={() => router.push(closeHref)}
+            onClick={() => close()}
             aria-label="Close"
           >
             <X size={18} />
@@ -161,45 +205,55 @@ export function EditEmployeeDialog({
         {/* Body */}
         <div
           className="sh-dialog__body"
-          style={{ display: "flex", flexWrap: "wrap", gap: 32, padding: "24px 24px 0" }}
+          style={{ display: "flex", flexWrap: "wrap", gap: 32, padding: "22px 24px" }}
         >
           {/* Form column */}
           <div style={{ flex: "2 1 480px", minWidth: 0 }}>
             {/* Photo */}
             <div className="mb-5" style={{ display: "flex", alignItems: "flex-start", gap: 16 }}>
-              <div
-                style={{
-                  width: 72,
-                  height: 90,
-                  borderRadius: 8,
-                  border: "1px solid var(--border)",
-                  overflow: "hidden",
-                  flexShrink: 0,
-                  background: "var(--surface-2)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
+              <button
+                type="button"
+                className="sh-photo-picker"
+                aria-label={photoUrl ? "Replace photo" : "Upload photo"}
+                title={photoUrl ? "Replace photo" : "Upload photo"}
+                onClick={() => fileRef.current?.click()}
+                disabled={photoUploading || pending}
               >
-                {photoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={photoUrl}
-                    alt=""
-                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                  />
-                ) : (
-                  <span style={{ fontSize: 20, fontWeight: 600, color: "var(--fg-2)" }}>
-                    {previewName
-                      .trim()
-                      .split(/\s+/)
-                      .slice(-2)
-                      .map((w) => w[0])
-                      .join("")
-                      .toUpperCase()}
-                  </span>
-                )}
-              </div>
+                <span className="sh-photo-picker__overlay">{photoUploading ? "Uploading…" : <Camera size={18} />}</span>
+                <span
+                  style={{
+                    width: 72,
+                    height: 90,
+                    borderRadius: 8,
+                    border: "1px solid var(--border)",
+                    overflow: "hidden",
+                    flexShrink: 0,
+                    background: "var(--surface-2)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  {photoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={photoUrl}
+                      alt=""
+                      style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                    />
+                  ) : (
+                    <span style={{ fontSize: 20, fontWeight: 600, color: "var(--fg-2)" }}>
+                      {previewName
+                        .trim()
+                        .split(/\s+/)
+                        .slice(-2)
+                        .map((w) => w[0])
+                        .join("")
+                        .toUpperCase()}
+                    </span>
+                  )}
+                </span>
+              </button>
               <div>
                 <div style={{ display: "flex", gap: 8, marginBottom: 6 }}>
                   <input
@@ -209,14 +263,6 @@ export function EditEmployeeDialog({
                     className="hidden"
                     onChange={onPhotoChange}
                   />
-                  <button
-                    type="button"
-                    className="sh-btn sh-btn--secondary sh-btn--sm"
-                    onClick={() => fileRef.current?.click()}
-                    disabled={photoUploading || pending}
-                  >
-                    {photoUploading ? "Uploading…" : "Replace photo"}
-                  </button>
                   {photoUrl && (
                     <button
                       type="button"
@@ -229,7 +275,7 @@ export function EditEmployeeDialog({
                   )}
                 </div>
                 <p style={{ fontSize: 12, color: "var(--fg-2)", margin: 0 }}>
-                  Portrait, cropped to 4:5.
+                  Click the photo to change it. Portrait, cropped to 4:5.
                 </p>
               </div>
             </div>
@@ -248,6 +294,32 @@ export function EditEmployeeDialog({
                 />
               </label>
 
+              {creating && (
+                <>
+                  <label style={{ flex: "1 1 240px", display: "flex", flexDirection: "column", gap: 4 }}>
+                    <span className="sh-field__label">Date joined</span>
+                    <input
+                      className="sh-input"
+                      type="date"
+                      required
+                      value={form.joinedOn}
+                      onChange={(e) => set("joinedOn", e.target.value)}
+                      disabled={pending}
+                    />
+                  </label>
+                  <label style={{ flex: "1 1 240px", display: "flex", flexDirection: "column", gap: 4 }}>
+                    <span className="sh-field__label">Job title (optional)</span>
+                    <input
+                      className="sh-input"
+                      value={form.jobTitle}
+                      onChange={(e) => set("jobTitle", e.target.value)}
+                      maxLength={100}
+                      disabled={pending}
+                    />
+                  </label>
+                </>
+              )}
+
               {/* Date of birth */}
               <label style={{ flex: "1 1 240px", display: "flex", flexDirection: "column", gap: 4 }}>
                 <span className="sh-field__label">Date of birth</span>
@@ -259,7 +331,7 @@ export function EditEmployeeDialog({
                   disabled={pending}
                 />
                 <span style={{ fontSize: 12, color: "var(--fg-2)" }}>
-                  Colleagues only see YEAR.
+                  Colleagues only see {form.birthDate.slice(0, 4) || "the year"}.
                 </span>
               </label>
 
@@ -324,10 +396,10 @@ export function EditEmployeeDialog({
                   value={form.email}
                   onChange={(e) => set("email", e.target.value)}
                   maxLength={254}
-                  disabled={pending || record.hasSignedIn}
+                  disabled={pending || record?.hasSignedIn}
                 />
                 <span style={{ fontSize: 12, color: "var(--fg-2)" }}>
-                  {record.hasSignedIn
+                  {record?.hasSignedIn
                     ? "Cannot change after the employee has signed in."
                     : "Must match the Azure AD sign-in."}
                 </span>
@@ -340,7 +412,7 @@ export function EditEmployeeDialog({
                   className="sh-input"
                   value={form.status}
                   onChange={(e) => set("status", e.target.value as "working" | "left")}
-                  disabled={pending || (record.role === "admin" && !viewerIsAdmin) || record.id === viewerId}
+                  disabled={pending || !record || (record.role === "admin" && !viewerIsAdmin) || record.id === viewerId}
                 >
                   <option value="working">Working</option>
                   <option value="left">Former</option>
@@ -390,9 +462,11 @@ export function EditEmployeeDialog({
                 disabled={pending}
               />
               <p style={{ fontSize: 12, color: "var(--fg-2)", marginTop: 4 }}>
-                {bioReadonly
-                  ? `These are ${record.displayName ?? "this person"}'s own words. Only ${record.displayName ?? "they"} or an Admin can change them.`
-                  : `Written by ${record.displayName ?? record.email}. As Admin you can edit it.`}
+                {creating
+                    ? "The new employee writes this, or an Admin can."
+                    : bioReadonly
+                      ? `These are ${personName ?? "this person"}'s own words. Only ${personName ?? "they"} or an Admin can change them.`
+                      : `Written by ${personName ?? record.email}. As Admin you can edit it.`}
               </p>
             </div>
 
@@ -400,6 +474,14 @@ export function EditEmployeeDialog({
             {error && (
               <p role="alert" style={{ color: "var(--danger)", fontSize: 14, marginTop: 12 }}>
                 {error}
+                {duplicateId && (
+                  <>
+                    {" "}
+                    <a href={`/admin/employees?edit=${duplicateId}`} style={{ textDecoration: "underline" }}>
+                      Open record
+                    </a>
+                  </>
+                )}
               </p>
             )}
           </div>
@@ -529,17 +611,19 @@ export function EditEmployeeDialog({
         </div>
 
         {/* Footer */}
-        <div className="sh-dialog__foot">
+        <div className="sh-dialog__foot" style={{ alignItems: "center", padding: "12px 24px" }}>
           <span style={{ fontSize: 12, color: "var(--fg-2)", marginRight: "auto" }}>
             {lastChange
               ? `Updated ${formatDate(lastChange.changedAt)} by ${lastChange.editor ?? "system"}`
-              : `Updated ${formatDate(record.updatedAt)}`}
+              : record
+              ? `Updated ${formatDate(record.updatedAt)}`
+              : ""}
           </span>
           <button
             type="button"
             className="sh-btn sh-btn--secondary"
             disabled={pending}
-            onClick={() => router.push(closeHref)}
+            onClick={() => close()}
           >
             Cancel
           </button>
@@ -549,7 +633,7 @@ export function EditEmployeeDialog({
             disabled={pending}
             onClick={onSave}
           >
-            {pending ? "Saving…" : "Save changes"}
+            {creating ? (pending ? "Adding…" : "Add employee") : pending ? "Saving…" : "Save changes"}
           </button>
         </div>
       </div>

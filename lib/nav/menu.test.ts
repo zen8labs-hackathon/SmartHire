@@ -17,33 +17,33 @@ describe("buildMenu", () => {
         "work2:calendar2",
         "work2:pipelines2",
         "work2:candidates2",
-        "work2:employees",
+        "people:employeeRecords",
+        "people:meetTeam",
         "setup:users",
-        "setup:employeeRecords",
         "setup:chapters",
         "setup:templates",
       ]
     `);
   });
-  it("chapter head sees Employees in Work 2", () => {
+  it("chapter head sees Meet the team under People", () => {
     expect(ids({ isHr: false, isChapterHead: true })).toMatchInlineSnapshot(`
       [
         "work:dashboard",
         "work:positions",
         "work2:positions2",
         "work2:calendar2",
-        "work2:employees",
+        "people:meetTeam",
       ]
     `);
   });
-  it("recruiter sees Employees in Work 2", () => {
+  it("recruiter sees Meet the team under People", () => {
     expect(ids({ isHr: false, isChapterHead: false })).toMatchInlineSnapshot(`
       [
         "work:dashboard",
         "work:positions",
         "work2:positions2",
         "work2:calendar2",
-        "work2:employees",
+        "people:meetTeam",
       ]
     `);
   });

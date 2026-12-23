@@ -36,10 +36,10 @@ export default async function EmployeeDetailsPage({ searchParams }: {
   if (!slide) {
     if (id || !unfiltered) notFound();
     return (
-      <main className="mx-auto max-w-6xl p-6">
+      <div className="mx-auto max-w-6xl p-6">
         <p className="mb-3">Chưa có hồ sơ nào để hiển thị, hoặc bạn chưa có quyền xem. Vui lòng liên hệ HR.</p>
         {access?.isHr && <Link className="underline" href="/admin/employees">Đi tới trang quản trị</Link>}
-      </main>
+      </div>
     );
   }
 

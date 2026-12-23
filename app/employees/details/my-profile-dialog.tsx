@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState, useTransition, type FormEvent } from "react";
-import { Lock, Upload } from "lucide-react";
+import { type FormEvent, useRef, useState, useTransition } from "react";
+import { Camera, Lock, X } from "lucide-react";
 import {
   removeMyAvatar,
   updateMyAvatar,
@@ -11,7 +11,6 @@ import {
   updateMyEmployeeProfile,
   type MyProfileDetails,
 } from "@/app/account/actions";
-import { inputClass } from "@/app/admin/employees/[id]/fields";
 import { useToast } from "@/components/admin/toast-provider";
 import { MAX_AVATAR_BYTES } from "@/lib/employee-avatar";
 import { PROVINCES } from "@/lib/provinces";
@@ -25,9 +24,15 @@ type Props = {
 export function MyProfileDialog({ profile, email, closeHref }: Props) {
   const router = useRouter();
   const { success, error: showError } = useToast();
+  const fileRef = useRef<HTMLInputElement>(null);
   const [pending, startTransition] = useTransition();
   const [avatar, setAvatar] = useState(profile.avatar);
   const [initDisplayName] = useState(profile.displayName);
+  const [about, setAbout] = useState(profile.employeeProfile.about ?? "");
+  const [name, setName] = useState(profile.displayName);
+  const [birthDate, setBirthDate] = useState(profile.employeeProfile.birthDate ?? "");
+  const [phone, setPhone] = useState(profile.employeeProfile.phone ?? "");
+  const [hometown, setHometown] = useState(profile.employeeProfile.hometown ?? "");
 
   function close() {
     router.push(closeHref, { scroll: false });
@@ -59,6 +64,12 @@ export function MyProfileDialog({ profile, email, closeHref }: Props) {
     });
   }
 
+  const chapter = profile.headedChapterNames.join(", ");
+  const year = birthDate.slice(0, 4);
+  const subline = [chapter && `${chapter} chapter`, [year && `Born ${year}`, hometown && `from ${hometown}`].filter(Boolean).join(", ")].filter(Boolean);
+  const initials = Array.from(name || email).slice(0, 2).join("").toUpperCase();
+  const field = "sh-field min-w-0 flex-[1_1_240px]";
+
   return (
     <div
       className="sh-backdrop"
@@ -67,66 +78,90 @@ export function MyProfileDialog({ profile, email, closeHref }: Props) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Hồ sơ của tôi"
-        className="sh-dialog max-h-[90vh] w-full max-w-2xl overflow-y-auto"
+        aria-label="My profile"
+        className="sh-dialog flex max-h-full w-full flex-col overflow-hidden"
+        style={{ maxWidth: 1040 }}
         onKeyDown={(e) => e.key === "Escape" && !pending && close()}
       >
-        <div className="sh-dialog__head">
-          <h2 className="sh-dialog__title">Hồ sơ của tôi</h2>
+        <div className="sh-dialog__head items-center border-b" style={{ padding: "14px 24px" }}>
+          <h2 className="sh-dialog__title">My profile</h2>
+          <button type="button" className="sh-btn sh-btn--ghost sh-btn--sm ml-auto" aria-label="Close" disabled={pending} onClick={close}>
+            <X size={16} />
+          </button>
         </div>
-        <form onSubmit={submit}>
-          <div className="grid gap-6 p-4 md:grid-cols-[200px_1fr]">
-            {/* Left: avatar + bio */}
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-col items-center gap-2">
-                <div className="relative h-32 w-32 overflow-hidden rounded-full bg-surface-subtle">
-                  {avatar ? (
-                    <Image src={avatar} alt="" fill unoptimized className="object-cover" />
-                  ) : (
-                    <span className="flex h-full w-full items-center justify-center text-4xl font-semibold text-muted">
-                      {Array.from(profile.displayName || email)
-                        .slice(0, 2)
-                        .join("")
-                        .toUpperCase()}
-                    </span>
-                  )}
-                </div>
-                <label className="relative cursor-pointer rounded focus-within:ring-2 focus-within:ring-accent">
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    disabled={pending}
-                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (!file) return;
-                      if (file.size > MAX_AVATAR_BYTES) {
-                        showError("Chọn ảnh dưới 750 KB.");
-                        return;
-                      }
-                      const fd = new FormData();
-                      fd.append("avatar", file);
-                      startTransition(async () => {
-                        const result = await updateMyAvatar(fd);
-                        if ("error" in result) showError(result.error);
-                        else {
-                          setAvatar(result.avatar);
-                          success("Đã cập nhật ảnh.");
-                          router.refresh();
-                        }
-                      });
-                    }}
-                  />
-                  <span className="sh-btn sh-btn--secondary sh-btn--sm pointer-events-none">
-                    <Upload size={12} aria-hidden /> Thay ảnh
+
+        <form onSubmit={submit} className="flex min-h-0 flex-col">
+          <div className="flex min-h-0 flex-wrap gap-8 overflow-y-auto" style={{ padding: "22px 24px" }}>
+            <div className="flex min-w-0 flex-[2_1_480px] flex-col gap-[18px]">
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="my-about" className="text-base font-semibold">Introduction</label>
+                <span className="text-sm text-[var(--fg-2)]">
+                  What do you work on? What do you do after work? What can people come to you for?
+                </span>
+                <textarea
+                  id="my-about"
+                  name="about"
+                  rows={4}
+                  maxLength={Math.max(320, profile.employeeProfile.about?.length ?? 0)}
+                  value={about}
+                  onChange={(e) => setAbout(e.target.value)}
+                  disabled={pending}
+                  className="block w-full resize-y rounded-md border border-[var(--border-field)] bg-white px-3 py-2.5 text-base leading-[1.6]"
+                />
+                <span className="self-end text-xs text-[var(--fg-2)]">{about.length} of 320 characters</span>
+              </div>
+
+              <div className="flex items-center gap-5">
+                <button
+                  type="button"
+                  className="sh-photo-picker"
+                  aria-label={avatar ? "Replace photo" : "Upload photo"}
+                  title={avatar ? "Replace photo" : "Upload photo"}
+                  onClick={() => fileRef.current?.click()}
+                  disabled={pending}
+                >
+                  <span className="sh-photo-picker__overlay">
+                    <Camera size={18} />
                   </span>
-                </label>
-                {avatar && (
-                  <button
-                    type="button"
-                    className="sh-btn sh-btn--secondary sh-btn--sm text-danger"
-                    disabled={pending}
-                    onClick={() =>
+                  <span className="relative flex h-[90px] w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-lg border text-lg font-semibold">
+                    {avatar ? <Image src={avatar} alt="" fill unoptimized className="object-cover" /> : initials}
+                  </span>
+                </button>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  disabled={pending}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    if (file.size > MAX_AVATAR_BYTES) {
+                      showError("Chọn ảnh dưới 750 KB.");
+                      return;
+                    }
+                    const fd = new FormData();
+                    fd.append("avatar", file);
+                    startTransition(async () => {
+                      const result = await updateMyAvatar(fd);
+                      if ("error" in result) showError(result.error);
+                      else {
+                        setAvatar(result.avatar);
+                        success("Đã cập nhật ảnh.");
+                        router.refresh();
+                      }
+                    });
+                  }}
+                />
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-sm font-semibold">Photo</span>
+                  <div className="flex flex-wrap gap-2">
+                    {avatar && (
+                      <button
+                        type="button"
+                        className="sh-btn sh-btn--danger-ghost sh-btn--sm"
+                        disabled={pending}
+                        onClick={() =>
                       startTransition(async () => {
                         const result = await removeMyAvatar(avatar);
                         if ("error" in result) showError(result.error);
@@ -137,110 +172,96 @@ export function MyProfileDialog({ profile, email, closeHref }: Props) {
                         }
                       })
                     }
-                  >
-                    Xóa ảnh
-                  </button>
-                )}
-              </div>
-              <label className="flex flex-col gap-1 text-caption">
-                <span className="text-muted">Giới thiệu bản thân</span>
-                <textarea
-                  name="about"
-                  rows={6}
-                  maxLength={500}
-                  defaultValue={profile.employeeProfile.about ?? ""}
-                  disabled={pending}
-                  placeholder="Vài dòng về bạn..."
-                  className={inputClass + " resize-none"}
-                />
-              </label>
-            </div>
-
-            {/* Right: form fields */}
-            <div className="flex flex-col gap-4">
-              <label className="flex flex-col gap-1 text-caption">
-                <span className="text-muted">Họ tên *</span>
-                <input
-                  name="displayName"
-                  required
-                  defaultValue={profile.displayName}
-                  disabled={pending}
-                  className={inputClass}
-                  placeholder="Tên hiển thị"
-                />
-              </label>
-              <label className="flex flex-col gap-1 text-caption">
-                <span className="text-muted">Ngày sinh *</span>
-                <input
-                  type="date"
-                  name="birthDate"
-                  required
-                  defaultValue={profile.employeeProfile.birthDate ?? ""}
-                  disabled={pending}
-                  className={inputClass}
-                />
-                <span className="text-muted">Đồng nghiệp chỉ thấy năm sinh</span>
-              </label>
-              <label className="flex flex-col gap-1 text-caption">
-                <span className="text-muted">Số điện thoại *</span>
-                <input
-                  type="tel"
-                  name="phone"
-                  required
-                  maxLength={32}
-                  defaultValue={profile.employeeProfile.phone ?? ""}
-                  disabled={pending}
-                  className={inputClass}
-                  placeholder="0901 234 567"
-                />
-              </label>
-              <label className="flex flex-col gap-1 text-caption">
-                <span className="text-muted">Quê quán *</span>
-                <select
-                  name="hometown"
-                  required
-                  defaultValue={profile.employeeProfile.hometown ?? ""}
-                  disabled={pending}
-                  className={inputClass}
-                >
-                  <option value="">— Chọn tỉnh/thành —</option>
-                  {PROVINCES.map((p) => (
-                    <option key={p} value={p}>
-                      {p}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <div className="flex flex-col gap-1 text-caption">
-                <span className="flex items-center gap-1 text-muted">
-                  Email <Lock size={12} aria-hidden />
-                </span>
-                <div className={inputClass + " cursor-not-allowed opacity-60"}>{email}</div>
-              </div>
-              <div className="flex flex-col gap-1 text-caption">
-                <span className="flex items-center gap-1 text-muted">
-                  Chapter <Lock size={12} aria-hidden />
-                </span>
-                <div className={inputClass + " cursor-not-allowed opacity-60"}>
-                  {profile.headedChapterNames.length
-                    ? profile.headedChapterNames.join(", ")
-                    : "—"}
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                  <span className="sh-field__hint">Click the photo to change it. Portrait, cropped to 4:5.</span>
                 </div>
               </div>
+
+              <div className="flex flex-wrap gap-x-4 gap-y-3.5 border-t pt-[18px]">
+                <label className={field}>
+                  <span className="sh-field__label">Full name</span>
+                  <span className="sh-input">
+                    <input name="displayName" value={name} onChange={(e) => setName(e.target.value)} disabled={pending} required />
+                  </span>
+                  <span className="sh-field__hint">Visible to everyone in the company.</span>
+                </label>
+                <label className={field}>
+                  <span className="sh-field__label">Date of birth</span>
+                  <span className="sh-input">
+                    <input type="date" name="birthDate" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} disabled={pending} />
+                  </span>
+                  <span className="sh-field__hint">Colleagues only see {year || "the year"}.</span>
+                </label>
+                <label className={field}>
+                  <span className="sh-field__label">Hometown</span>
+                  <span className="sh-input">
+                    <select name="hometown" value={hometown} onChange={(e) => setHometown(e.target.value)} disabled={pending}>
+                      <option value="">Not set</option>
+                      {PROVINCES.map((p) => (
+                        <option key={p} value={p}>{p}</option>
+                      ))}
+                    </select>
+                  </span>
+                  <span className="sh-field__hint">One of the 34 current provinces or cities.</span>
+                </label>
+                <label className={field}>
+                  <span className="sh-field__label">Phone</span>
+                  <span className="sh-input">
+                    <input type="tel" name="phone" value={phone} onChange={(e) => setPhone(e.target.value)} disabled={pending} />
+                  </span>
+                  <span className="sh-field__hint">Visible to everyone in the company.</span>
+                </label>
+                <label className={field}>
+                  <span className="sh-field__label">Chapter</span>
+                  <span className="sh-input sh-input--readonly">
+                    <input readOnly value={chapter || "—"} />
+                    <Lock size={14} />
+                  </span>
+                  <span className="sh-field__hint">Set by HR. Ask them if it looks wrong.</span>
+                </label>
+                <label className={field}>
+                  <span className="sh-field__label">Company email</span>
+                  <span className="sh-input sh-input--readonly">
+                    <input readOnly value={email} />
+                    <Lock size={14} />
+                  </span>
+                  <span className="sh-field__hint">Your Azure AD sign-in, so it stays fixed.</span>
+                </label>
+              </div>
             </div>
+
+            <aside aria-label="Preview" className="flex max-w-[320px] flex-[1_1_280px] flex-col gap-2.5 self-start">
+              <span className="sh-field__label">What colleagues see</span>
+              <div className="sh-card overflow-hidden">
+                <div className="relative flex h-[270px] items-center justify-center text-4xl font-semibold">
+                  {avatar ? <Image src={avatar} alt="" fill unoptimized className="object-cover object-[50%_40%]" /> : initials}
+                </div>
+                <div className="flex flex-col gap-3" style={{ padding: "18px 20px" }}>
+                  <span className="text-xl font-semibold">{name}</span>
+                  {subline.map((line) => (
+                    <span key={line} className="text-sm">{line}</span>
+                  ))}
+                  {about && <p className="whitespace-pre-line break-words text-sm leading-[1.65]">{about}</p>}
+                  <div className="flex flex-col gap-1 break-all border-t pt-3 text-[13px] text-[var(--fg-2)]">
+                    <span>{email}</span>
+                    {phone && <span>{phone}</span>}
+                  </div>
+                </div>
+              </div>
+            </aside>
           </div>
 
-          <div className="sh-dialog__foot">
-            <button
-              type="button"
-              className="sh-btn sh-btn--secondary"
-              disabled={pending}
-              onClick={close}
-            >
-              Hủy
+          <div className="sh-dialog__foot items-center border-t" style={{ padding: "12px 24px" }}>
+            <span className="mr-auto text-xs text-[var(--fg-2)]">This is how new colleagues get to know you.</span>
+            <button type="button" className="sh-btn sh-btn--secondary" disabled={pending} onClick={close}>
+              Cancel
             </button>
             <button type="submit" className="sh-btn sh-btn--primary" disabled={pending}>
-              {pending ? "Đang lưu…" : "Lưu"}
+              {pending ? "Saving…" : "Save changes"}
             </button>
           </div>
         </form>

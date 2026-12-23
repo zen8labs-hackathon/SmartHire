@@ -47,13 +47,15 @@ const ITEMS: Record<string, NavItem & { show: (v: NavViewer) => boolean }> = {
   users: { id: "users", label: "Users", href: "/admin/users", icon: "users", ready: true, show: (v) => v.isHr },
   chapters: { id: "chapters", label: "Chapters", href: "/admin/chapters", icon: "chapters", ready: true, show: (v) => v.isHr },
   templates: { id: "templates", label: "Templates", href: "/admin/evaluation-template", icon: "templates", ready: true, show: (v) => v.isHr },
-  employeeRecords: { id: "employeeRecords", label: "Employee records", href: "/admin/employees", icon: "users", ready: true, show: (v) => v.isHr },
+  meetTeam: { id: "meetTeam", label: "Meet the team", href: "/employees/details", icon: "users", ready: true, show: () => true },
+  employeeRecords: { id: "employeeRecords", label: "Employees", href: "/admin/employees", icon: "users", ready: true, show: (v) => v.isHr },
 };
 
 const GROUPS: { id: string; label: string; items: string[] }[] = [
   { id: "work", label: "Work", items: ["dashboard", "stats", "positions", "candidates", "talent", "pipelines", "probation"] },
-  { id: "work2", label: "Work 2", items: ["positions2", "calendar2", "pipelines2", "candidates2", "employees"] },
-  { id: "setup", label: "Setup", items: ["users", "employeeRecords", "chapters", "templates"] },
+  { id: "work2", label: "Work 2", items: ["positions2", "calendar2", "pipelines2", "candidates2"] },
+  { id: "people", label: "People", items: ["employeeRecords", "meetTeam"] },
+  { id: "setup", label: "Setup", items: ["users", "chapters", "templates"] },
 ];
 
 export function buildMenu(viewer: NavViewer): NavGroup[] {

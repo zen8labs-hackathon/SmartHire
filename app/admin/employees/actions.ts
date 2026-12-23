@@ -158,6 +158,13 @@ const createSchema = z.object({
   email,
   joinedOn: z.iso.date("Vui lòng nhập ngày vào công ty."),
   jobTitle: optionalText(100, "Chức danh").optional(),
+  birthDate: optionalDate.optional(),
+  hometown: optionalText(100, "Quê quán").optional(),
+  phone: optionalText(32, "Số điện thoại")
+    .refine((v) => !v || /^\+?[\d ()-]+$/.test(v), "Số điện thoại không hợp lệ.")
+    .optional(),
+  about: optionalText(500, "Giới thiệu").optional(),
+  chapterId: z.string().optional(),
 });
 
 export async function createEmployee(input: unknown): Promise<ActionResult> {
@@ -165,9 +172,19 @@ export async function createEmployee(input: unknown): Promise<ActionResult> {
   if (!auth) return DENIED;
   const parsed = createSchema.safeParse(input);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ.");
-  const { email: address, ...patch } = parsed.data;
+  const { email: address, chapterId, about, ...fields } = parsed.data;
+  if (chapterId && !UUID_RE.test(chapterId)) return fail("Chapter không hợp lệ.");
+  const patch = {
+    ...fields,
+    ...(fields.birthDate ? { birthYear: Number(fields.birthDate.slice(0, 4)) } : {}),
+    ...(auth.access.isAdmin ? { about } : {}),
+    ...(chapterId ? { chapters: [{ chapterId, role: "member" as const }] } : {}),
+  };
 
   try {
+    if (chapterId && (await findExistingChapterIds(getPool(), [chapterId])).length !== 1) {
+      return fail("Chapter không hợp lệ.");
+    }
     const existing = await findUserIdByEmail(getPool(), address);
     if (existing) {
       return existing.deleted
@@ -254,7 +271,7 @@ export async function saveEmployeeDialog(
     const isAdmin = auth.access.isAdmin;
     const isSelf = auth.user.id === id;
 
-    if (data.about !== (record.about ?? "") && !isAdmin && !isSelf) {
+    if ((data.about ?? "") !== (record.about ?? "") && !isAdmin && !isSelf) {
       return fail("HR không được sửa phần Giới thiệu của người khác.");
     }
     if (data.email !== record.email && record.hasSignedIn) {
@@ -293,7 +310,11 @@ export async function saveEmployeeDialog(
       leftOn: data.status === "left" ? data.leftOn : null,
     };
     if (isAdmin || isSelf) patch.about = data.about;
-    if (patch.birthDate) patch.birthYear = Number(patch.birthDate.slice(0, 4));
+    if (patch.birthDate) {
+      patch.birthYear = Number(patch.birthDate.slice(0, 4));
+    } else {
+      patch.birthYear = null;
+    }
 
     const result = await withTransaction(async (tx) => {
       const outcome = await updateEmployeeRecord(tx, id, auth.user.id, patch, expectedUpdatedAt);

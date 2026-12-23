@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { getMyAccountIdentity } from "@/app/account/actions";
+import { DashboardLayout } from "@/components/admin/shell/dashboard-layout";
 import { getRequestAuth } from "@/lib/admin/request-auth";
 import { getPool } from "@/lib/db/config/client";
 import { ProfileCompleteModal } from "./profile-complete-modal";
@@ -28,7 +30,7 @@ function needsCompletion(fields: RequiredFields | null): boolean {
 }
 
 export default async function EmployeesLayout({ children }: { children: ReactNode }) {
-  const { user } = await getRequestAuth();
+  const { user, access } = await getRequestAuth();
 
   if (!user) {
     return <>{children}</>;
@@ -38,9 +40,15 @@ export default async function EmployeesLayout({ children }: { children: ReactNod
   const incomplete = needsCompletion(fields);
 
   return (
-    <>
+    <DashboardLayout
+      {...await getMyAccountIdentity()}
+      userEmail={user.email ?? ""}
+      isHr={access?.isHr === true}
+      chapterIds={access?.chapterIds ?? []}
+      isChapterHead={(access?.headedChapterIds ?? []).length > 0}
+    >
       {children}
       {incomplete && <ProfileCompleteModal initial={fields ?? { displayName: null, birthDate: null, phone: null, hometown: null }} />}
-    </>
+    </DashboardLayout>
   );
 }
