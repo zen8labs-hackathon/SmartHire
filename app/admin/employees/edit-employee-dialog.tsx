@@ -8,7 +8,6 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { missingProfileFields, profilePercent, type EmployeeChange, type EmployeeRecord } from "@/lib/employee-records";
 import { Tabs } from "../position-management-2/ext";
 import { deleteEmployeeRecord } from "./actions";
-import { AvatarField } from "./[id]/avatar-field";
 import { HistoryTab } from "./[id]/history-tab";
 import { PersonalSection } from "./[id]/personal-section";
 import { StatusSection } from "./[id]/status-section";

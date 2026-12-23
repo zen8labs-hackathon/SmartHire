@@ -49,6 +49,7 @@ export function EmployeeDetailView({ person }: { person: EmployeeDetails }) {
   return (
     <article className="grid overflow-hidden rounded-3xl border border-divider bg-surface shadow-sm lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <div className="order-last flex min-w-0 flex-col justify-center p-6 sm:p-10 lg:order-first xl:p-16">
+        <span className="sh-chip sh-chip--outline mb-4 inline-flex">Nhân viên</span>
         <h2 className="text-3xl leading-[1.1] font-bold tracking-tight whitespace-pre-wrap text-heading [overflow-wrap:anywhere] sm:text-4xl xl:text-5xl">
           <span>{person.username}</span>
         </h2>

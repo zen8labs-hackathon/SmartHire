@@ -122,7 +122,7 @@ export function EmployeeRecordsList({
                 return (
                   <tr key={r.id}>
                     <td>
-                      <Link href={`/admin/employees/${r.id}`} className="flex items-center gap-3">
+                      <Link href={`/admin/employees?edit=${r.id}`} className="flex items-center gap-3">
                         <EmployeeAvatar person={{ username: name, avatar: employeeAvatarUrl(r.id, r.avatarKey) }} />
                         <span>
                           <span className="block font-medium">{name}</span>
