@@ -9,7 +9,7 @@ import { getEmployeeDetails, getEmployeeSlide } from "@/lib/db/employee-details"
 import EmployeeDetailsPage from "@/app/employees/details/page";
 import { GET as developmentAvatar } from "../sample/[id]/route";
 import { hasDevelopmentProfiles } from "@/lib/db/employee-samples";
-import { GET as viewProfile } from "./route";
+import { GET as viewProfile, PATCH as patchProfile } from "./route";
 
 vi.mock("@/app/employees/details/slide-deck", () => ({ SlideDeck: () => null }));
 const { jar, localFile } = vi.hoisted(() => ({
@@ -28,6 +28,7 @@ vi.mock("node:fs/promises", async importOriginal => {
     },
   };
 });
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/headers", () => ({ cookies: async () => jar }));
 vi.mock("@/lib/logger", () => ({ logApiError: vi.fn() }));
 
@@ -94,6 +95,8 @@ beforeAll(async () => {
   await db.query(dropName);
   expect((await db.query("SELECT * FROM employee_profiles")).rows).toEqual(beforeName);
   await db.query(addName);
+  const hrMigration = await readFile("migrations/1797900000002_employee-hr-records.sql", "utf8");
+  await db.query(hrMigration.split("-- Down Migration")[0]);
 });
 
 afterAll(async () => {
@@ -115,7 +118,9 @@ beforeEach(async () => {
     FROM unnest($1::uuid[], $2::text[], $3::text[]) AS u(id,name,role)`,
     [Object.values(ids), Object.keys(ids), ["none", "hr", "admin", "none", "recruiter", "recruiter"]]);
   await db.query("INSERT INTO profile_chapters VALUES ($1,'be','head'),($2,'be','member')", [ids.head, owner]);
-  await db.query("INSERT INTO employee_profiles(user_id,employment_type,avatar_key) VALUES ($1,'intern','legacy.webp')", [owner]);
+  await db.query("INSERT INTO employee_profiles(user_id,avatar_key) VALUES ($1,'legacy.webp')", [owner]);
+  // All other actors need active profiles so they can view the directory.
+  await db.query("INSERT INTO employee_profiles(user_id) SELECT id FROM users WHERE id <> $1", [owner]);
   signIn("owner");
 });
 
@@ -130,12 +135,23 @@ for (const actor of Object.keys(ids) as Actor[]) {
     };
     expect(await getEmployeeDetails(owner, ids[actor])).toStrictEqual(expected);
     const view = await viewProfile(new Request("http://localhost/"), { params: Promise.resolve({ id: owner }) });
-    expect(await view.json()).toMatchObject({ ...fields, avatar: expected.avatar });
+    const json = await view.json();
+    // HR/Admin/self see the full birth date; other active employees only see the birth year.
+    const isHrOrAdmin = actor === "hr" || actor === "admin";
+    if (isHrOrAdmin || actor === "owner") {
+      expect(json).toMatchObject({ ...fields, avatar: expected.avatar });
+    } else {
+      expect(json).toMatchObject({
+        birthYear: 1996, hometown: fields.hometown, phone: fields.phone, about: fields.about,
+        avatar: expected.avatar,
+      });
+      expect(json).not.toHaveProperty("birthDate");
+    }
     await saveMyProfile(empty);
     expect(await getMyProfileDetails()).toMatchObject({ employeeProfile: { phone: null, birthDate: null, about: null } });
     expect((await getEmployeeDetails(owner, ids[actor]))?.fields).toEqual(actor === "owner" ? empty : fields);
     expect((await getPool().query("SELECT * FROM employee_profiles WHERE user_id=$1", [owner])).rows[0])
-      .toMatchObject({ employment_type: "intern", avatar_key: "legacy.webp", full_name: "Old", profile_photo_key: "private.jpg" });
+      .toMatchObject({ employment_status: "working", avatar_key: "legacy.webp", full_name: "Old", profile_photo_key: "private.jpg" });
   });
 }
 
@@ -323,3 +339,110 @@ for (const [role, count] of [["Admin", 1], ["HR", 1], ["Recruiter", 2], ["Employ
     expect((await getEmployeeSlide(owner, { ...all, role }))?.position.count).toBe(count);
   });
 }
+
+function patch(id: string, body: Record<string, unknown>) {
+  return patchProfile(
+    new Request("http://localhost/", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+    { params: Promise.resolve({ id }) },
+  );
+}
+
+describe("PATCH /api/admin/employees/[id]", () => {
+  it("returns 401 when not signed in", async () => {
+    jar.clear();
+    expect((await patch(owner, { phone: "+84 900 000 001" })).status).toBe(401);
+  });
+
+  it("returns 403 when an employee tries to edit another employee's profile", async () => {
+    signIn("employee");
+    expect((await patch(owner, { phone: "+84 900 000 002" })).status).toBe(403);
+  });
+
+  it("returns 403 when HR tries to set the about/introduction field", async () => {
+    signIn("hr");
+    expect((await patch(owner, { about: "HR-written bio" })).status).toBe(403);
+  });
+
+  it("returns 403 when an employee tries to set their own job title", async () => {
+    signIn("owner");
+    expect((await patch(owner, { jobTitle: "Self-assigned title" })).status).toBe(403);
+  });
+
+  it("returns 400 for an invalid province in hometown", async () => {
+    signIn("owner");
+    expect((await patch(owner, { hometown: "Invalid Province" })).status).toBe(400);
+  });
+
+  it("allows an employee to edit their own profile fields", async () => {
+    signIn("owner");
+    const res = await patch(owner, {
+      displayName: "New Name",
+      birthDate: "1996-02-29",
+      hometown: "Đà Nẵng",
+      phone: "+84 901 234 567",
+      about: "My introduction",
+    });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
+    const row = (await getPool().query("SELECT * FROM employee_profiles WHERE user_id=$1", [owner])).rows[0];
+    expect(row).toMatchObject({
+      display_name: "New Name",
+      hometown: "Đà Nẵng",
+      phone: "+84 901 234 567",
+      about: "My introduction",
+    });
+    const changes = (await getPool().query(
+      "SELECT field, new_value FROM employee_profile_changes WHERE subject_id=$1 ORDER BY id", [owner],
+    )).rows;
+    expect(changes.map((c) => (c as { field: string }).field).sort()).toEqual(
+      ["about", "birthDate", "displayName", "hometown", "phone"].sort(),
+    );
+  });
+
+  it("allows HR to edit another employee's profile except the about field", async () => {
+    signIn("hr");
+    const res = await patch(owner, {
+      displayName: "HR Updated Name",
+      hometown: "Hà Nội",
+      phone: "+84 900 111 222",
+      jobTitle: "Software Engineer",
+    });
+    expect(res.status).toBe(200);
+    const row = (await getPool().query("SELECT * FROM employee_profiles WHERE user_id=$1", [owner])).rows[0];
+    expect(row).toMatchObject({
+      display_name: "HR Updated Name",
+      hometown: "Hà Nội",
+      job_title: "Software Engineer",
+    });
+  });
+
+  it("allows Admin to edit all fields including about", async () => {
+    signIn("admin");
+    const res = await patch(owner, {
+      about: "Admin-set bio",
+      jobTitle: "Principal Engineer",
+    });
+    expect(res.status).toBe(200);
+    const row = (await getPool().query("SELECT * FROM employee_profiles WHERE user_id=$1", [owner])).rows[0];
+    expect(row).toMatchObject({ about: "Admin-set bio", job_title: "Principal Engineer" });
+  });
+
+  it("returns 404 when patching a non-existent employee", async () => {
+    signIn("hr");
+    const { randomUUID } = await import("node:crypto");
+    expect((await patch(randomUUID(), { phone: "+84 900 000 003" })).status).toBe(404);
+  });
+
+  it("clears a field when sent as an empty string", async () => {
+    signIn("owner");
+    await patch(owner, { phone: "+84 901 234 567" });
+    const res = await patch(owner, { phone: "" });
+    expect(res.status).toBe(200);
+    const row = (await getPool().query("SELECT phone FROM employee_profiles WHERE user_id=$1", [owner])).rows[0];
+    expect(row.phone).toBeNull();
+  });
+});
